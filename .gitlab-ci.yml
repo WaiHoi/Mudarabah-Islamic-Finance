@@ -1,0 +1,9 @@
+before_script:
+  - whoami
+  - echo 'smu-ahoi-service'
+
+app100:
+  script:
+    - ./deploy.sh
+  tags:
+    - app100
