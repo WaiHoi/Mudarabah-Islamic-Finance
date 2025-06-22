@@ -9,9 +9,9 @@
 
  :: Spring Boot ::                (v3.5.0)
 
-2025-06-22 15:31:25 - Starting LocationAnalyzerApplication v0.0.1-SNAPSHOT using Java 21.0.5 with PID 11496 (C:\Users\chomi\IdeaProjects\MudarabahOrchestrator\libs\LocationAnalyzer-0.0.1-SNAPSHOT.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Repo\smu-ahoi-service-java)
-2025-06-22 15:31:25 - The following 1 profile is active: "production"
-2025-06-22 15:31:27 - Exposing 3 endpoints beneath base path '/actuator'
-2025-06-22 15:31:27 - Netty started on port 8084 (http)
-2025-06-22 15:31:27 - Started LocationAnalyzerApplication in 3.099 seconds (process running for 3.708)
+2025-06-23 00:38:36 - Starting LocationAnalyzerApplication v0.0.1-SNAPSHOT using Java 21.0.5 with PID 15060 (C:\Users\chomi\IdeaProjects\MudarabahOrchestrator\libs\LocationAnalyzer-0.0.1-SNAPSHOT.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Repo\smu-ahoi-service-java)
+2025-06-23 00:38:36 - The following 1 profile is active: "production"
+2025-06-23 00:38:37 - Exposing 3 endpoints beneath base path '/actuator'
+2025-06-23 00:38:38 - Netty started on port 8084 (http)
+2025-06-23 00:38:38 - Started LocationAnalyzerApplication in 2.321 seconds (process running for 2.744)
 === LocationAnalyzer API Started Successfully ===

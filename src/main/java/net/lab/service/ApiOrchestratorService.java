@@ -23,6 +23,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -138,14 +139,24 @@ public class ApiOrchestratorService {
      * Get the path to JAR file
      */
     private String getJarPath(String jarFileName) {
-        // For WAR deployment, JARs are in WEB-INF/lib
-//        String webInfPath = System.getProperty("catalina.base");
-//        if (webInfPath != null) {
-//            return webInfPath + "/webapps/ROOT/WEB-INF/lib/" + jarFileName;
-//        }
+        try {
+            // Try to load from classpath (WEB-INF/libs inside WAR)
+            URL resource = getClass().getClassLoader().getResource("WEB-INF/libs/" + jarFileName);
+            if (resource != null) {
+                return new File(resource.toURI()).getAbsolutePath();
+            }
+        } catch (Exception e) {
+            logger.warn("Classpath JAR lookup failed for {}: {}", jarFileName, e.getMessage());
+        }
 
-        // Fallback for standalone execution
-        return "C:/Users/chomi/IdeaProjects/MudarabahOrchestrator/libs/" + jarFileName;
+        // Fallback: try reading from filesystem (useful for development)
+        File fallback = new File("libs/" + jarFileName);
+        if (fallback.exists()) {
+            return fallback.getAbsolutePath();
+        }
+
+        logger.error("Could not locate JAR: {}", jarFileName);
+        return null;
     }
 
     /**
