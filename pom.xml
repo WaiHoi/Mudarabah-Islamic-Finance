@@ -38,6 +38,14 @@
 			<scope>provided</scope>
 		</dependency>
 
+		<!-- ADDED -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webflux</artifactId>
+		</dependency>
+		<!-- END-->
+
+
 	</dependencies>
 
 	<build>
