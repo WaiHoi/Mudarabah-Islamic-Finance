@@ -1,0 +1,25 @@
+=== Starting CostPerMeal Application ===
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.0)
+
+2025-06-22T15:31:20.551+08:00  INFO 21188 --- [           main] c.e.costpermeal.CostPerMealApplication   : Starting CostPerMealApplication v0.0.1-SNAPSHOT using Java 21.0.5 with PID 21188 (C:\Users\chomi\IdeaProjects\MudarabahOrchestrator\libs\CostPerMeal-0.0.1-SNAPSHOT.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Repo\smu-ahoi-service-java)
+2025-06-22T15:31:20.556+08:00 DEBUG 21188 --- [           main] c.e.costpermeal.CostPerMealApplication   : Running with Spring Boot v3.5.0, Spring v6.2.7
+2025-06-22T15:31:20.556+08:00  INFO 21188 --- [           main] c.e.costpermeal.CostPerMealApplication   : The following 1 profile is active: "production"
+2025-06-22T15:31:21.808+08:00  INFO 21188 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8083 (http)
+2025-06-22T15:31:21.827+08:00  INFO 21188 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-06-22T15:31:21.828+08:00  INFO 21188 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.41]
+2025-06-22T15:31:21.863+08:00  INFO 21188 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2025-06-22T15:31:21.863+08:00  INFO 21188 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1242 ms
+2025-06-22T15:31:22.623+08:00  INFO 21188 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8083 (http) with context path '/'
+2025-06-22T15:31:22.639+08:00  INFO 21188 --- [           main] c.e.costpermeal.CostPerMealApplication   : Started CostPerMealApplication in 2.74 seconds (process running for 3.358)
+=== Application started successfully ===
+2025-06-22T15:31:54.787+08:00  INFO 21188 --- [nio-8083-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-06-22T15:31:54.787+08:00  INFO 21188 --- [nio-8083-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2025-06-22T15:31:54.789+08:00  INFO 21188 --- [nio-8083-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
