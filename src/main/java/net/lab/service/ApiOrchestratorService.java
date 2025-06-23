@@ -57,12 +57,12 @@ public class ApiOrchestratorService {
 
     public ApiOrchestratorService() {
         // Configure your 5 APIs here - update paths and ports according to your setup
-        apiConfigs.add(new ApiConfig("ocr-api", "gemini-ocr-api-0.0.1-SNAPSHOT.jar", 8081, "/ocr"));
-        apiConfigs.add(new ApiConfig("employment-api", "RestaurantAnalyzer-1.0.0-SNAPSHOT.jar", 8082, "/restaurantAnalyzer"));
-        apiConfigs.add(new ApiConfig("dish-cost-api", "CostPerMeal-0.0.1-SNAPSHOT.jar", 8083, "/costPerMeal"));
-        apiConfigs.add(new ApiConfig("location-api", "LocationAnalyzer-0.0.1-SNAPSHOT.jar", 8084, "/locationAnalyzer"));
-        apiConfigs.add(new ApiConfig("mudarabah-api", "Mudarabah-API-0.0.1-SNAPSHOT.jar", 8085, "/mudarabah"));
-        apiConfigs.add(new ApiConfig("tokopedia-api", "tokopedia-0.0.1-SNAPSHOT.jar", 8090, "/search/tokopedia"));
+        apiConfigs.add(new ApiConfig("gemini-ocr-api", "GeminiOcr-3.2.5.jar", 8081, "/ocr"));
+        apiConfigs.add(new ApiConfig("restaurant-analyzer-api", "RestaurantAnalyzer-3.4.5.jar", 8082, "/restaurantAnalyzer"));
+        apiConfigs.add(new ApiConfig("cost-per-meal-api", "CostPerMeal-3.5.0.jar", 8083, "/costPerMeal"));
+        apiConfigs.add(new ApiConfig("location-analyzer-api", "LocationAnalyzer-3.5.0.jar", 8084, "/locationAnalyzer"));
+        apiConfigs.add(new ApiConfig("mudarabah-api", "Mudarabah-API-3.2.5.jar", 8085, "/mudarabah"));
+        apiConfigs.add(new ApiConfig("tokopedia-api", "Tokopedia-3.4.5.jar", 8090, "/search/tokopedia"));
     }
 
     /**
