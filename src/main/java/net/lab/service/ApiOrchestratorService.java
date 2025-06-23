@@ -62,7 +62,7 @@ public class ApiOrchestratorService {
         apiConfigs.add(new ApiConfig("cost-per-meal-api", "CostPerMeal-3.5.0.jar", 8083, "/costPerMeal"));
         apiConfigs.add(new ApiConfig("location-analyzer-api", "LocationAnalyzer-3.5.0.jar", 8084, "/locationAnalyzer"));
         apiConfigs.add(new ApiConfig("mudarabah-api", "Mudarabah-API-3.2.5.jar", 8085, "/mudarabah"));
-        apiConfigs.add(new ApiConfig("tokopedia-api", "Tokopedia-3.4.5.jar", 8090, "/search/tokopedia"));
+        apiConfigs.add(new ApiConfig("tokopedia-api", "Tokopedia-3.4.5.jar", 8090, ""));
     }
 
     /**
