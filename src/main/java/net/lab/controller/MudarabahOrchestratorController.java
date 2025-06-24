@@ -239,22 +239,35 @@ public class MudarabahOrchestratorController {
      * Get API logs
      */
     @GetMapping("/api/{apiName}/logs")
-    public ResponseEntity<Map<String, Object>> getApiLogs(@PathVariable String apiName,
-                                                          @RequestParam(defaultValue = "100") int lines) {
+    public ResponseEntity<Map<String, Object>> getApiLogs(
+            @PathVariable String apiName,
+            @RequestParam(defaultValue = "-1") int lines) {  // Use -1 as "all lines" signal
+
         try {
-            List<String> logs = orchestratorService.getApiLogsSync(apiName, lines);
+            List<String> logs;
+
+            if (lines == -1) {
+                // Default behavior: get ALL lines
+                logs = orchestratorService.getAllLinesForced(apiName);
+            } else {
+                // Specific count requested
+                logs = orchestratorService.getApiLogsSync(apiName, lines);
+            }
 
             Map<String, Object> response = new HashMap<>();
             response.put("api", apiName);
             response.put("logs", logs);
-            response.put("lines", lines);
+            response.put("totalLines", logs.size());
+            response.put("requestedLines", lines == -1 ? "ALL" : lines);
             response.put("timestamp", java.time.Instant.now().toString());
 
             return ResponseEntity.ok(response);
         } catch (Exception e) {
-            return ResponseEntity.status(500).body(createErrorResponse("Failed to get logs for " + apiName + ": " + e.getMessage()));
+            return ResponseEntity.status(500).body(
+                    createErrorResponse("Failed to get logs for " + apiName + ": " + e.getMessage()));
         }
     }
+
 
     /**
      * Helper to create error responses

@@ -429,6 +429,30 @@ public class ApiOrchestratorService {
         logger.info("All APIs stopped");
     }
 
+    /**
+     * Simple method that ALWAYS returns all lines (no conditions)
+     */
+    public List<String> getAllLinesForced(String apiName) {
+        try {
+            Path logPath = Path.of("logs/" + apiName + ".log");
+
+            if (!Files.exists(logPath)) {
+                logger.warn("Log file not found: {}", logPath);
+                return List.of("Log file not found: " + logPath);
+            }
+
+            List<String> allLines = Files.readAllLines(logPath);
+            logger.info("FORCED ALL LINES: Read {} lines from {}", allLines.size(), apiName);
+
+            return allLines;
+
+        } catch (Exception e) {
+            logger.error("Error reading all lines for {}: ", apiName, e);
+            return List.of("Error reading log file: " + e.getMessage());
+        }
+    }
+
+
     // Configuration classes
     private static class ApiConfig {
         private final String name;
