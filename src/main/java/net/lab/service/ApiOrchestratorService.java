@@ -2,50 +2,40 @@ package net.lab.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.core.io.buffer.DataBuffer;
-import org.springframework.core.io.buffer.DataBufferUtils;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.MultipartBodyBuilder;
-import org.springframework.http.codec.multipart.FilePart;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.BodyInserters;
-import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
+import java.util.concurrent.CompletableFuture;
 
 /**
- * Reactive service that manages the lifecycle of all 5 JAR API applications using WebFlux.
- * Starts them when the orchestrator starts and provides reactive communication.
+ * CLEAN Spring MVC service for managing API lifecycle.
+ * Uses RestTemplate and synchronous operations - NO reactive code.
  */
 @Service
 public class ApiOrchestratorService {
 
     private static final Logger logger = LoggerFactory.getLogger(ApiOrchestratorService.class);
 
-    @Autowired
-    private WebClient webClient;
-
+    private final RestTemplate restTemplate;
     private final Map<String, Process> runningProcesses = new ConcurrentHashMap<>();
     private final List<ApiConfig> apiConfigs = new ArrayList<>();
 
@@ -56,7 +46,9 @@ public class ApiOrchestratorService {
     private int startupDelaySeconds;
 
     public ApiOrchestratorService() {
-        // Configure your 5 APIs here - update paths and ports according to your setup
+        this.restTemplate = new RestTemplate();
+
+        // Configure your APIs
         apiConfigs.add(new ApiConfig("gemini-ocr-api", "GeminiOcr-3.2.5.jar", 8081, "/ocr"));
         apiConfigs.add(new ApiConfig("restaurant-analyzer-api", "RestaurantAnalyzer-3.4.5.jar", 8082, "/restaurantAnalyzer"));
         apiConfigs.add(new ApiConfig("cost-per-meal-api", "CostPerMeal-3.5.0.jar", 8083, "/costPerMeal"));
@@ -66,93 +58,99 @@ public class ApiOrchestratorService {
     }
 
     /**
-     * Start all APIs when the orchestrator application is ready
+     * Start all APIs when application is ready
      */
     @EventListener(ApplicationReadyEvent.class)
     public void startAllApis() {
         logger.info("Starting API orchestration - launching {} APIs", apiConfigs.size());
 
-        Flux.fromIterable(apiConfigs)
-                .delayElements(Duration.ofSeconds(startupDelaySeconds))
-                .flatMap(this::startApiReactive)
-                .doOnComplete(() -> {
-                    logger.info("All APIs startup initiated");
-                    // Schedule health verification after all APIs have had time to start
-                    Mono.delay(Duration.ofSeconds(20))
-                            .then(verifyApisHealthReactive())
-                            .subscribe();
-                })
-                .subscribe();
+        CompletableFuture.runAsync(() -> {
+            for (ApiConfig config : apiConfigs) {
+                try {
+                    startApiSync(config);
+                    Thread.sleep(startupDelaySeconds * 1000L);
+                } catch (Exception e) {
+                    logger.error("Failed to start {}: ", config.getName(), e);
+                }
+            }
+
+            // Health check after startup
+            try {
+                Thread.sleep(20000);
+                performHealthCheckAll();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
     }
 
     /**
-     * Reactively start a single API as a separate process
+     * Start a single API synchronously
      */
-    private Mono<Boolean> startApiReactive(ApiConfig config) {
-        return Mono.fromCallable(() -> {
-            try {
-                logger.info("Starting {}", config.getName());
+    private boolean startApiSync(ApiConfig config) {
+        try {
+            logger.info("Starting {}", config.getName());
 
-                String jarPath = getJarPath(config.getJarFileName());
-
-                if (!new File(jarPath).exists()) {
-                    logger.error("JAR file not found: {}", jarPath);
-                    return false;
-                }
-
-                // Create logs directory
-                new File("logs").mkdirs();
-
-                // Build the command to start the JAR
-                ProcessBuilder processBuilder = new ProcessBuilder(
-                        javaExecutable,
-                        "-Xmx512m",
-                        "-Dserver.port=" + config.getPort(),
-                        "-Dspring.profiles.active=production",
-                        "-jar",
-                        jarPath
-                );
-
-                // Set environment variables
-                processBuilder.environment().put("SERVER_PORT", String.valueOf(config.getPort()));
-
-                // Redirect output to log files
-                processBuilder.redirectOutput(new File("logs/" + config.getName() + ".log"));
-                processBuilder.redirectError(new File("logs/" + config.getName() + "_error.log"));
-
-                // Start the process
-                Process process = processBuilder.start();
-                runningProcesses.put(config.getName(), process);
-
-                logger.info("{} started on port {} (PID: {})",
-                        config.getName(), config.getPort(), process.pid());
-
-                return true;
-            } catch (Exception e) {
-                logger.error("Failed to start {}: ", config.getName(), e);
+            String jarPath = getJarPath(config.getJarFileName());
+            if (jarPath == null || !new File(jarPath).exists()) {
+                logger.error("JAR file not found: {}", jarPath);
                 return false;
             }
-        }).subscribeOn(Schedulers.boundedElastic());
+
+            new File("logs").mkdirs();
+
+            ProcessBuilder processBuilder = new ProcessBuilder(
+                    javaExecutable,
+                    "-Xmx512m",
+                    "-Dserver.port=" + config.getPort(),
+                    "-jar",
+                    jarPath
+            );
+
+            processBuilder.redirectOutput(new File("logs/" + config.getName() + ".log"));
+            processBuilder.redirectError(new File("logs/" + config.getName() + "_error.log"));
+
+            Process process = processBuilder.start();
+            runningProcesses.put(config.getName(), process);
+
+            logger.info("{} started on port {} (PID: {})",
+                    config.getName(), config.getPort(), process.pid());
+            return true;
+
+        } catch (Exception e) {
+            logger.error("Failed to start {}: ", config.getName(), e);
+            return false;
+        }
     }
 
     /**
-     * Get the path to JAR file
+     * Find JAR file path
      */
     private String getJarPath(String jarFileName) {
-        try {
-            // Try to load from classpath (WEB-INF/libs inside WAR)
-            URL resource = getClass().getClassLoader().getResource("WEB-INF/libs/" + jarFileName);
-            if (resource != null) {
-                return new File(resource.toURI()).getAbsolutePath();
-            }
-        } catch (Exception e) {
-            logger.warn("Classpath JAR lookup failed for {}: {}", jarFileName, e.getMessage());
-        }
+        // Try multiple locations
+        String[] searchPaths = {
+                "WEB-INF/libs/" + jarFileName,
+                "libs/" + jarFileName,
+                jarFileName,
+                "../" + jarFileName
+        };
 
-        // Fallback: try reading from filesystem (useful for development)
-        File fallback = new File("libs/" + jarFileName);
-        if (fallback.exists()) {
-            return fallback.getAbsolutePath();
+        for (String path : searchPaths) {
+            try {
+                // Try classpath first
+                URL resource = getClass().getClassLoader().getResource(path);
+                if (resource != null) {
+                    return new File(resource.toURI()).getAbsolutePath();
+                }
+
+                // Try filesystem
+                File file = new File(path);
+                if (file.exists()) {
+                    return file.getAbsolutePath();
+                }
+            } catch (Exception e) {
+                // Continue to next path
+            }
         }
 
         logger.error("Could not locate JAR: {}", jarFileName);
@@ -160,310 +158,278 @@ public class ApiOrchestratorService {
     }
 
     /**
-     * Reactively verify that all APIs are responding
+     * CLEAN: Process Mudarabah application using standard Spring MVC
      */
-    private Mono<Void> verifyApisHealthReactive() {
-        logger.info("Verifying API health reactively...");
+    public Map<String, Object> processApplicationServlet(
+            MultipartFile ektp, MultipartFile menu, MultipartFile bankStatement,
+            MultipartFile plan, String googleMapsLink) {
 
-        return Flux.fromIterable(apiConfigs)
-                .flatMap(this::checkApiHealth)
-                .doOnNext(result -> {
-                    String apiName = (String) result.get("api");
-                    String status = (String) result.get("status");
-                    if ("UP".equals(status)) {
-                        logger.info("{} is healthy ✓", apiName);
-                    } else {
-                        logger.warn("{} health check failed ✗", apiName);
+        // Check if Mudarabah API is running
+        if (!isApiRunning("mudarabah-api")) {
+            return createErrorResponse("Main Mudarabah API is not running");
+        }
+
+        logger.info("Processing Mudarabah application through orchestrator");
+
+        try {
+            // Build multipart request
+            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+
+            // Add string parameter
+            if (googleMapsLink != null && !googleMapsLink.trim().isEmpty()) {
+                body.add("googleMapsLink", googleMapsLink);
+                logger.debug("Added googleMapsLink: {}", googleMapsLink);
+            }
+
+            // Add files
+            addFileToBody(body, "ektp", ektp);
+            addFileToBody(body, "menu", menu);
+            addFileToBody(body, "bankStatement", bankStatement);
+            addFileToBody(body, "plan", plan);
+
+            // Create request
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+            HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
+
+            // Call Mudarabah API
+            String url = "http://localhost:8085/mudarabah/process";
+            ResponseEntity<Map> response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, Map.class);
+
+            logger.info("Successfully proxied request to Mudarabah API");
+            return response.getBody();
+
+        } catch (Exception e) {
+            logger.error("Error calling Mudarabah API: ", e);
+            return createErrorResponse("Failed to process application: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Helper to add file to multipart body
+     */
+    private void addFileToBody(MultiValueMap<String, Object> body, String paramName, MultipartFile file) {
+        if (file != null && !file.isEmpty()) {
+            try {
+                ByteArrayResource resource = new ByteArrayResource(file.getBytes()) {
+                    @Override
+                    public String getFilename() {
+                        return file.getOriginalFilename();
                     }
-                })
-                .then();
+                };
+                body.add(paramName, resource);
+                logger.debug("Added {} file: {}", paramName, file.getOriginalFilename());
+            } catch (IOException e) {
+                logger.error("Error reading file {}: ", paramName, e);
+            }
+        }
     }
 
     /**
-     * Check health of a single API reactively
+     * Check if specific API is running
      */
-    private Mono<Map<String, Object>> checkApiHealth(ApiConfig config) {
-        String healthUrl = "http://localhost:" + config.getPort() + config.getContextPath() + "/health";
-
-        return webClient.get()
-                .uri(healthUrl)
-                .retrieve()
-                .bodyToMono(String.class)
-                .timeout(Duration.ofSeconds(5))
-                .map(response -> {
-                    Map<String, Object> result = new HashMap<>();
-                    result.put("api", config.getName());
-                    result.put("status", "UP");
-                    result.put("url", healthUrl);
-                    result.put("response", response);
-                    return result;
-                })
-                .onErrorReturn(Map.of(  // Also ensure this matches the type
-                        "api", config.getName(),
-                        "status", "DOWN",
-                        "url", healthUrl,
-                        "error", "Health check failed"
-                ));
+    private boolean isApiRunning(String apiName) {
+        Process process = runningProcesses.get(apiName);
+        return process != null && process.isAlive();
     }
 
     /**
-     * Get status of all APIs reactively
+     * Create error response
      */
-    public Flux<ApiStatus> getApiStatuses() {
-        return Flux.fromIterable(apiConfigs)
-                .map(config -> {
-                    Process process = runningProcesses.get(config.getName());
-                    boolean isRunning = process != null && process.isAlive();
-
-                    return new ApiStatus(
-                            config.getName(),
-                            config.getPort(),
-                            config.getContextPath(),
-                            isRunning ? "RUNNING" : "STOPPED",
-                            isRunning ? process.pid() : 0
-                    );
-                });
+    private Map<String, Object> createErrorResponse(String message) {
+        Map<String, Object> error = new HashMap<>();
+        error.put("success", false);
+        error.put("message", message);
+        error.put("timestamp", java.time.Instant.now().toString());
+        return error;
     }
 
     /**
-     * Perform health check on all APIs reactively
+     * Get API statuses (synchronous)
      */
-    public Flux<Map<String, Object>> performHealthCheckAll() {
-        return Flux.fromIterable(apiConfigs)
-                .flatMap(this::checkApiHealth);
-    }
+    public List<ApiStatus> getApiStatusesList() {
+        List<ApiStatus> statuses = new ArrayList<>();
 
-    /**
-     * Process Mudarabah application reactively by proxying to the main API
-     */
-    public Mono<Map<String, Object>> processApplicationReactive(
-            Mono<FilePart> ektp, Mono<FilePart> menu, Mono<FilePart> bankStatement,
-            Mono<FilePart> plan, String googleMapsLink) {
+        for (ApiConfig config : apiConfigs) {
+            Process process = runningProcesses.get(config.getName());
+            boolean isRunning = process != null && process.isAlive();
 
-        // Check if main Mudarabah API is running
-        String mudarabahApiName = "mudarabah-api";
-        Process process = runningProcesses.get(mudarabahApiName);
-
-        if (process == null || !process.isAlive()) {
-            return Mono.just(Map.<String, Object>of(  // Explicit type parameters
-                    "success", false,
-                    "message", "Main Mudarabah API is not running",
-                    "timestamp", java.time.Instant.now().toString()
+            statuses.add(new ApiStatus(
+                    config.getName(),
+                    config.getPort(),
+                    config.getContextPath(),
+                    isRunning ? "RUNNING" : "STOPPED",
+                    isRunning ? process.pid() : 0
             ));
         }
 
-        // Build multipart request
-        return buildMultipartBody(ektp, menu, bankStatement, plan, googleMapsLink)
-                .flatMap(multipartBody -> {
-                    String mudarabahUrl = "http://localhost:8085/mudarabah/process";
-
-                    return webClient.post()
-                            .uri(mudarabahUrl)
-                            .contentType(MediaType.MULTIPART_FORM_DATA)
-                            .body(multipartBody)
-                            .retrieve()
-                            .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})  // Use ParameterizedTypeReference
-                            .timeout(Duration.ofMinutes(5))
-                            .onErrorReturn(Map.<String, Object>of(  // Explicit type parameters
-                                    "success", false,
-                                    "message", "Failed to process application through main API",
-                                    "timestamp", java.time.Instant.now().toString()
-                            ));
-                });
+        return statuses;
     }
 
     /**
-     * Build multipart body for file uploads
+     * Health check all APIs (synchronous)
      */
-    private Mono<BodyInserters.MultipartInserter> buildMultipartBody(
-            Mono<FilePart> ektp, Mono<FilePart> menu, Mono<FilePart> bankStatement,
-            Mono<FilePart> plan, String googleMapsLink) {
+    public List<Map<String, Object>> performHealthCheckAll() {
+        List<Map<String, Object>> results = new ArrayList<>();
 
-        return Mono.fromCallable(() -> {
-            MultipartBodyBuilder builder = new MultipartBodyBuilder();
+        for (ApiConfig config : apiConfigs) {
+            results.add(checkApiHealth(config));
+        }
 
-            // Add Google Maps link if provided
-            if (googleMapsLink != null && !googleMapsLink.trim().isEmpty()) {
-                builder.part("googleMapsLink", googleMapsLink);
-            }
+        return results;
+    }
 
-            return BodyInserters.fromMultipartData(builder.build());
-        }).flatMap(inserter -> {
-            // Add file parts
-            Mono<BodyInserters.MultipartInserter> result = Mono.just(inserter);
+    /**
+     * Check health of single API
+     */
+    private Map<String, Object> checkApiHealth(ApiConfig config) {
+        String healthUrl = "http://localhost:" + config.getPort() + config.getContextPath() + "/health";
 
-            if (ektp != null) {
-                result = result.flatMap(ins -> addFilePart(ins, "ektp", ektp));
-            }
-            if (menu != null) {
-                result = result.flatMap(ins -> addFilePart(ins, "menu", menu));
-            }
-            if (bankStatement != null) {
-                result = result.flatMap(ins -> addFilePart(ins, "bankStatement", bankStatement));
-            }
-            if (plan != null) {
-                result = result.flatMap(ins -> addFilePart(ins, "plan", plan));
-            }
+        try {
+            ResponseEntity<String> response = restTemplate.getForEntity(healthUrl, String.class);
 
+            Map<String, Object> result = new HashMap<>();
+            result.put("api", config.getName());
+            result.put("status", "UP");
+            result.put("url", healthUrl);
+            result.put("response", response.getBody());
             return result;
-        });
+
+        } catch (Exception e) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("api", config.getName());
+            result.put("status", "DOWN");
+            result.put("url", healthUrl);
+            result.put("error", e.getMessage());
+            return result;
+        }
     }
 
     /**
-     * Add file part to multipart body
+     * Start specific API (synchronous)
      */
-    private Mono<BodyInserters.MultipartInserter> addFilePart(
-            BodyInserters.MultipartInserter inserter, String name, Mono<FilePart> filePart) {
-        return filePart.map(fp -> {
-            MultipartBodyBuilder builder = new MultipartBodyBuilder();
-            builder.part(name, fp);
-            return BodyInserters.fromMultipartData(builder.build());
-        });
+    public boolean startSpecificApiSync(String apiName) {
+        ApiConfig config = findApiConfig(apiName);
+        if (config == null) {
+            logger.error("API not found: {}", apiName);
+            return false;
+        }
+
+        if (isApiRunning(apiName)) {
+            logger.info("API {} is already running", apiName);
+            return true;
+        }
+
+        return startApiSync(config);
     }
 
     /**
-     * Start a specific API
+     * Stop specific API (synchronous)
      */
-    public Mono<Boolean> startSpecificApi(String apiName) {
-        return Mono.fromCallable(() -> {
-            ApiConfig config = apiConfigs.stream()
-                    .filter(c -> c.getName().equals(apiName))
-                    .findFirst()
-                    .orElse(null);
+    public boolean stopSpecificApiSync(String apiName) {
+        Process process = runningProcesses.get(apiName);
+        if (process == null) {
+            logger.warn("No process found for API: {}", apiName);
+            return false;
+        }
 
-            if (config == null) {
-                logger.error("API not found: {}", apiName);
-                return false;
+        try {
+            logger.info("Stopping API: {}", apiName);
+            process.destroy();
+
+            if (!process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                logger.warn("Forcing termination: {}", apiName);
+                process.destroyForcibly();
             }
 
-            Process existingProcess = runningProcesses.get(apiName);
-            if (existingProcess != null && existingProcess.isAlive()) {
-                logger.info("API {} is already running", apiName);
-                return true;
-            }
+            runningProcesses.remove(apiName);
+            logger.info("API stopped: {}", apiName);
+            return true;
 
-            return true; // Will be implemented by startApiReactive
-        }).flatMap(found -> {
-            if (!found) return Mono.just(false);
-
-            ApiConfig config = apiConfigs.stream()
-                    .filter(c -> c.getName().equals(apiName))
-                    .findFirst()
-                    .orElse(null);
-
-            return startApiReactive(config);
-        }).subscribeOn(Schedulers.boundedElastic());
+        } catch (Exception e) {
+            logger.error("Error stopping API {}: ", apiName, e);
+            return false;
+        }
     }
 
     /**
-     * Stop a specific API
+     * Restart specific API (synchronous)
      */
-    public Mono<Boolean> stopSpecificApi(String apiName) {
-        return Mono.fromCallable(() -> {
-            Process process = runningProcesses.get(apiName);
-            if (process == null) {
-                logger.warn("No process found for API: {}", apiName);
-                return false;
-            }
-
+    public boolean restartSpecificApiSync(String apiName) {
+        if (stopSpecificApiSync(apiName)) {
             try {
-                logger.info("Stopping API: {}", apiName);
-                process.destroy();
-
-                if (!process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
-                    logger.warn("Process did not stop gracefully, forcing termination: {}", apiName);
-                    process.destroyForcibly();
-                }
-
-                runningProcesses.remove(apiName);
-                logger.info("API stopped successfully: {}", apiName);
-                return true;
-
-            } catch (Exception e) {
-                logger.error("Error stopping API {}: ", apiName, e);
+                Thread.sleep(2000);
+                return startSpecificApiSync(apiName);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
                 return false;
             }
-        }).subscribeOn(Schedulers.boundedElastic());
+        }
+        return false;
     }
 
     /**
-     * Restart a specific API
+     * Get API logs (synchronous)
      */
-    public Mono<Boolean> restartSpecificApi(String apiName) {
-        return stopSpecificApi(apiName)
-                .delayElement(Duration.ofSeconds(2))
-                .flatMap(stopped -> {
-                    if (stopped) {
-                        return startSpecificApi(apiName);
-                    } else {
-                        return Mono.just(false);
-                    }
-                });
-    }
-
-    /**
-     * Get logs for a specific API
-     */
-    public Mono<List<String>> getApiLogs(String apiName, int lines) {
-        return Mono.fromCallable(() -> {
-            try {
-                Path logPath = Path.of("logs/" + apiName + ".log");
-                if (!Files.exists(logPath)) {
-                    return List.of("Log file not found: " + logPath);
-                }
-
-                List<String> allLines = Files.readAllLines(logPath);
-                if (allLines.size() <= lines) {
-                    return allLines;
-                } else {
-                    return allLines.subList(allLines.size() - lines, allLines.size());
-                }
-
-            } catch (Exception e) {
-                logger.error("Error reading logs for {}: ", apiName, e);
-                return List.of("Error reading log file: " + e.getMessage());
+    public List<String> getApiLogsSync(String apiName, int lines) {
+        try {
+            Path logPath = Path.of("logs/" + apiName + ".log");
+            if (!Files.exists(logPath)) {
+                return List.of("Log file not found: " + logPath);
             }
-        }).subscribeOn(Schedulers.boundedElastic());
+
+            List<String> allLines = Files.readAllLines(logPath);
+            if (allLines.size() <= lines) {
+                return allLines;
+            } else {
+                return allLines.subList(allLines.size() - lines, allLines.size());
+            }
+
+        } catch (Exception e) {
+            logger.error("Error reading logs for {}: ", apiName, e);
+            return List.of("Error reading log file: " + e.getMessage());
+        }
     }
 
     /**
-     * Stop all APIs when the orchestrator shuts down
+     * Find API config by name
+     */
+    private ApiConfig findApiConfig(String apiName) {
+        return apiConfigs.stream()
+                .filter(c -> c.getName().equals(apiName))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
+     * Stop all APIs on shutdown
      */
     @PreDestroy
     public void stopAllApis() {
         logger.info("Shutting down all APIs...");
 
-        Flux.fromIterable(runningProcesses.entrySet())
-                .flatMap(entry ->
-                        Mono.fromCallable(() -> {
-                            try {
-                                String apiName = entry.getKey();
-                                Process process = entry.getValue();
+        for (Map.Entry<String, Process> entry : runningProcesses.entrySet()) {
+            try {
+                String apiName = entry.getKey();
+                Process process = entry.getValue();
 
-                                logger.info("Stopping {} (PID: {})", apiName, process.pid());
+                logger.info("Stopping {} (PID: {})", apiName, process.pid());
+                process.destroy();
 
-                                process.destroy();
-                                if (!process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
-                                    logger.warn("Process did not stop gracefully, forcing termination: {}", apiName);
-                                    process.destroyForcibly();
-                                }
+                if (!process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                    process.destroyForcibly();
+                }
 
-                                logger.info("Process stopped successfully: {}", apiName);
-                                return true;
-
-                            } catch (Exception e) {
-                                logger.error("Error stopping process: ", e);
-                                return false;
-                            }
-                        }).subscribeOn(Schedulers.boundedElastic())
-                )
-                .blockLast(Duration.ofSeconds(30));
+            } catch (Exception e) {
+                logger.error("Error stopping process: ", e);
+            }
+        }
 
         runningProcesses.clear();
         logger.info("All APIs stopped");
     }
 
-    // Inner classes for configuration
+    // Configuration classes
     private static class ApiConfig {
         private final String name;
         private final String jarFileName;

@@ -1,194 +1,269 @@
 package net.lab.controller;
 
 import net.lab.service.ApiOrchestratorService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.http.codec.multipart.FilePart;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Mono;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
- * Reactive controller for Mudarabah Orchestrator using WebFlux
- * Handles all API orchestration with reactive programming
+ * CLEAN Spring MVC controller - NO reactive code
+ * Uses standard servlet-based Spring Boot patterns
  */
 @RestController
 @RequestMapping("/orchestrator")
 @CrossOrigin(origins = "*")
 public class MudarabahOrchestratorController {
 
+    private static final Logger logger = LoggerFactory.getLogger(MudarabahOrchestratorController.class);
+
     @Autowired
     private ApiOrchestratorService orchestratorService;
 
     /**
-     * Health check endpoint
+     * Health check
      */
     @GetMapping("/health")
-    public Mono<Map<String, Object>> health() {
+    public ResponseEntity<Map<String, Object>> health() {
         Map<String, Object> health = new HashMap<>();
         health.put("status", "UP");
         health.put("service", "Mudarabah Orchestrator");
-        health.put("type", "WebFlux Reactive");
+        health.put("type", "Spring MVC Servlet");
         health.put("timestamp", java.time.Instant.now().toString());
-
-        return Mono.just(health);
+        return ResponseEntity.ok(health);
     }
 
     /**
-     * Get status of all managed APIs (reactive)
+     * Simple test endpoint
      */
-    @GetMapping("/status")
-    public Mono<Map<String, Object>> getStatus() {
-        return orchestratorService.getApiStatuses()
-                .collectList()
-                .map(apiStatuses -> {
-                    Map<String, Object> response = new HashMap<>();
-                    response.put("orchestratorService", "Mudarabah Orchestrator");
-                    response.put("totalApis", apiStatuses.size());
-                    response.put("runningApis", apiStatuses.stream()
-                            .mapToLong(s -> "RUNNING".equals(s.getStatus()) ? 1 : 0).sum());
-                    response.put("apis", apiStatuses);
-                    response.put("timestamp", java.time.Instant.now().toString());
-                    return response;
-                });
-    }
-
-    /**
-     * Get detailed information about the orchestrator setup
-     */
-    @GetMapping("/info")
-    public Mono<Map<String, Object>> getInfo() {
-        Map<String, Object> info = new HashMap<>();
-        info.put("application", "Mudarabah Orchestrator");
-        info.put("version", "1.0.0");
-        info.put("type", "WebFlux Reactive");
-        info.put("description", "Reactive orchestrator for all Mudarabah microservices");
-
-        Map<String, String> endpoints = new HashMap<>();
-        endpoints.put("OCR API", "http://localhost:8081/ocr");
-        endpoints.put("Employment API", "http://localhost:8082/restaurantAnalyzer");
-        endpoints.put("Dish Cost API", "http://localhost:8083/costPerMeal");
-        endpoints.put("Location API", "http://localhost:8084/locationAnalyzer");
-        endpoints.put("Main Mudarabah API", "http://localhost:8085/mudarabah");
-        endpoints.put("Tokopedia API", "http://localhost:8090/search/tokopedia");
-
-        info.put("managedServices", endpoints);
-        info.put("orchestratorEndpoints", Map.of(
-                "Health Check", "/orchestrator/health",
-                "Service Status", "/orchestrator/status",
-                "API Information", "/orchestrator/info",
-                "Process Mudarabah", "/orchestrator/mudarabah/process"
+    @GetMapping("/test/simple")
+    public ResponseEntity<Map<String, Object>> testSimple() {
+        Map<String, Object> result = new HashMap<>();
+        result.put("status", "OK");
+        result.put("message", "Orchestrator is working");
+        result.put("timestamp", java.time.Instant.now().toString());
+        result.put("endpoints", Map.of(
+                "health", "/orchestrator/health",
+                "test-simple-post", "/orchestrator/test/simple-post",
+                "test-multipart", "/orchestrator/test/multipart",
+                "mudarabah-process", "/orchestrator/mudarabah/process"
         ));
-
-        return Mono.just(info);
+        return ResponseEntity.ok(result);
     }
 
     /**
-     * Reactive endpoint to process Mudarabah application
-     * This proxies to the main Mudarabah API with reactive handling
+     * Simple POST test
+     */
+    @PostMapping("/test/simple-post")
+    public ResponseEntity<Map<String, Object>> testSimplePost(@RequestParam(required = false) String message) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("status", "OK");
+        result.put("message", message != null ? message : "No message provided");
+        result.put("timestamp", java.time.Instant.now().toString());
+        return ResponseEntity.ok(result);
+    }
+
+    /**
+     * CLEAN multipart test - no reactive code
+     */
+    @PostMapping(value = "/test/multipart", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Map<String, Object>> testMultipart(
+            @RequestPart(value = "file", required = false) MultipartFile file,
+            @RequestParam(value = "text", required = false) String text) {
+
+        logger.info("Testing multipart: file={}, text={}",
+                file != null ? file.getOriginalFilename() : "null", text);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
+        result.put("hasFile", file != null && !file.isEmpty());
+        result.put("filename", file != null ? file.getOriginalFilename() : null);
+        result.put("fileSize", file != null ? file.getSize() : null);
+        result.put("text", text);
+        result.put("timestamp", java.time.Instant.now().toString());
+        result.put("message", "Multipart test successful");
+
+        return ResponseEntity.ok(result);
+    }
+
+    /**
+     * CLEAN Mudarabah process endpoint - no reactive code
      */
     @PostMapping(value = "/mudarabah/process", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Mono<Map<String, Object>> processApplication(
-            @RequestPart(value = "ektp", required = false) Mono<FilePart> ektp,
-            @RequestPart(value = "menu", required = false) Mono<FilePart> menu,
-            @RequestPart(value = "bankStatement", required = false) Mono<FilePart> bankStatement,
-            @RequestPart(value = "plan", required = false) Mono<FilePart> plan,
+    public ResponseEntity<Map<String, Object>> processApplication(
+            @RequestPart(value = "ektp", required = false) MultipartFile ektp,
+            @RequestPart(value = "menu", required = false) MultipartFile menu,
+            @RequestPart(value = "bankStatement", required = false) MultipartFile bankStatement,
+            @RequestPart(value = "plan", required = false) MultipartFile plan,
             @RequestParam(value = "googleMapsLink", required = false) String googleMapsLink) {
 
-        return orchestratorService.processApplicationReactive(ektp, menu, bankStatement, plan, googleMapsLink);
+        logger.info("Processing Mudarabah application: ektp={}, menu={}, bankStatement={}, plan={}, googleMapsLink={}",
+                ektp != null ? ektp.getOriginalFilename() : "null",
+                menu != null ? menu.getOriginalFilename() : "null",
+                bankStatement != null ? bankStatement.getOriginalFilename() : "null",
+                plan != null ? plan.getOriginalFilename() : "null",
+                googleMapsLink);
+
+        try {
+            Map<String, Object> response = orchestratorService.processApplicationServlet(
+                    ektp, menu, bankStatement, plan, googleMapsLink);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            logger.error("Error processing application: ", e);
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("message", "Failed to process application: " + e.getMessage());
+            errorResponse.put("timestamp", java.time.Instant.now().toString());
+            return ResponseEntity.status(500).body(errorResponse);
+        }
     }
 
     /**
-     * Reactive health check for all APIs
+     * Get API status
+     */
+    @GetMapping("/status")
+    public ResponseEntity<Map<String, Object>> getStatus() {
+        try {
+            List<ApiOrchestratorService.ApiStatus> apiStatuses = orchestratorService.getApiStatusesList();
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("orchestratorService", "Mudarabah Orchestrator");
+            response.put("totalApis", apiStatuses.size());
+            response.put("runningApis", apiStatuses.stream()
+                    .mapToLong(s -> "RUNNING".equals(s.getStatus()) ? 1 : 0).sum());
+            response.put("apis", apiStatuses);
+            response.put("timestamp", java.time.Instant.now().toString());
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(createErrorResponse("Failed to get status: " + e.getMessage()));
+        }
+    }
+
+    /**
+     * Health check all APIs
      */
     @GetMapping("/health/all")
-    public Mono<Map<String, Object>> healthCheckAll() {
-        return orchestratorService.performHealthCheckAll()
-                .collectList()
-                .map(healthResults -> {
-                    Map<String, Object> response = new HashMap<>();
-                    response.put("orchestrator", "UP");
-                    response.put("apiHealthChecks", healthResults);
-                    response.put("timestamp", java.time.Instant.now().toString());
+    public ResponseEntity<Map<String, Object>> healthCheckAll() {
+        try {
+            List<Map<String, Object>> healthResults = orchestratorService.performHealthCheckAll();
 
-                    long healthyCount = healthResults.stream()
-                            .mapToLong(result -> "UP".equals(((Map<?, ?>) result).get("status")) ? 1 : 0)
-                            .sum();
+            Map<String, Object> response = new HashMap<>();
+            response.put("orchestrator", "UP");
+            response.put("apiHealthChecks", healthResults);
+            response.put("timestamp", java.time.Instant.now().toString());
 
-                    response.put("summary", Map.of(
-                            "total", healthResults.size(),
-                            "healthy", healthyCount,
-                            "unhealthy", healthResults.size() - healthyCount
-                    ));
+            long healthyCount = healthResults.stream()
+                    .mapToLong(result -> "UP".equals(result.get("status")) ? 1 : 0).sum();
 
-                    return response;
-                });
+            response.put("summary", Map.of(
+                    "total", healthResults.size(),
+                    "healthy", healthyCount,
+                    "unhealthy", healthResults.size() - healthyCount
+            ));
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(createErrorResponse("Health check failed: " + e.getMessage()));
+        }
     }
 
     /**
-     * Start a specific API
+     * Start specific API
      */
     @PostMapping("/api/{apiName}/start")
-    public Mono<Map<String, Object>> startApi(@PathVariable String apiName) {
-        return orchestratorService.startSpecificApi(apiName)
-                .map(success -> {
-                    Map<String, Object> response = new HashMap<>();
-                    response.put("api", apiName);
-                    response.put("action", "start");
-                    response.put("success", success);
-                    response.put("timestamp", java.time.Instant.now().toString());
-                    return response;
-                });
+    public ResponseEntity<Map<String, Object>> startApi(@PathVariable String apiName) {
+        try {
+            boolean success = orchestratorService.startSpecificApiSync(apiName);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("api", apiName);
+            response.put("action", "start");
+            response.put("success", success);
+            response.put("timestamp", java.time.Instant.now().toString());
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(createErrorResponse("Failed to start " + apiName + ": " + e.getMessage()));
+        }
     }
 
     /**
-     * Stop a specific API
+     * Stop specific API
      */
     @PostMapping("/api/{apiName}/stop")
-    public Mono<Map<String, Object>> stopApi(@PathVariable String apiName) {
-        return orchestratorService.stopSpecificApi(apiName)
-                .map(success -> {
-                    Map<String, Object> response = new HashMap<>();
-                    response.put("api", apiName);
-                    response.put("action", "stop");
-                    response.put("success", success);
-                    response.put("timestamp", java.time.Instant.now().toString());
-                    return response;
-                });
+    public ResponseEntity<Map<String, Object>> stopApi(@PathVariable String apiName) {
+        try {
+            boolean success = orchestratorService.stopSpecificApiSync(apiName);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("api", apiName);
+            response.put("action", "stop");
+            response.put("success", success);
+            response.put("timestamp", java.time.Instant.now().toString());
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(createErrorResponse("Failed to stop " + apiName + ": " + e.getMessage()));
+        }
     }
 
     /**
-     * Restart a specific API
+     * Restart specific API
      */
     @PostMapping("/api/{apiName}/restart")
-    public Mono<Map<String, Object>> restartApi(@PathVariable String apiName) {
-        return orchestratorService.restartSpecificApi(apiName)
-                .map(success -> {
-                    Map<String, Object> response = new HashMap<>();
-                    response.put("api", apiName);
-                    response.put("action", "restart");
-                    response.put("success", success);
-                    response.put("timestamp", java.time.Instant.now().toString());
-                    return response;
-                });
+    public ResponseEntity<Map<String, Object>> restartApi(@PathVariable String apiName) {
+        try {
+            boolean success = orchestratorService.restartSpecificApiSync(apiName);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("api", apiName);
+            response.put("action", "restart");
+            response.put("success", success);
+            response.put("timestamp", java.time.Instant.now().toString());
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(createErrorResponse("Failed to restart " + apiName + ": " + e.getMessage()));
+        }
     }
 
     /**
-     * Get logs for a specific API
+     * Get API logs
      */
     @GetMapping("/api/{apiName}/logs")
-    public Mono<Map<String, Object>> getApiLogs(@PathVariable String apiName,
-                                                @RequestParam(defaultValue = "100") int lines) {
-        return orchestratorService.getApiLogs(apiName, lines)
-                .map(logs -> {
-                    Map<String, Object> response = new HashMap<>();
-                    response.put("api", apiName);
-                    response.put("logs", logs);
-                    response.put("lines", lines);
-                    response.put("timestamp", java.time.Instant.now().toString());
-                    return response;
-                });
+    public ResponseEntity<Map<String, Object>> getApiLogs(@PathVariable String apiName,
+                                                          @RequestParam(defaultValue = "100") int lines) {
+        try {
+            List<String> logs = orchestratorService.getApiLogsSync(apiName, lines);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("api", apiName);
+            response.put("logs", logs);
+            response.put("lines", lines);
+            response.put("timestamp", java.time.Instant.now().toString());
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(createErrorResponse("Failed to get logs for " + apiName + ": " + e.getMessage()));
+        }
+    }
+
+    /**
+     * Helper to create error responses
+     */
+    private Map<String, Object> createErrorResponse(String message) {
+        Map<String, Object> error = new HashMap<>();
+        error.put("success", false);
+        error.put("message", message);
+        error.put("timestamp", java.time.Instant.now().toString());
+        return error;
     }
 }
