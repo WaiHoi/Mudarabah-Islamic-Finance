@@ -1,0 +1,88 @@
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+
+2025-06-26T00:58:57.877+08:00  INFO 21392 --- [OCR] [           main] com.example.ocr.OcrApplication           : Starting OcrApplication v3.2.5 using Java 21.0.5 with PID 21392 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\GeminiOcr-3.2.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Repo\smu-ahoi-service-java)
+2025-06-26T00:58:57.878+08:00 DEBUG 21392 --- [OCR] [           main] com.example.ocr.OcrApplication           : Running with Spring Boot v3.2.5, Spring v6.1.6
+2025-06-26T00:58:57.879+08:00  INFO 21392 --- [OCR] [           main] com.example.ocr.OcrApplication           : No active profile set, falling back to 1 default profile: "default"
+2025-06-26T00:58:58.893+08:00  INFO 21392 --- [OCR] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2025-06-26T00:58:58.904+08:00  INFO 21392 --- [OCR] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-06-26T00:58:58.904+08:00  INFO 21392 --- [OCR] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-06-26T00:58:58.941+08:00  INFO 21392 --- [OCR] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2025-06-26T00:58:58.942+08:00  INFO 21392 --- [OCR] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 998 ms
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+2025-06-26T00:58:59.092+08:00 DEBUG 21392 --- [OCR] [           main] s.w.s.m.m.a.RequestMappingHandlerMapping : 4 mappings in 'requestMappingHandlerMapping'
+2025-06-26T00:58:59.153+08:00 DEBUG 21392 --- [OCR] [           main] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2025-06-26T00:58:59.180+08:00 DEBUG 21392 --- [OCR] [           main] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+2025-06-26T00:58:59.201+08:00 DEBUG 21392 --- [OCR] [           main] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 0 @ExceptionHandler, 1 ResponseBodyAdvice
+2025-06-26T00:58:59.356+08:00  INFO 21392 --- [OCR] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path ''
+2025-06-26T00:58:59.377+08:00  INFO 21392 --- [OCR] [           main] com.example.ocr.OcrApplication           : Started OcrApplication in 1.948 seconds (process running for 2.525)
+2025-06-26T00:59:47.021+08:00  INFO 21392 --- [OCR] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-06-26T00:59:47.021+08:00  INFO 21392 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2025-06-26T00:59:47.021+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
+2025-06-26T00:59:47.021+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
+2025-06-26T00:59:47.021+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected FixedThemeResolver
+2025-06-26T00:59:47.022+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@4ef858d3
+2025-06-26T00:59:47.023+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.support.SessionFlashMapManager@1e1e9dc8
+2025-06-26T00:59:47.023+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2025-06-26T00:59:47.023+08:00  INFO 21392 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2025-06-26T00:59:47.030+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : GET "/ocr/health", parameters={}
+2025-06-26T00:59:47.042+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.example.ocr.controller.OcrController#healthCheck()
+2025-06-26T00:59:47.077+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-1] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Using 'text/plain', given [text/plain, application/json, application/*+json, */*] and supported [text/plain, */*, application/json, application/*+json]
+2025-06-26T00:59:47.078+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-1] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Writing ["OCR API is running"]
+2025-06-26T00:59:47.084+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2025-06-26T00:59:48.711+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] o.s.web.servlet.DispatcherServlet        : POST "/ocr/process", parameters={multipart}
+2025-06-26T00:59:48.754+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.example.ocr.controller.OcrController#processDocuments(MultipartFile[], MultipartFile[], MultipartFile[], MultipartFile[], MultipartFile[])
+2025-06-26T00:59:48.767+08:00  INFO 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Processing file: ektp.jpeg as type: ektp
+2025-06-26T00:59:48.770+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.OcrService       : Processing file: ektp.jpeg with content type: image/jpeg
+2025-06-26T00:59:48.772+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.OcrService       : Processed image file: ektp.jpeg (69682 bytes)
+2025-06-26T00:59:48.909+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Sending request to Gemini with prompt: Analyze this Indonesian identity card (e-KTP). Extract ALL information visible on the card. Return a...
+2025-06-26T01:00:04.194+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Gemini API Success Response received
+2025-06-26T01:00:04.210+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Processing Gemini response for document type: ektp
+2025-06-26T01:00:04.211+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Raw response length: 486
+2025-06-26T01:00:04.211+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Raw response preview: ```json
+{"nik": "3171234567890123", "nama": "MIRA SETIAWAN", "tempatLahir": "JAKARTA", "tanggalLahir": "18-02-1986", "jenisKelamin": "PEREMPUAN", "golonganDarah": "B", "alamat": "JL. PASTI CEPAT A7/66
+2025-06-26T01:00:04.231+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.util.JsonUtils           : Successfully parsed entire response as JSON
+2025-06-26T01:00:04.231+08:00  INFO 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Processing file: menu.webp as type: menu
+2025-06-26T01:00:04.231+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.OcrService       : Processing file: menu.webp with content type: image/webp
+2025-06-26T01:00:04.232+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.OcrService       : Processed image file: menu.webp (335938 bytes)
+2025-06-26T01:00:04.241+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Sending request to Gemini with prompt: Analyze this food menu document. Extract each menu item with its price. Return a JSON array of objec...
+2025-06-26T01:00:08.181+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Gemini API Success Response received
+2025-06-26T01:00:08.182+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Processing Gemini response for document type: menu
+2025-06-26T01:00:08.182+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Raw response length: 689
+2025-06-26T01:00:08.182+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Raw response preview: [{"item": "Rujak cingur", "price": "50000"}, {"item": "Tahu campur", "price": "18000"}, {"item": "Lodho ayam", "price": "10000"}, {"item": "Tahu tek", "price": "13000"}, {"item": "Soto Betawi", "price
+2025-06-26T01:00:08.182+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.util.JsonUtils           : Successfully parsed entire response as JSON
+2025-06-26T01:00:08.182+08:00  INFO 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Processing file: Operational Plan.pdf as type: plan
+2025-06-26T01:00:08.182+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.OcrService       : Processing file: Operational Plan.pdf with content type: application/pdf
+2025-06-26T01:00:08.244+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.OcrService       : Converting PDF Operational Plan.pdf to images (1 pages)
+2025-06-26T01:00:08.696+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.OcrService       : Converted page 1 of Operational Plan.pdf to image (62983 bytes)
+2025-06-26T01:00:08.696+08:00  INFO 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.OcrService       : Successfully converted PDF Operational Plan.pdf to 1 images
+2025-06-26T01:00:08.698+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Sending request to Gemini with prompt: Analyze this restaurant operational plan document. Extract the 'number of portions/plates to be sold...
+2025-06-26T01:00:11.599+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Gemini API Success Response received
+2025-06-26T01:00:11.599+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Processing Gemini response for document type: plan
+2025-06-26T01:00:11.600+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Raw response length: 351
+2025-06-26T01:00:11.600+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Raw response preview: ```json
+{"numberOfPortions": "200", "shopLocation": "-6.193449504689191, 106.75685444960006", "insights": {"businessType": "Food Service", "targetCapacity": "200 bowls daily", "operationalNotes": "The
+2025-06-26T01:00:11.600+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.util.JsonUtils           : Successfully parsed entire response as JSON
+2025-06-26T01:00:11.600+08:00  INFO 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Processing file: bank statement.webp as type: bankstatement
+2025-06-26T01:00:11.600+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.OcrService       : Processing file: bank statement.webp with content type: image/webp
+2025-06-26T01:00:11.601+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.OcrService       : Processed image file: bank statement.webp (145576 bytes)
+2025-06-26T01:00:11.601+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Sending request to Gemini with prompt: Analyze this bank statement comprehensively for loan assessment. Extract transactions AND calculate ...
+2025-06-26T01:00:22.047+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Gemini API Success Response received
+2025-06-26T01:00:22.048+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Processing bank statement response
+2025-06-26T01:00:22.048+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Bank statement validation: Raw response length: 3257
+2025-06-26T01:00:22.048+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Bank statement validation: hasJsonStructure=true, hasDateField=true, hasTransactionType=true
+2025-06-26T01:00:22.048+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.service.GeminiAiClient   : Bank statement validation: Accepted response
+2025-06-26T01:00:22.048+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Processing Gemini response for document type: bankstatement
+2025-06-26T01:00:22.048+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Raw response length: 3245
+2025-06-26T01:00:22.048+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] c.example.ocr.controller.OcrController   : Raw response preview: {"transactions": [{"date": "02/11", "transactionType": "Transfer ATM", "referenceNo": null, "description": "KE PUTUT PUJIONO", "debit": "2,500,696.00", "credit": null, "balance": "552,331.00"}, {"date
+2025-06-26T01:00:22.049+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] com.example.ocr.util.JsonUtils           : Successfully parsed entire response as JSON
+2025-06-26T01:00:22.053+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Using 'application/json', given [application/json, application/*+json] and supported [application/json, application/*+json]
+2025-06-26T01:00:22.054+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Writing [{processedFiles=4, totalFiles=4, results={bankstatement=[{filename=bank statement.webp, pages=1, doc (truncated)...]
+2025-06-26T01:00:22.088+08:00 DEBUG 21392 --- [OCR] [nio-8081-exec-2] o.s.web.servlet.DispatcherServlet        : Completed 200 OK

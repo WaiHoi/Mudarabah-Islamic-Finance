@@ -1,0 +1,183 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+
+2025-06-26 00:59:18 - Starting MudarabahApiApplication v3.2.5 using Java 21.0.5 with PID 31244 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\Mudarabah-API-3.2.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Repo\smu-ahoi-service-java)
+2025-06-26 00:59:18 - No active profile set, falling back to 1 default profile: "default"
+2025-06-26 00:59:19 - Tomcat initialized with port 8085 (http)
+2025-06-26 00:59:19 - Starting service [Tomcat]
+2025-06-26 00:59:19 - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-06-26 00:59:19 - Initializing Spring embedded WebApplicationContext
+2025-06-26 00:59:19 - Root WebApplicationContext: initialization completed in 1403 ms
+2025-06-26 00:59:20 - 9 mappings in 'requestMappingHandlerMapping'
+2025-06-26 00:59:20 - Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2025-06-26 00:59:20 - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+2025-06-26 00:59:20 - ControllerAdvice beans: 0 @ExceptionHandler, 1 ResponseBodyAdvice
+2025-06-26 00:59:20 - Tomcat started on port 8085 (http) with context path ''
+2025-06-26 00:59:20 - Started MudarabahApiApplication in 2.817 seconds (process running for 3.653)
+2025-06-26 00:59:47 - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-06-26 00:59:47 - Initializing Servlet 'dispatcherServlet'
+2025-06-26 00:59:47 - Detected StandardServletMultipartResolver
+2025-06-26 00:59:47 - Detected AcceptHeaderLocaleResolver
+2025-06-26 00:59:47 - Detected FixedThemeResolver
+2025-06-26 00:59:47 - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@37b0c2e1
+2025-06-26 00:59:47 - Detected org.springframework.web.servlet.support.SessionFlashMapManager@5d9a1e5c
+2025-06-26 00:59:47 - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2025-06-26 00:59:47 - Completed initialization in 1 ms
+2025-06-26 00:59:47 - GET "/mudarabah/health", parameters={}
+2025-06-26 00:59:47 - Mapped to com.example.mudarabahapi.controller.MudarabahController#healthCheck()
+2025-06-26 00:59:47 - Using 'text/plain', given [text/plain, application/json, application/*+json, */*] and supported [text/plain, */*, application/json, application/*+json]
+2025-06-26 00:59:47 - Writing ["Mudarabah API is running"]
+2025-06-26 00:59:47 - Completed 200 OK
+2025-06-26 00:59:48 - POST "/mudarabah/process", parameters={multipart}
+2025-06-26 00:59:48 - Mapped to com.example.mudarabahapi.controller.MudarabahController#processApplication(MultipartFile, MultipartFile, MultipartFile, MultipartFile, String)
+2025-06-26 00:59:48 - Received files: ektp=ektp.jpeg, menu=menu.webp, bankStatement=bank statement.webp, plan=Operational Plan.pdf
+2025-06-26 00:59:48 - Received content-type for ektp: image/jpeg
+2025-06-26 00:59:48 - Starting enhanced Mudarabah application processing with AI risk assessment
+2025-06-26 00:59:48 - Starting Mudarabah application processing
+2025-06-26 00:59:48 - Step 1: Processing documents through OCR
+2025-06-26 00:59:48 - HTTP POST http://localhost:8081/ocr/process
+2025-06-26 00:59:48 - Accept=[application/json, application/*+json]
+2025-06-26 00:59:48 - Writing [{ektp=[Byte array resource [resource loaded from byte array]], menu=[Byte array resource [resource loaded from byte array]], bankstatement=[Byte array resource [resource loaded from byte array]], plan=[Byte array resource [resource loaded from byte array]]}] as "multipart/form-data"
+2025-06-26 01:00:22 - Response 200 OK
+2025-06-26 01:00:22 - Reading to [com.example.mudarabahapi.dto.OcrAnalysisResponse]
+2025-06-26 01:00:22 - OCR processing completed successfully
+2025-06-26 01:00:22 - Step 2: Analyzing employment background with URL: https://maps.app.goo.gl/j5HAB2KyThNjB4oWA
+2025-06-26 01:00:22 - Starting restaurant analysis for URL: https://maps.app.goo.gl/j5HAB2KyThNjB4oWA
+2025-06-26 01:00:22 - Calling restaurant analyzer at: http://localhost:8082/restaurantAnalyzer/analyze
+2025-06-26 01:00:22 - HTTP POST http://localhost:8082/restaurantAnalyzer/analyze
+2025-06-26 01:00:22 - Accept=[application/json, application/*+json]
+2025-06-26 01:00:22 - Writing [{googleMapsLink=https://maps.app.goo.gl/j5HAB2KyThNjB4oWA}] as "application/json"
+2025-06-26 01:00:40 - Response 200 OK
+2025-06-26 01:00:40 - Reading to [com.example.mudarabahapi.dto.EmploymentAnalysisResponse]
+2025-06-26 01:00:40 - Restaurant analysis completed successfully
+2025-06-26 01:00:40 - Employment analysis completed successfully
+2025-06-26 01:00:40 - Step 3: Analyzing dish costs from menu (no fallbacks)
+2025-06-26 01:00:40 - Using menu items from OCR analysis: 16 items
+2025-06-26 01:00:40 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:00:40 - Accept=[application/json, application/*+json]
+2025-06-26 01:00:40 - Writing ["Rujak cingur"] as "application/json"
+2025-06-26 01:00:46 - Response 200 OK
+2025-06-26 01:00:46 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:00:46 - Dish cost analysis completed for: Rujak cingur
+2025-06-26 01:00:46 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:00:46 - Accept=[application/json, application/*+json]
+2025-06-26 01:00:46 - Writing ["Tahu campur"] as "application/json"
+2025-06-26 01:00:49 - Response 200 OK
+2025-06-26 01:00:49 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:00:49 - Dish cost analysis completed for: Tahu campur
+2025-06-26 01:00:50 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:00:50 - Accept=[application/json, application/*+json]
+2025-06-26 01:00:50 - Writing ["Lodho ayam"] as "application/json"
+2025-06-26 01:00:52 - Response 200 OK
+2025-06-26 01:00:52 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:00:52 - Dish cost analysis completed for: Lodho ayam
+2025-06-26 01:00:53 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:00:53 - Accept=[application/json, application/*+json]
+2025-06-26 01:00:53 - Writing ["Tahu tek"] as "application/json"
+2025-06-26 01:00:55 - Response 200 OK
+2025-06-26 01:00:55 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:00:55 - Dish cost analysis completed for: Tahu tek
+2025-06-26 01:00:56 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:00:56 - Accept=[application/json, application/*+json]
+2025-06-26 01:00:56 - Writing ["Soto Betawi"] as "application/json"
+2025-06-26 01:00:59 - Response 200 OK
+2025-06-26 01:00:59 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:00:59 - Dish cost analysis completed for: Soto Betawi
+2025-06-26 01:01:00 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:01:00 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:00 - Writing ["Soto kudus"] as "application/json"
+2025-06-26 01:01:03 - Response 200 OK
+2025-06-26 01:01:03 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:01:03 - Dish cost analysis completed for: Soto kudus
+2025-06-26 01:01:03 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:01:03 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:03 - Writing ["Gudeg"] as "application/json"
+2025-06-26 01:01:06 - Response 200 OK
+2025-06-26 01:01:06 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:01:06 - Dish cost analysis completed for: Gudeg
+2025-06-26 01:01:06 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:01:06 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:06 - Writing ["Ikan AsapManis"] as "application/json"
+2025-06-26 01:01:09 - Response 200 OK
+2025-06-26 01:01:09 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:01:09 - Dish cost analysis completed for: Ikan AsapManis
+2025-06-26 01:01:09 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:01:09 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:09 - Writing ["Mie Jakarta"] as "application/json"
+2025-06-26 01:01:12 - Response 200 OK
+2025-06-26 01:01:12 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:01:12 - Dish cost analysis completed for: Mie Jakarta
+2025-06-26 01:01:12 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:01:12 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:12 - Writing ["Mie Udang Krispi"] as "application/json"
+2025-06-26 01:01:15 - Response 200 OK
+2025-06-26 01:01:15 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:01:15 - Dish cost analysis completed for: Mie Udang Krispi
+2025-06-26 01:01:15 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:01:15 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:15 - Writing ["Nasi Gurih"] as "application/json"
+2025-06-26 01:01:17 - Response 200 OK
+2025-06-26 01:01:17 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:01:17 - Dish cost analysis completed for: Nasi Gurih
+2025-06-26 01:01:18 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:01:18 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:18 - Writing ["Nasi Goreng Kampung"] as "application/json"
+2025-06-26 01:01:21 - Response 200 OK
+2025-06-26 01:01:21 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:01:21 - Dish cost analysis completed for: Nasi Goreng Kampung
+2025-06-26 01:01:21 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:01:21 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:21 - Writing ["Soto Betawi"] as "application/json"
+2025-06-26 01:01:25 - Response 200 OK
+2025-06-26 01:01:25 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:01:25 - Dish cost analysis completed for: Soto Betawi
+2025-06-26 01:01:25 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:01:25 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:25 - Writing ["Bacem"] as "application/json"
+2025-06-26 01:01:28 - Response 200 OK
+2025-06-26 01:01:28 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:01:28 - Dish cost analysis completed for: Bacem
+2025-06-26 01:01:28 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:01:28 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:28 - Writing ["Opor Ayam"] as "application/json"
+2025-06-26 01:01:31 - Response 200 OK
+2025-06-26 01:01:31 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:01:31 - Dish cost analysis completed for: Opor Ayam
+2025-06-26 01:01:31 - HTTP POST http://localhost:8083/costPerMeal/price
+2025-06-26 01:01:31 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:31 - Writing ["Ikan AsapManis"] as "application/json"
+2025-06-26 01:01:34 - Response 200 OK
+2025-06-26 01:01:34 - Reading to [com.example.mudarabahapi.dto.DishCostResponse]
+2025-06-26 01:01:34 - Dish cost analysis completed for: Ikan AsapManis
+2025-06-26 01:01:34 - Dish cost analysis completed: 16/16 successful, 0 rate limited
+2025-06-26 01:01:34 - Dish cost analysis completed with 16 items
+2025-06-26 01:01:34 - Step 4: Analyzing location from operational plan (robust mode)
+2025-06-26 01:01:34 - Using location coordinates from OCR analysis: -6.193449504689191, 106.75685444960006
+2025-06-26 01:01:34 - HTTP POST http://localhost:8084/locationAnalyzer/analyze
+2025-06-26 01:01:34 - Accept=[application/json, application/*+json]
+2025-06-26 01:01:34 - Writing [{radiusKm=0.5, latitude=-6.193449504689191, includeCompetition=true, longitude=106.75685444960006}] as "application/json"
+2025-06-26 01:01:36 - Response 200 OK
+2025-06-26 01:01:36 - Reading to [com.example.mudarabahapi.dto.LocationAnalysisResponse]
+2025-06-26 01:01:36 - Location analysis completed successfully for coordinates: -6.193449504689191, 106.75685444960006
+2025-06-26 01:01:36 - Location analysis completed for coordinates: -6.193449504689191, 106.75685444960006
+2025-06-26 01:01:36 - Mudarabah application processing completed successfully
+2025-06-26 01:01:36 - Step 5: Generating AI-powered business risk assessment with 4 successful analyses
+2025-06-26 01:01:36 - Generating comprehensive business risk assessment with context about analysis availability
+2025-06-26 01:01:36 - HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=AIzaSyCbEN-RwJ6pW2qpdGdysMyFDicQ3VtnTuA
+2025-06-26 01:01:36 - Accept=[text/plain, application/json, application/*+json, */*]
+2025-06-26 01:01:36 - Writing [{contents=[Ljava.lang.Object;@4bb20b1e}] as "application/json"
+2025-06-26 01:01:42 - Response 200 OK
+2025-06-26 01:01:42 - Reading to [java.lang.String] as "application/json;charset=UTF-8"
+2025-06-26 01:01:42 - Parsing Gemini AI response
+2025-06-26 01:01:42 - Context-aware risk assessment generated successfully
+2025-06-26 01:01:42 - AI risk assessment completed successfully
+2025-06-26 01:01:42 - Enhanced Mudarabah application processing completed
+2025-06-26 01:01:42 - Using 'application/json', given [application/json, application/*+json] and supported [application/json]
+2025-06-26 01:01:42 - Writing [com.example.mudarabahapi.dto.EnhancedMudarabahResponse@10d38fc1]
+2025-06-26 01:01:42 - Completed 200 OK

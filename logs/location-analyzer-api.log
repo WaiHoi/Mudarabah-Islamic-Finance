@@ -1,0 +1,65 @@
+=== Starting LocationAnalyzer API ===
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.0)
+
+2025-06-26 00:59:13 - Starting LocationAnalyzerApplication v3.5.0 using Java 21.0.5 with PID 30988 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\LocationAnalyzer-3.5.0.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Repo\smu-ahoi-service-java)
+2025-06-26 00:59:13 - No active profile set, falling back to 1 default profile: "default"
+2025-06-26 00:59:15 - Exposing 3 endpoints beneath base path '/actuator'
+2025-06-26 00:59:16 - Netty started on port 8084 (http)
+2025-06-26 00:59:16 - Started LocationAnalyzerApplication in 3.591 seconds (process running for 4.229)
+=== LocationAnalyzer API Started Successfully ===
+2025-06-26 01:01:34 - Received location analysis request: lat=-6.193449504689191, lng=106.75685444960006, radius=0.5km
+2025-06-26 01:01:34 - Starting location analysis for lat=-6.193449504689191, lng=106.75685444960006, radius=0.5km
+2025-06-26 01:01:34 - Searching for places: keyword=office, type=establishment, radius=0.5km
+2025-06-26 01:01:34 - [5622834] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=office&type=establishment&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:35 - Searching for places: keyword=corporate office, type=establishment, radius=0.5km
+2025-06-26 01:01:35 - [776974f4] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=corporate%20office&type=establishment&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:35 - Searching for places: keyword=business center, type=establishment, radius=0.5km
+2025-06-26 01:01:35 - [2bc5fec5] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=business%20center&type=establishment&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:35 - Searching for places: keyword=coworking space, type=establishment, radius=0.5km
+2025-06-26 01:01:35 - [52b0ad3] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=coworking%20space&type=establishment&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:35 - Searching for places: keyword=headquarters, type=establishment, radius=0.5km
+2025-06-26 01:01:35 - [64a3a545] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=headquarters&type=establishment&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:35 - Searching for places: keyword=company building, type=establishment, radius=0.5km
+2025-06-26 01:01:35 - [396c83c1] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=company%20building&type=establishment&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:35 - Searching for places: keyword=kantor, type=establishment, radius=0.5km
+2025-06-26 01:01:35 - [c262d86] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=kantor&type=establishment&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:35 - [52b0ad3] [4edb7d51-1] Response 200 OK
+2025-06-26 01:01:36 - [396c83c1] [506b8ef0-1] Response 200 OK
+2025-06-26 01:01:36 - [2bc5fec5] [bd439fbb-1] Response 200 OK
+2025-06-26 01:01:36 - [776974f4] [63cf5cab-1] Response 200 OK
+2025-06-26 01:01:36 - [5622834] [232f3e09-1] Response 200 OK
+2025-06-26 01:01:36 - [64a3a545] [bc7f1f27-1] Response 200 OK
+2025-06-26 01:01:36 - [c262d86] [d458fb11-1] Response 200 OK
+2025-06-26 01:01:36 - Searching for places: keyword=restaurant, type=food, radius=0.5km
+2025-06-26 01:01:36 - [6cb4de3d] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=restaurant&type=food&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:36 - Searching for places: keyword=cafe, type=food, radius=0.5km
+2025-06-26 01:01:36 - [35962ba4] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=cafe&type=food&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:36 - Searching for places: keyword=catering service, type=food, radius=0.5km
+2025-06-26 01:01:36 - [6a2129bb] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=catering%20service&type=food&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:36 - Searching for places: keyword=food delivery, type=food, radius=0.5km
+2025-06-26 01:01:36 - [19b2d739] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=food%20delivery&type=food&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:36 - Searching for places: keyword=warung, type=food, radius=0.5km
+2025-06-26 01:01:36 - [4f619373] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=warung&type=food&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:36 - Searching for places: keyword=rumah makan, type=food, radius=0.5km
+2025-06-26 01:01:36 - [354c1905] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=rumah%20makan&type=food&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:36 - Searching for places: keyword=fast food, type=food, radius=0.5km
+2025-06-26 01:01:36 - [2a9a7bef] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=fast%20food&type=food&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:36 - Searching for places: keyword=restoran, type=food, radius=0.5km
+2025-06-26 01:01:36 - [4aed8bbd] HTTP GET https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=-6.193449504689191,106.75685444960006&radius=500&keyword=restoran&type=food&key=AIzaSyDo0XK_5lYvD90XN5NWzok2nLsIbHuI5oE
+2025-06-26 01:01:36 - [6a2129bb] [bd439fbb-2] Response 200 OK
+2025-06-26 01:01:36 - [2a9a7bef] [0c705896-1] Response 200 OK
+2025-06-26 01:01:36 - [354c1905] [bc7f1f27-2] Response 200 OK
+2025-06-26 01:01:36 - [4f619373] [232f3e09-2] Response 200 OK
+2025-06-26 01:01:36 - [4aed8bbd] [5ead6652-1] Response 200 OK
+2025-06-26 01:01:36 - [19b2d739] [63cf5cab-2] Response 200 OK
+2025-06-26 01:01:36 - [6cb4de3d] [4edb7d51-2] Response 200 OK
+2025-06-26 01:01:36 - [35962ba4] [506b8ef0-2] Response 200 OK
+2025-06-26 01:01:36 - Location analysis completed successfully. Found 33 offices, 2850 total employees
