@@ -9,17 +9,17 @@ Standard Commons Logging discovery in action with spring-jcl: please remove comm
 
  :: Spring Boot ::                (v3.4.5)
 
-01:47:24.765 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Starting RestaurantAnalyzerApplication v3.4.5 using Java 21.0.5 with PID 23340 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\RestaurantAnalyzer-3.4.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
-01:47:24.768 [main] INFO  c.e.r.RestaurantAnalyzerApplication - No active profile set, falling back to 1 default profile: "default"
-01:47:26.535 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
-01:47:26.535 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.40]
-01:47:26.573 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+02:50:43.741 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Starting RestaurantAnalyzerApplication v3.4.5 using Java 21.0.5 with PID 22704 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\RestaurantAnalyzer-3.4.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
+02:50:43.743 [main] INFO  c.e.r.RestaurantAnalyzerApplication - No active profile set, falling back to 1 default profile: "default"
+02:50:44.864 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+02:50:44.865 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.40]
+02:50:44.889 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
 Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
-01:47:27.061 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerMapping - 8 mappings in 'requestMappingHandlerMapping'
-01:47:27.104 [main] DEBUG o.s.w.s.h.SimpleUrlHandlerMapping - Patterns [/webjars/**, /**, /swagger-ui*/*swagger-initializer.js, /swagger-ui*/**] in 'resourceHandlerMapping'
-01:47:27.272 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
-01:47:27.321 [main] DEBUG o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
-01:47:27.523 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Started RestaurantAnalyzerApplication in 3.428 seconds (process running for 4.264)
+02:50:45.199 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerMapping - 8 mappings in 'requestMappingHandlerMapping'
+02:50:45.229 [main] DEBUG o.s.w.s.h.SimpleUrlHandlerMapping - Patterns [/webjars/**, /**, /swagger-ui*/*swagger-initializer.js, /swagger-ui*/**] in 'resourceHandlerMapping'
+02:50:45.361 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+02:50:45.401 [main] DEBUG o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+02:50:45.564 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Started RestaurantAnalyzerApplication in 2.226 seconds (process running for 2.771)
 ????????????????????????????????????????????????????????????????
 ?              ? MUDARABAH APPLICATION ?                      ?
 ?          Restaurant Information Extractor                    ?

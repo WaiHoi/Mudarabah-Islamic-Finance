@@ -8,42 +8,51 @@ Standard Commons Logging discovery in action with spring-jcl: please remove comm
  =========|_|==============|___/=/_/_/_/
  :: Spring Boot ::                (v3.2.5)
 
-2025-07-04T01:47:19.338+08:00  INFO 22884 --- [OCR] [           main] com.example.ocr.OcrApplication           : Starting OcrApplication v3.2.5 using Java 21.0.5 with PID 22884 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\GeminiOcr-3.2.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
-2025-07-04T01:47:19.340+08:00 DEBUG 22884 --- [OCR] [           main] com.example.ocr.OcrApplication           : Running with Spring Boot v3.2.5, Spring v6.1.6
-2025-07-04T01:47:19.340+08:00  INFO 22884 --- [OCR] [           main] com.example.ocr.OcrApplication           : No active profile set, falling back to 1 default profile: "default"
-2025-07-04T01:47:20.359+08:00  INFO 22884 --- [OCR] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
-2025-07-04T01:47:20.370+08:00  INFO 22884 --- [OCR] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2025-07-04T01:47:20.371+08:00  INFO 22884 --- [OCR] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
-2025-07-04T01:47:20.405+08:00  INFO 22884 --- [OCR] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
-2025-07-04T01:47:20.405+08:00  INFO 22884 --- [OCR] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 996 ms
+2025-07-04T02:50:38.603+08:00  INFO 1536 --- [OCR] [           main] com.example.ocr.OcrApplication           : Starting OcrApplication v3.2.5 using Java 21.0.5 with PID 1536 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\GeminiOcr-3.2.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
+2025-07-04T02:50:38.606+08:00 DEBUG 1536 --- [OCR] [           main] com.example.ocr.OcrApplication           : Running with Spring Boot v3.2.5, Spring v6.1.6
+2025-07-04T02:50:38.607+08:00  INFO 1536 --- [OCR] [           main] com.example.ocr.OcrApplication           : No active profile set, falling back to 1 default profile: "default"
+2025-07-04T02:50:39.585+08:00  INFO 1536 --- [OCR] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2025-07-04T02:50:39.601+08:00  INFO 1536 --- [OCR] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-07-04T02:50:39.603+08:00  INFO 1536 --- [OCR] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-07-04T02:50:39.651+08:00  INFO 1536 --- [OCR] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2025-07-04T02:50:39.653+08:00  INFO 1536 --- [OCR] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 991 ms
 Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
-2025-07-04T01:47:20.562+08:00 DEBUG 22884 --- [OCR] [           main] s.w.s.m.m.a.RequestMappingHandlerMapping : 4 mappings in 'requestMappingHandlerMapping'
-2025-07-04T01:47:20.618+08:00 DEBUG 22884 --- [OCR] [           main] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
-2025-07-04T01:47:20.645+08:00 DEBUG 22884 --- [OCR] [           main] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
-2025-07-04T01:47:20.668+08:00 DEBUG 22884 --- [OCR] [           main] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 0 @ExceptionHandler, 1 ResponseBodyAdvice
-2025-07-04T01:47:20.794+08:00  INFO 22884 --- [OCR] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path ''
-2025-07-04T01:47:20.811+08:00  INFO 22884 --- [OCR] [           main] com.example.ocr.OcrApplication           : Started OcrApplication in 1.954 seconds (process running for 2.565)
-2025-07-04T01:47:23.788+08:00  INFO 22884 --- [OCR] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2025-07-04T01:47:23.788+08:00  INFO 22884 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2025-07-04T01:47:23.788+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
-2025-07-04T01:47:23.788+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
-2025-07-04T01:47:23.788+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected FixedThemeResolver
-2025-07-04T01:47:23.790+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@343566cf
-2025-07-04T01:47:23.790+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.support.SessionFlashMapManager@3d8e8d3
-2025-07-04T01:47:23.791+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
-2025-07-04T01:47:23.792+08:00  INFO 22884 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
-2025-07-04T01:47:23.805+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : POST "/ocr/process", parameters={multipart}
-2025-07-04T01:47:23.858+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.example.ocr.controller.OcrController#processDocuments(MultipartFile[], MultipartFile[], MultipartFile[], MultipartFile[], MultipartFile[])
-2025-07-04T01:47:23.885+08:00  INFO 22884 --- [OCR] [nio-8081-exec-1] c.example.ocr.controller.OcrController   : Processing file: ektp.jpeg as type: ektp
-2025-07-04T01:47:23.886+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] com.example.ocr.service.OcrService       : Processing file: ektp.jpeg with content type: image/jpeg
-2025-07-04T01:47:23.888+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] com.example.ocr.service.OcrService       : Processed image file: ektp.jpeg (69682 bytes)
-2025-07-04T01:47:24.036+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] com.example.ocr.service.GeminiAiClient   : Sending request to Gemini with prompt: Analyze this Indonesian identity card (e-KTP). Extract ALL information visible on the card. Return a...
-2025-07-04T01:47:28.342+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] com.example.ocr.service.GeminiAiClient   : Gemini API Success Response received
-2025-07-04T01:47:28.370+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] c.example.ocr.controller.OcrController   : Processing Gemini response for document type: ektp
-2025-07-04T01:47:28.370+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] c.example.ocr.controller.OcrController   : Raw response length: 486
-2025-07-04T01:47:28.370+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] c.example.ocr.controller.OcrController   : Raw response preview: ```json
+2025-07-04T02:50:39.830+08:00  INFO 1536 --- [OCR] [           main] com.example.ocr.config.AsyncConfig       : Initialized file processing executor: core=5, max=15, queue=100
+2025-07-04T02:50:39.835+08:00  INFO 1536 --- [OCR] [           main] com.example.ocr.config.AsyncConfig       : Initialized Gemini API executor: core=3, max=8, queue=50
+2025-07-04T02:50:39.836+08:00  INFO 1536 --- [OCR] [           main] com.example.ocr.config.AsyncConfig       : Initialized PDF processing executor: core=4, max=12, queue=200
+2025-07-04T02:50:39.836+08:00  INFO 1536 --- [OCR] [           main] com.example.ocr.config.AsyncConfig       : Initialized default task executor: core=8, max=20, queue=100
+2025-07-04T02:50:39.964+08:00 DEBUG 1536 --- [OCR] [           main] s.w.s.m.m.a.RequestMappingHandlerMapping : 4 mappings in 'requestMappingHandlerMapping'
+2025-07-04T02:50:40.031+08:00 DEBUG 1536 --- [OCR] [           main] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2025-07-04T02:50:40.053+08:00 DEBUG 1536 --- [OCR] [           main] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+2025-07-04T02:50:40.088+08:00 DEBUG 1536 --- [OCR] [           main] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 0 @ExceptionHandler, 1 ResponseBodyAdvice
+2025-07-04T02:50:40.179+08:00  INFO 1536 --- [OCR] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path ''
+2025-07-04T02:50:40.194+08:00  INFO 1536 --- [OCR] [           main] com.example.ocr.OcrApplication           : Started OcrApplication in 1.961 seconds (process running for 2.409)
+2025-07-04T02:50:42.850+08:00  INFO 1536 --- [OCR] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-07-04T02:50:42.850+08:00  INFO 1536 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2025-07-04T02:50:42.850+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
+2025-07-04T02:50:42.850+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
+2025-07-04T02:50:42.850+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected FixedThemeResolver
+2025-07-04T02:50:42.850+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@7ed6b8c
+2025-07-04T02:50:42.852+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.support.SessionFlashMapManager@64ea6485
+2025-07-04T02:50:42.852+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2025-07-04T02:50:42.852+08:00  INFO 1536 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2025-07-04T02:50:42.857+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : POST "/ocr/process", parameters={multipart}
+2025-07-04T02:50:42.885+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.example.ocr.controller.OcrController#processDocuments(String, MultipartFile[], MultipartFile[], MultipartFile[], MultipartFile[])
+2025-07-04T02:50:42.899+08:00  INFO 1536 --- [OCR] [nio-8081-exec-1] c.example.ocr.controller.OcrController   : Processing EKTP from URL: https://cdn.n-tco.com/files/SMU-AHOI-DEMO/20250703181242/097fb0e54449c807802175904b9f23c1/ektp.jpeg
+2025-07-04T02:50:42.901+08:00  INFO 1536 --- [OCR] [nio-8081-exec-1] c.example.ocr.controller.OcrController   : Downloading file from URL: https://cdn.n-tco.com/files/SMU-AHOI-DEMO/20250703181242/097fb0e54449c807802175904b9f23c1/ektp.jpeg
+2025-07-04T02:50:42.935+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.client.RestTemplate              : HTTP GET https://cdn.n-tco.com/files/SMU-AHOI-DEMO/20250703181242/097fb0e54449c807802175904b9f23c1/ektp.jpeg
+2025-07-04T02:50:42.947+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.client.RestTemplate              : Accept=[application/octet-stream, application/json, application/*+json, */*]
+2025-07-04T02:50:43.214+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.client.RestTemplate              : Response 200 OK
+2025-07-04T02:50:43.216+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.client.RestTemplate              : Reading to [[B] as "image/jpeg"
+2025-07-04T02:50:43.228+08:00  INFO 1536 --- [OCR] [nio-8081-exec-1] c.example.ocr.controller.OcrController   : Successfully downloaded file: 69682 bytes
+2025-07-04T02:50:43.228+08:00  INFO 1536 --- [OCR] [nio-8081-exec-1] c.example.ocr.controller.OcrController   : Processing downloaded file: ektp.jpeg as type: ektp
+2025-07-04T02:50:43.250+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] com.example.ocr.service.GeminiAiClient   : Sending async request to Gemini with prompt: Analyze this Indonesian identity card (e-KTP). Extract ALL information visible on the card. Return a...
+2025-07-04T02:50:46.604+08:00 DEBUG 1536 --- [OCR] [onPool-worker-1] com.example.ocr.service.GeminiAiClient   : Gemini API Success Response received (async)
+2025-07-04T02:50:46.624+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] c.example.ocr.controller.OcrController   : Processing Gemini response for document type: ektp
+2025-07-04T02:50:46.625+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] c.example.ocr.controller.OcrController   : Raw response length: 486
+2025-07-04T02:50:46.625+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] c.example.ocr.controller.OcrController   : Raw response preview: ```json
 {"nik": "3171234567890123", "nama": "MIRA SETIAWAN", "tempatLahir": "JAKARTA", "tanggalLahir": "18-02-1986", "jenisKelamin": "PEREMPUAN", "golonganDarah": "B", "alamat": "JL. PASTI CEPAT A7/66
-2025-07-04T01:47:28.392+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] com.example.ocr.util.JsonUtils           : Successfully parsed entire response as JSON
-2025-07-04T01:47:28.415+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Using 'application/json', given [application/json, application/*+json] and supported [application/json, application/*+json]
-2025-07-04T01:47:28.416+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Writing [{processedFiles=1, totalFiles=1, results={ektp=[{filename=ektp.jpeg, pages=1, documentType=ektp, suc (truncated)...]
-2025-07-04T01:47:28.437+08:00 DEBUG 22884 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2025-07-04T02:50:46.639+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] com.example.ocr.util.JsonUtils           : Successfully parsed entire response as JSON
+2025-07-04T02:50:46.648+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Using 'application/json', given [application/json, application/*+json] and supported [application/json, application/*+json]
+2025-07-04T02:50:46.649+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Writing [{processedFiles=1, totalFiles=1, results={ektp=[{filename=ektp.jpeg, pages=1, documentType=ektp, suc (truncated)...]
+2025-07-04T02:50:46.661+08:00 DEBUG 1536 --- [OCR] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed 200 OK

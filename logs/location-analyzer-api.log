@@ -9,9 +9,6 @@
 
  :: Spring Boot ::                (v3.5.0)
 
-2025-07-04 01:47:34 - Starting LocationAnalyzerApplication v3.5.0 using Java 21.0.5 with PID 8320 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\LocationAnalyzer-3.5.0.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
-2025-07-04 01:47:34 - No active profile set, falling back to 1 default profile: "default"
-2025-07-04 01:47:36 - Exposing 3 endpoints beneath base path '/actuator'
-2025-07-04 01:47:37 - Netty started on port 8084 (http)
-2025-07-04 01:47:37 - Started LocationAnalyzerApplication in 3.421 seconds (process running for 4.056)
-=== LocationAnalyzer API Started Successfully ===
+2025-07-04 02:50:53 - Starting LocationAnalyzerApplication v3.5.0 using Java 21.0.5 with PID 7576 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\LocationAnalyzer-3.5.0.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
+2025-07-04 02:50:53 - No active profile set, falling back to 1 default profile: "default"
+2025-07-04 02:50:55 - Exposing 3 endpoints beneath base path '/actuator'

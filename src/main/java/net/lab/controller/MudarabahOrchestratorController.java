@@ -16,6 +16,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static java.awt.SystemColor.menu;
+
 /**
  * CLEAN Spring MVC controller - NO reactive code
  * Uses standard servlet-based Spring Boot patterns
@@ -62,8 +64,8 @@ public class MudarabahOrchestratorController {
                 "health", "/orchestrator/health",
                 "test-simple-post", "/orchestrator/test/simple-post",
                 "test-multipart", "/orchestrator/test/multipart",
-                "mudarabah-process", "/orchestrator/mudarabah/process",
-                "ocr-process", "/orchestrator/ocr/process"
+                "mudarabah-process", "/orchestrator/mudarabah/process (ektp=URL, others=files)",
+                "ocr-process", "/orchestrator/ocr/process (ektp=URL, others=files)"
         ));
         return ResponseEntity.ok(result);
     }
@@ -104,25 +106,25 @@ public class MudarabahOrchestratorController {
     }
 
     /**
-     * NEW: Simple OCR API proxy endpoint
+     * NEW: Simple OCR API proxy endpoint - accepts URLs instead of files
      */
     @PostMapping(value = "/ocr/process", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, Object>> processOcr(
-            @RequestPart(value = "ektp", required = false) MultipartFile ektp,
-            @RequestPart(value = "menu", required = false) MultipartFile menu,
-            @RequestPart(value = "bankstatement", required = false) MultipartFile bankstatement,
-            @RequestPart(value = "plan", required = false) MultipartFile plan,
-            @RequestPart(value = "general", required = false) MultipartFile general) {
+            @RequestParam(value = "ektp", required = false) String ektpUrl,  // EKTP as URL text
+            @RequestPart(value = "menu", required = false) MultipartFile menu,  // File upload
+            @RequestPart(value = "bankstatement", required = false) MultipartFile bankstatement,  // File upload
+            @RequestPart(value = "plan", required = false) MultipartFile plan,  // File upload
+            @RequestPart(value = "general", required = false) MultipartFile general) {  // File upload
 
-        logger.info("Proxying OCR request: ektp={}, menu={}, bankstatement={}, plan={}, general={}",
-                ektp != null ? ektp.getOriginalFilename() : "null",
+        logger.info("Proxying OCR request: ektpUrl={}, menu={}, bankstatement={}, plan={}, general={}",
+                ektpUrl,
                 menu != null ? menu.getOriginalFilename() : "null",
                 bankstatement != null ? bankstatement.getOriginalFilename() : "null",
                 plan != null ? plan.getOriginalFilename() : "null",
                 general != null ? general.getOriginalFilename() : "null");
 
         try {
-            return callOcrApi(ektp, menu, bankstatement, plan, general);
+            return callOcrApiWithMixedParams(ektpUrl, menu, bankstatement, plan, general);
         } catch (Exception e) {
             logger.error("Error calling OCR API: ", e);
             Map<String, Object> errorResponse = new HashMap<>();
@@ -134,18 +136,18 @@ public class MudarabahOrchestratorController {
     }
 
     /**
-     * CLEAN Mudarabah process endpoint - now calls OCR API
+     * CLEAN Mudarabah process endpoint - now matches OCR API interface
      */
     @PostMapping(value = "/mudarabah/process", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, Object>> processApplication(
-            @RequestPart(value = "ektp", required = false) MultipartFile ektp,
+            @RequestParam(value = "ektp", required = false) String ektpUrl,  // Changed to text parameter
             @RequestPart(value = "menu", required = false) MultipartFile menu,
             @RequestPart(value = "bankStatement", required = false) MultipartFile bankStatement,
             @RequestPart(value = "plan", required = false) MultipartFile plan,
             @RequestParam(value = "googleMapsLink", required = false) String googleMapsLink) {
 
-        logger.info("Processing Mudarabah application: ektp={}, menu={}, bankStatement={}, plan={}, googleMapsLink={}",
-                ektp != null ? ektp.getOriginalFilename() : "null",
+        logger.info("Processing Mudarabah application: ektpUrl={}, menu={}, bankStatement={}, plan={}, googleMapsLink={}",
+                ektpUrl,
                 menu != null ? menu.getOriginalFilename() : "null",
                 bankStatement != null ? bankStatement.getOriginalFilename() : "null",
                 plan != null ? plan.getOriginalFilename() : "null",
@@ -153,7 +155,7 @@ public class MudarabahOrchestratorController {
 
         try {
             // Call OCR API for document processing
-            ResponseEntity<Map<String, Object>> ocrResponse = callOcrApi(ektp, menu, bankStatement, plan, null);
+            ResponseEntity<Map<String, Object>> ocrResponse = callOcrApiWithMixedParams(ektpUrl, menu, bankStatement, plan, null);
 
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
@@ -173,11 +175,11 @@ public class MudarabahOrchestratorController {
     }
 
     /**
-     * Simple method to call OCR API
+     * Simple method to call OCR API with mixed parameters (ektp as URL, others as files)
      */
-    private ResponseEntity<Map<String, Object>> callOcrApi(MultipartFile ektp, MultipartFile menu,
-                                                           MultipartFile bankStatement, MultipartFile plan,
-                                                           MultipartFile general) {
+    private ResponseEntity<Map<String, Object>> callOcrApiWithMixedParams(String ektpUrl, MultipartFile menu,
+                                                                          MultipartFile bankStatement, MultipartFile plan,
+                                                                          MultipartFile general) {
         try {
             // Prepare headers
             HttpHeaders headers = new HttpHeaders();
@@ -186,10 +188,12 @@ public class MudarabahOrchestratorController {
             // Prepare multipart body
             MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
 
-            // Add files if they exist
-            if (ektp != null && !ektp.isEmpty()) {
-                body.add("ektp", createFileResource(ektp));
+            // Add EKTP URL as text parameter if provided
+            if (ektpUrl != null && !ektpUrl.trim().isEmpty()) {
+                body.add("ektp", ektpUrl);
             }
+
+            // Add files if they exist
             if (menu != null && !menu.isEmpty()) {
                 body.add("menu", createFileResource(menu));
             }
@@ -211,9 +215,110 @@ public class MudarabahOrchestratorController {
             return ResponseEntity.ok((Map<String, Object>) response.getBody());
 
         } catch (Exception e) {
-            logger.error("Failed to call OCR API: {}", e.getMessage());
+            logger.error("Failed to call OCR API with mixed parameters: {}", e.getMessage());
             throw new RuntimeException("OCR API call failed: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * Alternative method: Call OCR API with URLs (downloads files first in orchestrator)
+     */
+    private ResponseEntity<Map<String, Object>> callOcrApiWithUrls(String ektpUrl, String menuUrl,
+                                                                   String bankStatementUrl, String planUrl,
+                                                                   String generalUrl) {
+        try {
+            // Prepare headers
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+            // Prepare multipart body
+            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+
+            // Download and add files if URLs exist
+            if (ektpUrl != null && !ektpUrl.trim().isEmpty()) {
+                ByteArrayResource fileResource = downloadFileFromUrl(ektpUrl, "ektp_document");
+                body.add("ektp", fileResource);
+            }
+            if (menuUrl != null && !menuUrl.trim().isEmpty()) {
+                ByteArrayResource fileResource = downloadFileFromUrl(menuUrl, "menu_document");
+                body.add("menu", fileResource);
+            }
+            if (bankStatementUrl != null && !bankStatementUrl.trim().isEmpty()) {
+                ByteArrayResource fileResource = downloadFileFromUrl(bankStatementUrl, "bank_statement");
+                body.add("bankstatement", fileResource); // Note: bankstatement not bankStatement
+            }
+            if (planUrl != null && !planUrl.trim().isEmpty()) {
+                ByteArrayResource fileResource = downloadFileFromUrl(planUrl, "plan_document");
+                body.add("plan", fileResource);
+            }
+            if (generalUrl != null && !generalUrl.trim().isEmpty()) {
+                ByteArrayResource fileResource = downloadFileFromUrl(generalUrl, "general_document");
+                body.add("general", fileResource);
+            }
+
+            HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
+
+            // Make the API call
+            ResponseEntity<Map> response = restTemplate.postForEntity(OCR_API_URL, requestEntity, Map.class);
+
+            return ResponseEntity.ok((Map<String, Object>) response.getBody());
+
+        } catch (Exception e) {
+            logger.error("Failed to call OCR API with URLs: {}", e.getMessage());
+            throw new RuntimeException("OCR API call failed: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Download file from URL and create ByteArrayResource
+     */
+    private ByteArrayResource downloadFileFromUrl(String fileUrl, String defaultFileName) {
+        try {
+            logger.info("Downloading file from URL: {}", fileUrl);
+
+            // Download the file
+            byte[] fileData = restTemplate.getForObject(fileUrl, byte[].class);
+
+            if (fileData == null || fileData.length == 0) {
+                throw new RuntimeException("Downloaded file is empty or null");
+            }
+
+            // Extract filename from URL or use default
+            String fileName = extractFileNameFromUrl(fileUrl, defaultFileName);
+
+            logger.info("Downloaded file: {} ({} bytes)", fileName, fileData.length);
+
+            return new ByteArrayResource(fileData) {
+                @Override
+                public String getFilename() {
+                    return fileName;
+                }
+            };
+
+        } catch (Exception e) {
+            logger.error("Failed to download file from URL {}: {}", fileUrl, e.getMessage());
+            throw new RuntimeException("Failed to download file from URL: " + fileUrl, e);
+        }
+    }
+
+    /**
+     * Extract filename from URL or use default
+     */
+    private String extractFileNameFromUrl(String url, String defaultName) {
+        try {
+            String path = url.substring(url.lastIndexOf('/') + 1);
+            if (path.contains("?")) {
+                path = path.substring(0, path.indexOf('?'));
+            }
+            if (path.contains(".") && path.length() > 1) {
+                return path;
+            }
+        } catch (Exception e) {
+            // Ignore and use default
+        }
+
+        // Default filename with common extension
+        return defaultName + ".pdf";
     }
 
     /**
