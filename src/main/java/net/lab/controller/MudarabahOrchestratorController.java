@@ -4,9 +4,12 @@ import net.lab.service.ApiOrchestratorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.*;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.HashMap;
@@ -26,6 +29,12 @@ public class MudarabahOrchestratorController {
 
     @Autowired
     private ApiOrchestratorService orchestratorService;
+
+    // Simple RestTemplate for OCR API calls
+    private final RestTemplate restTemplate = new RestTemplate();
+
+    // OCR API URL - adjust port as needed
+    private final String OCR_API_URL = "http://localhost:8081/ocr/process";
 
     /**
      * Health check
@@ -53,7 +62,8 @@ public class MudarabahOrchestratorController {
                 "health", "/orchestrator/health",
                 "test-simple-post", "/orchestrator/test/simple-post",
                 "test-multipart", "/orchestrator/test/multipart",
-                "mudarabah-process", "/orchestrator/mudarabah/process"
+                "mudarabah-process", "/orchestrator/mudarabah/process",
+                "ocr-process", "/orchestrator/ocr/process"
         ));
         return ResponseEntity.ok(result);
     }
@@ -94,7 +104,37 @@ public class MudarabahOrchestratorController {
     }
 
     /**
-     * CLEAN Mudarabah process endpoint - no reactive code
+     * NEW: Simple OCR API proxy endpoint
+     */
+    @PostMapping(value = "/ocr/process", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Map<String, Object>> processOcr(
+            @RequestPart(value = "ektp", required = false) MultipartFile ektp,
+            @RequestPart(value = "menu", required = false) MultipartFile menu,
+            @RequestPart(value = "bankstatement", required = false) MultipartFile bankstatement,
+            @RequestPart(value = "plan", required = false) MultipartFile plan,
+            @RequestPart(value = "general", required = false) MultipartFile general) {
+
+        logger.info("Proxying OCR request: ektp={}, menu={}, bankstatement={}, plan={}, general={}",
+                ektp != null ? ektp.getOriginalFilename() : "null",
+                menu != null ? menu.getOriginalFilename() : "null",
+                bankstatement != null ? bankstatement.getOriginalFilename() : "null",
+                plan != null ? plan.getOriginalFilename() : "null",
+                general != null ? general.getOriginalFilename() : "null");
+
+        try {
+            return callOcrApi(ektp, menu, bankstatement, plan, general);
+        } catch (Exception e) {
+            logger.error("Error calling OCR API: ", e);
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("message", "OCR processing failed: " + e.getMessage());
+            errorResponse.put("timestamp", java.time.Instant.now().toString());
+            return ResponseEntity.status(500).body(errorResponse);
+        }
+    }
+
+    /**
+     * CLEAN Mudarabah process endpoint - now calls OCR API
      */
     @PostMapping(value = "/mudarabah/process", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, Object>> processApplication(
@@ -112,8 +152,15 @@ public class MudarabahOrchestratorController {
                 googleMapsLink);
 
         try {
-            Map<String, Object> response = orchestratorService.processApplicationServlet(
-                    ektp, menu, bankStatement, plan, googleMapsLink);
+            // Call OCR API for document processing
+            ResponseEntity<Map<String, Object>> ocrResponse = callOcrApi(ektp, menu, bankStatement, plan, null);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("googleMapsLink", googleMapsLink);
+            response.put("ocrResults", ocrResponse.getBody());
+            response.put("timestamp", java.time.Instant.now().toString());
+
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             logger.error("Error processing application: ", e);
@@ -122,6 +169,66 @@ public class MudarabahOrchestratorController {
             errorResponse.put("message", "Failed to process application: " + e.getMessage());
             errorResponse.put("timestamp", java.time.Instant.now().toString());
             return ResponseEntity.status(500).body(errorResponse);
+        }
+    }
+
+    /**
+     * Simple method to call OCR API
+     */
+    private ResponseEntity<Map<String, Object>> callOcrApi(MultipartFile ektp, MultipartFile menu,
+                                                           MultipartFile bankStatement, MultipartFile plan,
+                                                           MultipartFile general) {
+        try {
+            // Prepare headers
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+            // Prepare multipart body
+            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+
+            // Add files if they exist
+            if (ektp != null && !ektp.isEmpty()) {
+                body.add("ektp", createFileResource(ektp));
+            }
+            if (menu != null && !menu.isEmpty()) {
+                body.add("menu", createFileResource(menu));
+            }
+            if (bankStatement != null && !bankStatement.isEmpty()) {
+                body.add("bankstatement", createFileResource(bankStatement)); // Note: bankstatement not bankStatement
+            }
+            if (plan != null && !plan.isEmpty()) {
+                body.add("plan", createFileResource(plan));
+            }
+            if (general != null && !general.isEmpty()) {
+                body.add("general", createFileResource(general));
+            }
+
+            HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
+
+            // Make the API call
+            ResponseEntity<Map> response = restTemplate.postForEntity(OCR_API_URL, requestEntity, Map.class);
+
+            return ResponseEntity.ok((Map<String, Object>) response.getBody());
+
+        } catch (Exception e) {
+            logger.error("Failed to call OCR API: {}", e.getMessage());
+            throw new RuntimeException("OCR API call failed: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Helper to create file resource for multipart request
+     */
+    private ByteArrayResource createFileResource(MultipartFile file) {
+        try {
+            return new ByteArrayResource(file.getBytes()) {
+                @Override
+                public String getFilename() {
+                    return file.getOriginalFilename();
+                }
+            };
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to read file: " + file.getOriginalFilename(), e);
         }
     }
 

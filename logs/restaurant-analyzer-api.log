@@ -9,17 +9,17 @@ Standard Commons Logging discovery in action with spring-jcl: please remove comm
 
  :: Spring Boot ::                (v3.4.5)
 
-00:59:03.336 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Starting RestaurantAnalyzerApplication v3.4.5 using Java 21.0.5 with PID 32344 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\RestaurantAnalyzer-3.4.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Repo\smu-ahoi-service-java)
-00:59:03.339 [main] INFO  c.e.r.RestaurantAnalyzerApplication - No active profile set, falling back to 1 default profile: "default"
-00:59:05.120 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
-00:59:05.121 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.40]
-00:59:05.155 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+01:47:24.765 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Starting RestaurantAnalyzerApplication v3.4.5 using Java 21.0.5 with PID 23340 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\RestaurantAnalyzer-3.4.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
+01:47:24.768 [main] INFO  c.e.r.RestaurantAnalyzerApplication - No active profile set, falling back to 1 default profile: "default"
+01:47:26.535 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+01:47:26.535 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.40]
+01:47:26.573 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
 Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
-00:59:05.557 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerMapping - 8 mappings in 'requestMappingHandlerMapping'
-00:59:05.599 [main] DEBUG o.s.w.s.h.SimpleUrlHandlerMapping - Patterns [/webjars/**, /**, /swagger-ui*/*swagger-initializer.js, /swagger-ui*/**] in 'resourceHandlerMapping'
-00:59:05.771 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
-00:59:05.835 [main] DEBUG o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
-00:59:06.054 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Started RestaurantAnalyzerApplication in 3.343 seconds (process running for 4.166)
+01:47:27.061 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerMapping - 8 mappings in 'requestMappingHandlerMapping'
+01:47:27.104 [main] DEBUG o.s.w.s.h.SimpleUrlHandlerMapping - Patterns [/webjars/**, /**, /swagger-ui*/*swagger-initializer.js, /swagger-ui*/**] in 'resourceHandlerMapping'
+01:47:27.272 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+01:47:27.321 [main] DEBUG o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+01:47:27.523 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Started RestaurantAnalyzerApplication in 3.428 seconds (process running for 4.264)
 ????????????????????????????????????????????????????????????????
 ?              ? MUDARABAH APPLICATION ?                      ?
 ?          Restaurant Information Extractor                    ?
@@ -30,45 +30,3 @@ Standard Commons Logging discovery in action with spring-jcl: please remove comm
 ?  Main Endpoint:                                              ?
 ?  POST /restaurantAnalyzer/analyze                            ?
 ????????????????????????????????????????????????????????????????
-00:59:47.166 [http-nio-8082-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
-00:59:47.166 [http-nio-8082-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
-00:59:47.167 [http-nio-8082-exec-1] DEBUG o.s.web.servlet.DispatcherServlet - Detected StandardServletMultipartResolver
-00:59:47.167 [http-nio-8082-exec-1] DEBUG o.s.web.servlet.DispatcherServlet - Detected AcceptHeaderLocaleResolver
-00:59:47.167 [http-nio-8082-exec-1] DEBUG o.s.web.servlet.DispatcherServlet - Detected FixedThemeResolver
-00:59:47.167 [http-nio-8082-exec-1] DEBUG o.s.web.servlet.DispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@4858a6b
-00:59:47.167 [http-nio-8082-exec-1] DEBUG o.s.web.servlet.DispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@56052459
-00:59:47.167 [http-nio-8082-exec-1] DEBUG o.s.web.servlet.DispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
-00:59:47.169 [http-nio-8082-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 1 ms
-00:59:47.178 [http-nio-8082-exec-1] DEBUG o.s.web.servlet.DispatcherServlet - GET "/restaurantAnalyzer/health", parameters={}
-00:59:47.193 [http-nio-8082-exec-1] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerMapping - Mapped to com.example.restaurantanalyzer.controller.MudarabahController#healthCheck()
-00:59:47.228 [http-nio-8082-exec-1] DEBUG o.s.w.s.m.m.a.HttpEntityMethodProcessor - Using 'text/plain', given [text/plain, application/json, application/*+json, */*] and supported [text/plain, */*, application/json, application/*+json, application/yaml]
-00:59:47.230 [http-nio-8082-exec-1] DEBUG o.s.w.s.m.m.a.HttpEntityMethodProcessor - Writing ["Restaurant Analyzer API is running"]
-00:59:47.237 [http-nio-8082-exec-1] DEBUG o.s.web.servlet.DispatcherServlet - Completed 200 OK
-01:00:22.144 [http-nio-8082-exec-2] DEBUG o.s.web.servlet.DispatcherServlet - POST "/restaurantAnalyzer/analyze", parameters={}
-01:00:22.145 [http-nio-8082-exec-2] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerMapping - Mapped to com.example.restaurantanalyzer.controller.MudarabahController#analyzeRestaurant(RestaurantAnalysisRequest)
-01:00:22.204 [http-nio-8082-exec-2] DEBUG o.s.w.s.m.m.a.RequestResponseBodyMethodProcessor - Read "application/json;charset=UTF-8" to [RestaurantAnalysisRequest{googleMapsLink='https://maps.app.goo.gl/j5HAB2KyThNjB4oWA'}]
-? Received restaurant analysis request
-? Processing URL: https://maps.app.goo.gl/j5HAB2KyThNjB4oWA
-01:00:22.210 [http-nio-8082-exec-2] INFO  c.e.r.s.RestaurantAnalysisService - Starting restaurant analysis for URL: https://maps.app.goo.gl/j5HAB2KyThNjB4oWA
-01:00:22.211 [http-nio-8082-exec-2] INFO  c.e.r.service.GoogleMapsUrlParser - 🔍 Extracting place ID from URL: https://maps.app.goo.gl/j5HAB2KyThNjB4oWA
-01:00:22.212 [http-nio-8082-exec-2] INFO  c.e.r.service.GoogleMapsUrlParser - 🔄 Following redirects for: https://maps.app.goo.gl/j5HAB2KyThNjB4oWA
-01:00:34.660 [http-nio-8082-exec-2] INFO  c.e.r.service.GoogleMapsUrlParser - 📡 Response code: 302
-01:00:34.660 [http-nio-8082-exec-2] INFO  c.e.r.service.GoogleMapsUrlParser - 🔄 Redirect URL: https://www.google.com/maps/place/Restoran+Sederhana+Kebon+Jeruk/@-6.2045308,106.7700014,468178m/data=!3m1!1e3!4m7!3m6!1s0x2e69f6d54bbf3ef7:0x7ef1e543d53837c2!8m2!3d-6.204567!4d106.769632!15sCglzZWRlcmhhbmEiA4gBAVoLIglzZWRlcmhhbmGSARFwYWRhbmdfcmVzdGF1cmFudKoBTwoNL2cvMTFja2t5em01eBABKg0iCXNlZGVyaGFuYSgmMh4QASIacoWAXn4NnH2h7GyFXPogedeBMSzPQxNJUtsyDRACIglzZWRlcmhhbmHgAQA!16s%2Fg%2F1pzrxnwv3?entry=tts&g_ep=EgoyMDI1MDUyOC4wIPu8ASoASAFQAw%3D%3D&skid=5051031b-767b-4334-81cf-4d98d7f1e8d7
-01:00:34.660 [http-nio-8082-exec-2] INFO  c.e.r.service.GoogleMapsUrlParser - ✅ Final expanded URL: https://www.google.com/maps/place/Restoran+Sederhana+Kebon+Jeruk/@-6.2045308,106.7700014,468178m/data=!3m1!1e3!4m7!3m6!1s0x2e69f6d54bbf3ef7:0x7ef1e543d53837c2!8m2!3d-6.204567!4d106.769632!15sCglzZWRlcmhhbmEiA4gBAVoLIglzZWRlcmhhbmGSARFwYWRhbmdfcmVzdGF1cmFudKoBTwoNL2cvMTFja2t5em01eBABKg0iCXNlZGVyaGFuYSgmMh4QASIacoWAXn4NnH2h7GyFXPogedeBMSzPQxNJUtsyDRACIglzZWRlcmhhbmHgAQA!16s%2Fg%2F1pzrxnwv3?entry=tts&g_ep=EgoyMDI1MDUyOC4wIPu8ASoASAFQAw%3D%3D&skid=5051031b-767b-4334-81cf-4d98d7f1e8d7
-01:00:34.660 [http-nio-8082-exec-2] INFO  c.e.r.service.GoogleMapsUrlParser - 🔄 Expanded URL: https://www.google.com/maps/place/Restoran+Sederhana+Kebon+Jeruk/@-6.2045308,106.7700014,468178m/data=!3m1!1e3!4m7!3m6!1s0x2e69f6d54bbf3ef7:0x7ef1e543d53837c2!8m2!3d-6.204567!4d106.769632!15sCglzZWRlcmhhbmEiA4gBAVoLIglzZWRlcmhhbmGSARFwYWRhbmdfcmVzdGF1cmFudKoBTwoNL2cvMTFja2t5em01eBABKg0iCXNlZGVyaGFuYSgmMh4QASIacoWAXn4NnH2h7GyFXPogedeBMSzPQxNJUtsyDRACIglzZWRlcmhhbmHgAQA!16s%2Fg%2F1pzrxnwv3?entry=tts&g_ep=EgoyMDI1MDUyOC4wIPu8ASoASAFQAw%3D%3D&skid=5051031b-767b-4334-81cf-4d98d7f1e8d7
-01:00:34.661 [http-nio-8082-exec-2] WARN  c.e.r.service.GoogleMapsUrlParser - ⚠️ Found /g/ format place_id: 1pzrxnwv3 - This format doesn't work with Places API
-01:00:34.661 [http-nio-8082-exec-2] INFO  c.e.r.service.GoogleMapsUrlParser - 🔄 Using coordinates instead of /g/ format: -6.204567, 106.769632
-01:00:34.662 [http-nio-8082-exec-2] INFO  c.e.r.service.GoogleMapsUrlParser - ✅ Found place_id from data parameter: COORDINATES:-6.204567,106.769632
-? Fetching place details for Place ID: COORDINATES:-6.204567,106.769632
-? Searching by coordinates: -6.204567, 106.769632
-? Coordinates search successful
-? Found nearby restaurant with place_id: ChIJ9z6_S9X2aS4Rwjc41UPl8X4
-? Successfully retrieved full place details
-Extracted 5 reviews from API response
-? Successfully retrieved place details via coordinates: Restoran Sederhana Kebon Jeruk
-01:00:34.958 [http-nio-8082-exec-2] INFO  c.e.r.s.RestaurantAnalysisService - Restaurant: Restoran Sederhana Kebon Jeruk
-01:00:40.590 [http-nio-8082-exec-2] INFO  c.e.r.s.RestaurantAnalysisService - Chef Evaluation: Medium complexity, requires Junior Chef/Sous Chef
-? Analysis completed successfully
-01:00:40.607 [http-nio-8082-exec-2] DEBUG o.s.w.s.m.m.a.HttpEntityMethodProcessor - Using 'application/json', given [application/json] and supported [application/json, application/*+json, application/yaml]
-01:00:40.611 [http-nio-8082-exec-2] DEBUG o.s.w.s.m.m.a.HttpEntityMethodProcessor - Writing [RestaurantAnalysisResult{success=true, message='Restaurant analysis completed successfully', timesta (truncated)...]
-01:00:40.634 [http-nio-8082-exec-2] DEBUG o.s.web.servlet.DispatcherServlet - Completed 200 OK
