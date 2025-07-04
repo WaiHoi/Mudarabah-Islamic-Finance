@@ -11,7 +11,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,38 +43,47 @@ public class OcrController {
             "general", "Analyze this document and provide a summary of its key information. If it is not a document, state so. Return the response in plain text format."
     );
 
+    // DTO for request body
+    public static class ProcessRequest {
+        private String ektp;
+        private String menu;
+        private String plan;
+        private String bankstatement;
+        private String general;
+
+        // Default constructor
+        public ProcessRequest() {}
+
+        // Getters and setters
+        public String getEktp() { return ektp; }
+        public void setEktp(String ektp) { this.ektp = ektp; }
+
+        public String getMenu() { return menu; }
+        public void setMenu(String menu) { this.menu = menu; }
+
+        public String getPlan() { return plan; }
+        public void setPlan(String plan) { this.plan = plan; }
+
+        public String getBankstatement() { return bankstatement; }
+        public void setBankstatement(String bankstatement) { this.bankstatement = bankstatement; }
+
+        public String getGeneral() { return general; }
+        public void setGeneral(String general) { this.general = general; }
+    }
+
     @PostMapping("/process")
-    public ResponseEntity<Map<String, Object>> processDocuments(
-            // URL parameters for each document type
-            @RequestParam(value = "ektp", required = false) String ektpUrl,
-            @RequestParam(value = "menu", required = false) String menuUrl,
-            @RequestParam(value = "plan", required = false) String planUrl,
-            @RequestParam(value = "bankstatement", required = false) String bankstatementUrl,
-            @RequestParam(value = "general", required = false) String generalUrl,
-
-            // File parameters for each document type
-            @RequestParam(value = "menuFiles", required = false) MultipartFile[] menuFiles,
-            @RequestParam(value = "planFiles", required = false) MultipartFile[] planFiles,
-            @RequestParam(value = "bankstatementFiles", required = false) MultipartFile[] bankstatementFiles,
-            @RequestParam(value = "generalFiles", required = false) MultipartFile[] generalFiles) {
-
+    public ResponseEntity<Map<String, Object>> processDocuments(@RequestBody ProcessRequest request) {
         try {
             Map<String, Object> response = new HashMap<>();
             Map<String, Object> results = new HashMap<>();
             ProcessingStats stats = new ProcessingStats();
 
             // Process documents from URLs
-            processDocumentFromUrl(ektpUrl, "ektp", results, stats);
-            processDocumentFromUrl(menuUrl, "menu", results, stats);
-            processDocumentFromUrl(planUrl, "plan", results, stats);
-            processDocumentFromUrl(bankstatementUrl, "bankstatement", results, stats);
-            processDocumentFromUrl(generalUrl, "general", results, stats);
-
-            // Process uploaded files
-            processFilesByType(menuFiles, "menu", results, stats);
-            processFilesByType(planFiles, "plan", results, stats);
-            processFilesByType(bankstatementFiles, "bankstatement", results, stats);
-            processFilesByType(generalFiles, "general", results, stats);
+            processDocumentFromUrl(request.getEktp(), "ektp", results, stats);
+            processDocumentFromUrl(request.getMenu(), "menu", results, stats);
+            processDocumentFromUrl(request.getPlan(), "plan", results, stats);
+            processDocumentFromUrl(request.getBankstatement(), "bankstatement", results, stats);
+            processDocumentFromUrl(request.getGeneral(), "general", results, stats);
 
             if (stats.totalFiles == 0) {
                 return createErrorResponse("No files provided for processing.", HttpStatus.BAD_REQUEST);
@@ -213,66 +221,6 @@ public class OcrController {
         }
 
         return fileResult;
-    }
-
-    private void processFilesByType(MultipartFile[] files, String documentType,
-                                    Map<String, Object> results, ProcessingStats stats) {
-        if (files == null || files.length == 0) {
-            return;
-        }
-
-        List<Map<String, Object>> typeResults = new ArrayList<>();
-        String prompt = DOCUMENT_PROMPTS.get(documentType);
-
-        for (MultipartFile file : files) {
-            if (file.isEmpty()) {
-                continue; // Skip empty files
-            }
-
-            stats.totalFiles++;
-            Map<String, Object> fileResult = processIndividualFile(file, documentType, prompt);
-            typeResults.add(fileResult);
-
-            if (fileResult.containsKey("success")) {
-                stats.processedFiles++;
-            }
-        }
-
-        results.put(documentType, typeResults);
-    }
-
-    private Map<String, Object> processIndividualFile(MultipartFile file, String documentType, String prompt) {
-        try {
-            // Prepare file content using OCR service
-            List<byte[]> fileImageDataList = ocrService.prepareFileForGemini(file);
-
-            if (fileImageDataList.isEmpty()) {
-                Map<String, Object> errorResult = new HashMap<>();
-                errorResult.put("filename", file.getOriginalFilename());
-                errorResult.put("documentType", documentType);
-                errorResult.put("error", "Could not process file content.");
-                return errorResult;
-            }
-
-            // For multi-page documents, process the first page
-            byte[] firstPageData = fileImageDataList.get(0);
-
-            return processFile(
-                    file.getOriginalFilename(),
-                    firstPageData,
-                    documentType,
-                    prompt,
-                    file.getContentType() != null ? file.getContentType() : DEFAULT_CONTENT_TYPE
-            );
-
-        } catch (Exception e) {
-            logger.error("Error preparing file {}: {}", file.getOriginalFilename(), e.getMessage(), e);
-            Map<String, Object> errorResult = new HashMap<>();
-            errorResult.put("filename", file.getOriginalFilename());
-            errorResult.put("documentType", documentType);
-            errorResult.put("error", "Error preparing file: " + e.getMessage());
-            return errorResult;
-        }
     }
 
     private Object processGeminiResponse(String geminiAnalysis, String documentType) {
