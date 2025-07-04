@@ -491,4 +491,25 @@ public class MudarabahOrchestratorController {
         error.put("timestamp", java.time.Instant.now().toString());
         return error;
     }
+
+    /**
+     * Simple OCR endpoint for JavaScript calls (non-multipart)
+     */
+    @PostMapping("/ocr/simple")
+    public ResponseEntity<Map<String, Object>> processOcrSimple(
+            @RequestParam(value = "ektp", required = false) String ektpUrl) {
+
+        logger.info("Simple OCR request: ektpUrl={}", ektpUrl);
+
+        try {
+            return callOcrApiWithMixedParams(ektpUrl, null, null, null, null);
+        } catch (Exception e) {
+            logger.error("Error calling OCR API: ", e);
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("message", "OCR processing failed: " + e.getMessage());
+            errorResponse.put("timestamp", java.time.Instant.now().toString());
+            return ResponseEntity.status(500).body(errorResponse);
+        }
+    }
 }

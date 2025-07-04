@@ -7,30 +7,16 @@
  =========|_|==============|___/=/_/_/_/
  :: Spring Boot ::                (v3.2.5)
 
-2025-07-04 02:45:35 - Starting MudarabahApiApplication v3.2.5 using Java 21.0.5 with PID 13196 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\Mudarabah-API-3.2.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
-2025-07-04 02:45:35 - No active profile set, falling back to 1 default profile: "default"
-2025-07-04 02:45:36 - Tomcat initialized with port 8085 (http)
-2025-07-04 02:45:36 - Starting service [Tomcat]
-2025-07-04 02:45:36 - Starting Servlet engine: [Apache Tomcat/10.1.20]
-2025-07-04 02:45:36 - Initializing Spring embedded WebApplicationContext
-2025-07-04 02:45:36 - Root WebApplicationContext: initialization completed in 984 ms
-2025-07-04 02:45:36 - 9 mappings in 'requestMappingHandlerMapping'
-2025-07-04 02:45:36 - Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
-2025-07-04 02:45:36 - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
-2025-07-04 02:45:36 - ControllerAdvice beans: 0 @ExceptionHandler, 1 ResponseBodyAdvice
-2025-07-04 02:45:36 - Tomcat started on port 8085 (http) with context path ''
-2025-07-04 02:45:36 - Started MudarabahApiApplication in 2.149 seconds (process running for 2.602)
-2025-07-04 02:46:04 - Initializing Spring DispatcherServlet 'dispatcherServlet'
-2025-07-04 02:46:04 - Initializing Servlet 'dispatcherServlet'
-2025-07-04 02:46:04 - Detected StandardServletMultipartResolver
-2025-07-04 02:46:04 - Detected AcceptHeaderLocaleResolver
-2025-07-04 02:46:04 - Detected FixedThemeResolver
-2025-07-04 02:46:04 - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@6027f1fb
-2025-07-04 02:46:04 - Detected org.springframework.web.servlet.support.SessionFlashMapManager@6a19c4f6
-2025-07-04 02:46:04 - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
-2025-07-04 02:46:04 - Completed initialization in 0 ms
-2025-07-04 02:46:04 - GET "/mudarabah/health", parameters={}
-2025-07-04 02:46:04 - Mapped to com.example.mudarabahapi.controller.MudarabahController#healthCheck()
-2025-07-04 02:46:04 - Using 'text/plain', given [text/plain, application/json, application/*+json, */*] and supported [text/plain, */*, application/json, application/*+json]
-2025-07-04 02:46:04 - Writing ["Mudarabah API is running - 2025-07-03T18:46:04.732236900Z"]
-2025-07-04 02:46:04 - Completed 200 OK
+2025-07-04 14:58:38 - Starting MudarabahApiApplication v3.2.5 using Java 21.0.5 with PID 11772 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\Mudarabah-API-3.2.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
+2025-07-04 14:58:38 - No active profile set, falling back to 1 default profile: "default"
+2025-07-04 14:58:39 - Tomcat initialized with port 8085 (http)
+2025-07-04 14:58:39 - Starting service [Tomcat]
+2025-07-04 14:58:39 - Starting Servlet engine: [Apache Tomcat/10.1.20]
+2025-07-04 14:58:39 - Initializing Spring embedded WebApplicationContext
+2025-07-04 14:58:39 - Root WebApplicationContext: initialization completed in 1069 ms
+2025-07-04 14:58:40 - 9 mappings in 'requestMappingHandlerMapping'
+2025-07-04 14:58:40 - Patterns [/webjars/**, /**] in 'resourceHandlerMapping'
+2025-07-04 14:58:40 - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+2025-07-04 14:58:40 - ControllerAdvice beans: 0 @ExceptionHandler, 1 ResponseBodyAdvice
+2025-07-04 14:58:40 - Tomcat started on port 8085 (http) with context path ''
+2025-07-04 14:58:40 - Started MudarabahApiApplication in 2.389 seconds (process running for 2.872)
