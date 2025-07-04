@@ -497,8 +497,9 @@ public class MudarabahOrchestratorController {
      */
     @PostMapping("/ocr/simple")
     public ResponseEntity<Map<String, Object>> processOcrSimple(
-            @RequestParam(value = "ektp", required = false) String ektpUrl) {
+            @RequestBody Map<String, String> requestData) {
 
+        String ektpUrl = requestData.get("ektp");
         logger.info("Simple OCR request: ektpUrl={}", ektpUrl);
 
         try {

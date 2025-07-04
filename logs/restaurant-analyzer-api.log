@@ -30,3 +30,17 @@ Standard Commons Logging discovery in action with spring-jcl: please remove comm
 ?  Main Endpoint:                                              ?
 ?  POST /restaurantAnalyzer/analyze                            ?
 ????????????????????????????????????????????????????????????????
+14:59:07.986 [http-nio-8082-exec-3] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+14:59:07.987 [http-nio-8082-exec-3] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Detected StandardServletMultipartResolver
+14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Detected AcceptHeaderLocaleResolver
+14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Detected FixedThemeResolver
+14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@538fb512
+14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@1fb055b9
+14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+14:59:07.988 [http-nio-8082-exec-3] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
+14:59:07.995 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - GET "/restaurantAnalyzer/health", parameters={}
+14:59:08.004 [http-nio-8082-exec-3] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerMapping - Mapped to com.example.restaurantanalyzer.controller.MudarabahController#healthCheck()
+14:59:08.023 [http-nio-8082-exec-3] DEBUG o.s.w.s.m.m.a.HttpEntityMethodProcessor - Using 'text/plain', given [text/plain, application/json, application/*+json, */*] and supported [text/plain, */*, application/json, application/*+json, application/yaml]
+14:59:08.024 [http-nio-8082-exec-3] DEBUG o.s.w.s.m.m.a.HttpEntityMethodProcessor - Writing ["Restaurant Analyzer API is running"]
+14:59:08.029 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Completed 200 OK

@@ -23,3 +23,6 @@
 14:58:30.343 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8083 (http) with context path '/'
 14:58:30.359 [main] INFO  c.e.c.CostPerMealApplication - Started CostPerMealApplication in 2.128 seconds (process running for 2.59)
 === Application started successfully ===
+14:59:08.080 [http-nio-8083-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+14:59:08.081 [http-nio-8083-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+14:59:08.081 [http-nio-8083-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
