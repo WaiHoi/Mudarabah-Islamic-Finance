@@ -46,24 +46,35 @@ public class OcrController {
 
     @PostMapping("/process")
     public ResponseEntity<Map<String, Object>> processDocuments(
+            // URL parameters for each document type
             @RequestParam(value = "ektp", required = false) String ektpUrl,
-            @RequestParam(value = "menu", required = false) MultipartFile[] menuFiles,
-            @RequestParam(value = "plan", required = false) MultipartFile[] planFiles,
-            @RequestParam(value = "bankstatement", required = false) MultipartFile[] bankStatementFiles,
-            @RequestParam(value = "general", required = false) MultipartFile[] generalFiles) {
+            @RequestParam(value = "menu", required = false) String menuUrl,
+            @RequestParam(value = "plan", required = false) String planUrl,
+            @RequestParam(value = "bankstatement", required = false) String bankstatementUrl,
+            @RequestParam(value = "general", required = false) String generalUrl,
+
+            // File parameters for each document type
+            @RequestParam(value = "menuFiles", required = false) MultipartFile[] menuFiles,
+            @RequestParam(value = "planFiles", required = false) MultipartFile[] planFiles,
+            @RequestParam(value = "bankstatementFiles", required = false) MultipartFile[] bankstatementFiles,
+            @RequestParam(value = "generalFiles", required = false) MultipartFile[] generalFiles) {
 
         try {
             Map<String, Object> response = new HashMap<>();
             Map<String, Object> results = new HashMap<>();
             ProcessingStats stats = new ProcessingStats();
 
-            // Process EKTP from URL
-            processEktpFromUrl(ektpUrl, results, stats);
+            // Process documents from URLs
+            processDocumentFromUrl(ektpUrl, "ektp", results, stats);
+            processDocumentFromUrl(menuUrl, "menu", results, stats);
+            processDocumentFromUrl(planUrl, "plan", results, stats);
+            processDocumentFromUrl(bankstatementUrl, "bankstatement", results, stats);
+            processDocumentFromUrl(generalUrl, "general", results, stats);
 
-            // Process other file types
+            // Process uploaded files
             processFilesByType(menuFiles, "menu", results, stats);
             processFilesByType(planFiles, "plan", results, stats);
-            processFilesByType(bankStatementFiles, "bankstatement", results, stats);
+            processFilesByType(bankstatementFiles, "bankstatement", results, stats);
             processFilesByType(generalFiles, "general", results, stats);
 
             if (stats.totalFiles == 0) {
@@ -88,28 +99,40 @@ public class OcrController {
     }
 
     /**
-     * Process EKTP from URL
+     * Universal method to process any document type from URL
      */
-    private void processEktpFromUrl(String ektpUrl, Map<String, Object> results, ProcessingStats stats) {
-        if (ektpUrl == null || ektpUrl.trim().isEmpty()) {
+    private void processDocumentFromUrl(String documentUrl, String documentType, Map<String, Object> results, ProcessingStats stats) {
+        if (documentUrl == null || documentUrl.trim().isEmpty()) {
             return;
         }
 
-        List<Map<String, Object>> typeResults = new ArrayList<>();
-        String prompt = DOCUMENT_PROMPTS.get("ektp");
+        // Get existing results for this document type or create new list
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> typeResults = (List<Map<String, Object>>) results.computeIfAbsent(documentType, k -> new ArrayList<>());
+
+        String prompt = DOCUMENT_PROMPTS.get(documentType);
+        if (prompt == null) {
+            logger.error("No prompt defined for document type: {}", documentType);
+            Map<String, Object> errorResult = new HashMap<>();
+            errorResult.put("filename", documentType + "_from_url");
+            errorResult.put("documentType", documentType);
+            errorResult.put("error", "Unsupported document type: " + documentType);
+            typeResults.add(errorResult);
+            return;
+        }
 
         try {
             stats.totalFiles++;
-            logger.info("Processing EKTP from URL: {}", ektpUrl);
+            logger.info("Processing {} document from URL: {}", documentType, documentUrl);
 
             // Download file from URL
-            byte[] fileData = downloadFileFromUrl(ektpUrl);
+            byte[] fileData = downloadFileFromUrl(documentUrl);
 
             // Process the file data directly
             Map<String, Object> fileResult = processFile(
-                    "ektp_from_url",
+                    documentType + "_from_url",
                     fileData,
-                    "ektp",
+                    documentType,
                     prompt,
                     DEFAULT_CONTENT_TYPE
             );
@@ -120,15 +143,13 @@ public class OcrController {
             }
 
         } catch (Exception e) {
-            logger.error("Error processing EKTP from URL {}: {}", ektpUrl, e.getMessage(), e);
+            logger.error("Error processing {} from URL {}: {}", documentType, documentUrl, e.getMessage(), e);
             Map<String, Object> errorResult = new HashMap<>();
-            errorResult.put("filename", "ektp_from_url");
-            errorResult.put("documentType", "ektp");
-            errorResult.put("error", "Failed to process EKTP from URL: " + e.getMessage());
+            errorResult.put("filename", documentType + "_from_url");
+            errorResult.put("documentType", documentType);
+            errorResult.put("error", "Failed to process " + documentType + " from URL: " + e.getMessage());
             typeResults.add(errorResult);
         }
-
-        results.put("ektp", typeResults);
     }
 
     /**
@@ -234,7 +255,6 @@ public class OcrController {
             }
 
             // For multi-page documents, process the first page
-            // (You could extend this to process all pages if needed)
             byte[] firstPageData = fileImageDataList.get(0);
 
             return processFile(
