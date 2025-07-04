@@ -1,0 +1,14 @@
+net\lab\controller\OcrController.class
+net\lab\service\GeminiAiClient.class
+net\lab\service\OcrService.class
+com\example\ocr\dto\OcrResponse.class
+net\lab\util\JsonUtils.class
+net\lab\ocr\config\AsyncConfig$LoggingRejectedExecutionHandler.class
+net\lab\service\GeminiAiClient$GeminiRequest.class
+net\lab\service\OcrService$IndexedPageResult.class
+net\lab\ocr\config\AsyncConfig.class
+net\lab\OcrApplication.class
+net\lab\config\ApiConfig.class
+com\example\ocr\dto\OcrResponse$OcrResponseBuilder.class
+net\lab\controller\OcrController$ProcessingStats.class
+net\lab\util\HttpUtils.class

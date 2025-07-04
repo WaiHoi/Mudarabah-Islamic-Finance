@@ -9,17 +9,17 @@ Standard Commons Logging discovery in action with spring-jcl: please remove comm
 
  :: Spring Boot ::                (v3.4.5)
 
-14:58:23.789 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Starting RestaurantAnalyzerApplication v3.4.5 using Java 21.0.5 with PID 10640 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\RestaurantAnalyzer-3.4.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
-14:58:23.792 [main] INFO  c.e.r.RestaurantAnalyzerApplication - No active profile set, falling back to 1 default profile: "default"
-14:58:25.006 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
-14:58:25.006 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.40]
-14:58:25.035 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+21:07:49.109 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Starting RestaurantAnalyzerApplication v3.4.5 using Java 21.0.5 with PID 20720 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\RestaurantAnalyzer-3.4.5.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
+21:07:49.110 [main] INFO  c.e.r.RestaurantAnalyzerApplication - No active profile set, falling back to 1 default profile: "default"
+21:07:50.213 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+21:07:50.213 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.40]
+21:07:50.238 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
 Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
-14:58:25.355 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerMapping - 8 mappings in 'requestMappingHandlerMapping'
-14:58:25.387 [main] DEBUG o.s.w.s.h.SimpleUrlHandlerMapping - Patterns [/webjars/**, /**, /swagger-ui*/*swagger-initializer.js, /swagger-ui*/**] in 'resourceHandlerMapping'
-14:58:25.525 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
-14:58:25.573 [main] DEBUG o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
-14:58:25.767 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Started RestaurantAnalyzerApplication in 2.44 seconds (process running for 3.009)
+21:07:50.571 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerMapping - 8 mappings in 'requestMappingHandlerMapping'
+21:07:50.599 [main] DEBUG o.s.w.s.h.SimpleUrlHandlerMapping - Patterns [/webjars/**, /**, /swagger-ui*/*swagger-initializer.js, /swagger-ui*/**] in 'resourceHandlerMapping'
+21:07:50.736 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+21:07:50.778 [main] DEBUG o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+21:07:50.972 [main] INFO  c.e.r.RestaurantAnalyzerApplication - Started RestaurantAnalyzerApplication in 2.218 seconds (process running for 2.685)
 ????????????????????????????????????????????????????????????????
 ?              ? MUDARABAH APPLICATION ?                      ?
 ?          Restaurant Information Extractor                    ?
@@ -30,17 +30,3 @@ Standard Commons Logging discovery in action with spring-jcl: please remove comm
 ?  Main Endpoint:                                              ?
 ?  POST /restaurantAnalyzer/analyze                            ?
 ????????????????????????????????????????????????????????????????
-14:59:07.986 [http-nio-8082-exec-3] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
-14:59:07.987 [http-nio-8082-exec-3] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
-14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Detected StandardServletMultipartResolver
-14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Detected AcceptHeaderLocaleResolver
-14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Detected FixedThemeResolver
-14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@538fb512
-14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@1fb055b9
-14:59:07.987 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
-14:59:07.988 [http-nio-8082-exec-3] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
-14:59:07.995 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - GET "/restaurantAnalyzer/health", parameters={}
-14:59:08.004 [http-nio-8082-exec-3] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerMapping - Mapped to com.example.restaurantanalyzer.controller.MudarabahController#healthCheck()
-14:59:08.023 [http-nio-8082-exec-3] DEBUG o.s.w.s.m.m.a.HttpEntityMethodProcessor - Using 'text/plain', given [text/plain, application/json, application/*+json, */*] and supported [text/plain, */*, application/json, application/*+json, application/yaml]
-14:59:08.024 [http-nio-8082-exec-3] DEBUG o.s.w.s.m.m.a.HttpEntityMethodProcessor - Writing ["Restaurant Analyzer API is running"]
-14:59:08.029 [http-nio-8082-exec-3] DEBUG o.s.web.servlet.DispatcherServlet - Completed 200 OK

@@ -9,20 +9,12 @@
 
  :: Spring Boot ::                (v3.5.0)
 
-14:58:28.718 [main] INFO  c.e.c.CostPerMealApplication - Starting CostPerMealApplication v3.5.0 using Java 21.0.5 with PID 5440 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\CostPerMeal-3.5.0.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
-14:58:28.719 [main] DEBUG c.e.c.CostPerMealApplication - Running with Spring Boot v3.5.0, Spring v6.2.7
-14:58:28.720 [main] INFO  c.e.c.CostPerMealApplication - No active profile set, falling back to 1 default profile: "default"
-14:58:29.122 [main] INFO  o.s.b.f.s.DefaultListableBeanFactory - Overriding bean definition for bean 'webClientBuilder' with a different definition: replacing [Root bean: class=null; scope=; abstract=false; lazyInit=null; autowireMode=3; dependencyCheck=0; autowireCandidate=true; primary=false; fallback=false; factoryBeanName=webConfig; factoryMethodName=webClientBuilder; initMethodNames=null; destroyMethodNames=[(inferred)]; defined in class path resource [com/example/costpermeal/config/WebConfig.class]] with [Root bean: class=null; scope=; abstract=false; lazyInit=null; autowireMode=3; dependencyCheck=0; autowireCandidate=true; primary=false; fallback=false; factoryBeanName=costPerMealApplication; factoryMethodName=webClientBuilder; initMethodNames=null; destroyMethodNames=[(inferred)]; defined in com.example.costpermeal.CostPerMealApplication]
-14:58:29.667 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8083 (http)
-14:58:29.681 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
-14:58:29.681 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.41]
-14:58:29.707 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
-14:58:29.708 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 933 ms
-? CONFIGURED: Async timeout set to 300 seconds (5 minutes)
-14:58:30.221 [main] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
-14:58:30.343 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8083 (http) with context path '/'
-14:58:30.359 [main] INFO  c.e.c.CostPerMealApplication - Started CostPerMealApplication in 2.128 seconds (process running for 2.59)
-=== Application started successfully ===
-14:59:08.080 [http-nio-8083-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
-14:59:08.081 [http-nio-8083-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
-14:59:08.081 [http-nio-8083-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
+21:07:54.258 [main] INFO  c.e.c.CostPerMealApplication - Starting CostPerMealApplication v3.5.0 using Java 21.0.5 with PID 19312 (C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\target\classes\WEB-INF\libs\CostPerMeal-3.5.0.jar started by chomi in C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java)
+21:07:54.259 [main] DEBUG c.e.c.CostPerMealApplication - Running with Spring Boot v3.5.0, Spring v6.2.7
+21:07:54.260 [main] INFO  c.e.c.CostPerMealApplication - No active profile set, falling back to 1 default profile: "default"
+21:07:54.681 [main] INFO  o.s.b.f.s.DefaultListableBeanFactory - Overriding bean definition for bean 'webClientBuilder' with a different definition: replacing [Root bean: class=null; scope=; abstract=false; lazyInit=null; autowireMode=3; dependencyCheck=0; autowireCandidate=true; primary=false; fallback=false; factoryBeanName=webConfig; factoryMethodName=webClientBuilder; initMethodNames=null; destroyMethodNames=[(inferred)]; defined in class path resource [com/example/costpermeal/config/WebConfig.class]] with [Root bean: class=null; scope=; abstract=false; lazyInit=null; autowireMode=3; dependencyCheck=0; autowireCandidate=true; primary=false; fallback=false; factoryBeanName=costPerMealApplication; factoryMethodName=webClientBuilder; initMethodNames=null; destroyMethodNames=[(inferred)]; defined in com.example.costpermeal.CostPerMealApplication]
+21:07:55.175 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8083 (http)
+21:07:55.185 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+21:07:55.185 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.41]
+21:07:55.204 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+21:07:55.206 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 894 ms
