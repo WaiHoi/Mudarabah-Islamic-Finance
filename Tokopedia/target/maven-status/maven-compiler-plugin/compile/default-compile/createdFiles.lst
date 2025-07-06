@@ -1,0 +1,6 @@
+net\lab\TokopediaApplication.class
+net\lab\TokopediaApiProperties$GraphqlProperties.class
+net\lab\TokopediaController$ProductSearchRequest.class
+net\lab\TokopediaApiProperties.class
+net\lab\WebClientConfig.class
+net\lab\TokopediaController.class

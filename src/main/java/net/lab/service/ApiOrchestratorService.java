@@ -49,7 +49,6 @@ public class ApiOrchestratorService {
         this.restTemplate = new RestTemplate();
 
         // Configure your APIs
-        apiConfigs.add(new ApiConfig("gemini-ocr-api", "GeminiOcr-3.2.5.jar", 8081, "/ocr"));
         apiConfigs.add(new ApiConfig("restaurant-analyzer-api", "RestaurantAnalyzer-3.4.5.jar", 8082, "/restaurantAnalyzer"));
         apiConfigs.add(new ApiConfig("cost-per-meal-api", "CostPerMeal-3.5.0.jar", 8083, "/costPerMeal"));
         apiConfigs.add(new ApiConfig("location-analyzer-api", "LocationAnalyzer-3.5.0.jar", 8084, "/locationAnalyzer"));

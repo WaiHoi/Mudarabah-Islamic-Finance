@@ -5,7 +5,7 @@ FROM tomcat:latest
 RUN rm -rf /usr/local/tomcat/webapps/*
 
 # Copy the WAR file into the Tomcat webapps directory
-COPY ./target/smu-ahoi-service-1.0.war /usr/local/tomcat/webapps/ROOT.war
+COPY ./web/target/smu-ahoi-service-web-1.0.war /usr/local/tomcat/webapps/ROOT.war
 
 # Expose port 8080 for Tomcat
 EXPOSE 8080

@@ -1,0 +1,116 @@
+# 🆕 SERVER CONFIGURATION - Add this section
+server:
+  port: 8090
+  tomcat:
+    max-connections: 50        # Limit server connections
+    accept-count: 20          # Queue size for pending connections
+    max-threads: 20           # Max request processing threads
+
+# 🆕 SPRING CONFIGURATION - Add this section
+spring:
+  application:
+    name: tokopedia-service
+  webflux:
+    timeout: 30s              # Overall request timeout
+  jackson:
+    default-property-inclusion: NON_NULL
+
+# EXISTING TOKOPEDIA CONFIGURATION - Enhanced with new settings
+tokopedia:
+  api:
+    base-url: https://gql.tokopedia.com
+    timeout: 15s              # 🆕 ADD: Individual request timeout
+    retry:                    # 🆕 ADD: Retry configuration
+      max-attempts: 2         # Retry failed requests 2 times
+      delay: 1s              # Wait 1 second between retries
+    graphql:
+      operation-name: SearchProductV5Query
+      params-template: "device=desktop&enter_method=normal_search&l_name=sre&navsource=home%2Chome&ob=23&page=1&q=${productName}&related=true&rows=60&safe_search=false&sc=&scheme=https&shipping=&show_adult=false&source=search&srp_component_id=02.01.00.00&srp_page_id=&srp_page_title=&st=product&start=0&topads_bucket=true&user_addressId=&user_cityId=176&user_districtId=2274&user_id=&user_lat=&user_long=&user_postCode=&user_warehouseId=&variants=&warehouses="
+      query: >
+        query SearchProductV5Query($params: String!) {
+          searchProductV5(params: $params) {
+             data {
+              related {
+               otherRelated {
+                  products {
+                    oldID: id
+                    id: id_str_auto_
+                    name
+                    url
+                    applink
+                    mediaURL {
+                      image
+                }
+                    shop {
+                      oldID: id
+                      id: id_str_auto_
+                      name
+                      city
+               }
+                      price {
+                      text
+                      number
+                 }
+                rating
+                                      meta {
+                      oldWarehouseID: warehouseID
+                      warehouseID: warehouseID_str_auto_
+                      componentID
+                }
+                }
+              }
+             }
+             products {
+                oldID: id
+                id: id_str_auto_
+                ttsProductID
+                name
+              applink
+                mediaURL {
+                  image
+                  image300
+                 }
+                shop {
+                  oldID: id
+                  id: id_str_auto_
+                  ttsSellerID
+                  name
+                  url
+                  city
+                }
+                price {
+                  text
+                  number
+                  range
+                  original
+                  discountPercentage
+               }
+                labelGroupsVariant {
+                  title
+                            typeVariant
+                  hexColor
+                  }
+                category {
+                  oldID: id
+                  id: id_str_auto_
+                  name
+                  breadcrumb
+                  gaKey
+               }
+                rating
+               meta {
+               oldWarehouseID: warehouseID
+                  warehouseID: warehouseID_str_auto_
+               isPortrait
+           }
+              }
+              }
+           }
+        }
+
+# 🆕 LOGGING CONFIGURATION - Add this section
+logging:
+  level:
+    com.example.tokopedia: INFO
+    reactor.netty: WARN       # Reduce Netty noise
+    org.springframework.web.reactive: WARN

@@ -1,0 +1,10 @@
+net\lab\controller\OcrController$ProcessRequest.class
+net\lab\controller\OcrController.class
+net\lab\controller\OcrController$DownloadedFile.class
+net\lab\service\GeminiAiClient.class
+net\lab\service\OcrService.class
+net\lab\util\JsonUtils.class
+net\lab\config\ApiConfig.class
+net\lab\controller\OcrController$ProcessingStats.class
+net\lab\util\HttpUtils.class
+net\lab\dto\OcrRequest.class
