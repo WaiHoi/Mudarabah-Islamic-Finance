@@ -128,53 +128,6 @@ public class TokopediaController {
         return option1;
     }
 
-    // Alternative simplified request for testing
-    @PostMapping(value = "/search/tokopedia/simple", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<Map<String, Object>>> searchProductsSimple(@RequestBody ProductSearchRequest request) {
-        String simpleRequestBody = buildSimpleTestRequest(request.getProductName());
-
-        System.out.println("=== SIMPLE TOKOPEDIA SCRAPER TEST ===");
-        System.out.println("Body: " + simpleRequestBody);
-
-        return webClient.post()
-                .uri("/graphql")
-                .contentType(MediaType.APPLICATION_JSON)
-                .header("Accept", "*/*")
-                .header("Referer", "https://www.tokopedia.com")
-                .header("Origin", "https://www.tokopedia.com")
-                .bodyValue(simpleRequestBody)
-                .retrieve()
-                .bodyToMono(String.class)
-                .timeout(Duration.ofSeconds(10))
-                .map(responseStr -> {
-                    Map<String, Object> result = new HashMap<>();
-                    result.put("success", true);
-                    result.put("rawResponse", responseStr);
-                    result.put("responseLength", responseStr.length());
-                    result.put("mode", "scraper_simple");
-                    return ResponseEntity.ok(result);
-                })
-                .onErrorResume(error -> {
-                    Map<String, Object> result = new HashMap<>();
-                    result.put("success", false);
-                    result.put("error", error.getMessage());
-                    result.put("mode", "scraper_simple_error");
-                    if (error instanceof WebClientResponseException) {
-                        WebClientResponseException webError = (WebClientResponseException) error;
-                        result.put("statusCode", webError.getStatusCode().value());
-                        result.put("responseBody", webError.getResponseBodyAsString());
-                    }
-                    return Mono.just(ResponseEntity.ok(result));
-                });
-    }
-
-    private String buildSimpleTestRequest(String productName) {
-        // Very simple test query to see what the API expects
-        return String.format(
-                "[{\"operationName\":\"test\",\"variables\":{\"query\":\"%s\"},\"query\":\"query test($query: String) { __typename }\"}]",
-                productName
-        );
-    }
 
     @GetMapping("/health")
     public ResponseEntity<Map<String, Object>> healthCheck() {
