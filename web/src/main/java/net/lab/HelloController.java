@@ -59,7 +59,7 @@ public class HelloController {
         return "HELLO WORLD!";
     }
 
-    @PostMapping("/logs")
+    @GetMapping("/logs")
     public ResponseEntity<Map<String, Object>> getLogs() {
         try {
             Map<String, Object> response = new HashMap<>();
