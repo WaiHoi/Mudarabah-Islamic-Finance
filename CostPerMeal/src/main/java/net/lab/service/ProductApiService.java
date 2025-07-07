@@ -138,7 +138,7 @@ public class ProductApiService {
      * Build the search URL for the product API.
      */
     private String buildSearchUrl() {
-        return productsApiBaseUrl + "/search/tokopedia";
+        return productsApiBaseUrl + "/tokopedia/search";
     }
 
     /**
