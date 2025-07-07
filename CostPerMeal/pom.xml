@@ -54,7 +54,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <!-- Specify the exact main class path -->
-                    <mainClass>net.lib.costpermeal.CostPerMealApplication</mainClass>
+                    <mainClass>net.lab.costpermeal.CostPerMealApplication</mainClass>
                 </configuration>
             </plugin>
         </plugins>
