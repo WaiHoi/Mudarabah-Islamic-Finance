@@ -10,7 +10,7 @@
         <version>1.0</version>
     </parent>
 
-    <groupId>net.lib</groupId>
+    <groupId>net.lab</groupId>
     <artifactId>CostPerMeal</artifactId>
     <packaging>jar</packaging>
     <name>CostPerMeal</name>

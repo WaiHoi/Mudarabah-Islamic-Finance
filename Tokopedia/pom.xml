@@ -8,7 +8,7 @@
         <version>1.0</version>
     </parent>
 
-    <groupId>net.lib</groupId>
+    <groupId>net.lab</groupId>
     <artifactId>Tokopedia</artifactId>
     <packaging>jar</packaging>
     <name>tokopedia</name>

@@ -1,0 +1,17 @@
+net\lab\model\RestaurantAnalysisResult.class
+net\lab\service\GoogleMapsUrlParser.class
+net\lab\service\HalalAnalyzer.class
+net\lab\service\GeminiAiClient.class
+net\lab\dto\RestaurantAnalysisRequest.class
+net\lab\service\GooglePlacesClient.class
+net\lab\util\JsonUtils.class
+net\lab\model\HalalCuisineInfo.class
+net\lab\model\ChefEvaluationInfo.class
+net\lab\model\Review.class
+net\lab\model\PlaceDetails.class
+net\lab\service\ChefEvaluationService.class
+net\lab\util\TextAnalysisUtils.class
+net\lab\controller\MudarabahController.class
+net\lab\config\ApiConfig.class
+net\lab\service\RestaurantAnalysisService.class
+net\lab\util\HttpUtils.class
