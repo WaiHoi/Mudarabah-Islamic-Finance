@@ -1,0 +1,235 @@
+{
+  "groups": [
+    {
+      "name": "location-analyzer",
+      "type": "net.lab.config.LocationAnalyzerProperties",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties"
+    },
+    {
+      "name": "location-analyzer.analysis",
+      "type": "net.lab.config.LocationAnalyzerProperties$Analysis",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties"
+    },
+    {
+      "name": "location-analyzer.analysis.market-share-targets",
+      "type": "net.lab.config.LocationAnalyzerProperties$MarketShareTargets",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$Analysis"
+    },
+    {
+      "name": "location-analyzer.analysis.potential-thresholds",
+      "type": "net.lab.config.LocationAnalyzerProperties$PotentialThresholds",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$Analysis"
+    },
+    {
+      "name": "location-analyzer.analysis.saturation-thresholds",
+      "type": "net.lab.config.LocationAnalyzerProperties$SaturationThresholds",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$Analysis"
+    },
+    {
+      "name": "location-analyzer.employee-estimates",
+      "type": "net.lab.config.LocationAnalyzerProperties$EmployeeEstimates",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties"
+    },
+    {
+      "name": "location-analyzer.google-maps",
+      "type": "net.lab.config.LocationAnalyzerProperties$GoogleMaps",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties"
+    },
+    {
+      "name": "location-analyzer.search",
+      "type": "net.lab.config.LocationAnalyzerProperties$Search",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties"
+    },
+    {
+      "name": "location-analyzer.web-client",
+      "type": "net.lab.config.LocationAnalyzerProperties$WebClient",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "location-analyzer.analysis.default-radius-km",
+      "type": "java.lang.Double",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$Analysis",
+      "defaultValue": 2
+    },
+    {
+      "name": "location-analyzer.analysis.market-share-targets.aggressive",
+      "type": "java.lang.Double",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$MarketShareTargets",
+      "defaultValue": 0.2
+    },
+    {
+      "name": "location-analyzer.analysis.market-share-targets.conservative",
+      "type": "java.lang.Double",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$MarketShareTargets",
+      "defaultValue": 0.05
+    },
+    {
+      "name": "location-analyzer.analysis.market-share-targets.moderate",
+      "type": "java.lang.Double",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$MarketShareTargets",
+      "defaultValue": 0.1
+    },
+    {
+      "name": "location-analyzer.analysis.max-radius-km",
+      "type": "java.lang.Double",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$Analysis",
+      "defaultValue": 10
+    },
+    {
+      "name": "location-analyzer.analysis.meal-participation-rate",
+      "type": "java.lang.Double",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$Analysis",
+      "defaultValue": 0.6
+    },
+    {
+      "name": "location-analyzer.analysis.potential-thresholds.high",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$PotentialThresholds",
+      "defaultValue": 1000
+    },
+    {
+      "name": "location-analyzer.analysis.potential-thresholds.medium",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$PotentialThresholds",
+      "defaultValue": 300
+    },
+    {
+      "name": "location-analyzer.analysis.recommended-target-rate",
+      "type": "java.lang.Double",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$Analysis",
+      "defaultValue": 0.15
+    },
+    {
+      "name": "location-analyzer.analysis.saturation-thresholds.high",
+      "type": "java.lang.Double",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$SaturationThresholds",
+      "defaultValue": 0.3
+    },
+    {
+      "name": "location-analyzer.analysis.saturation-thresholds.medium",
+      "type": "java.lang.Double",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$SaturationThresholds",
+      "defaultValue": 0.1
+    },
+    {
+      "name": "location-analyzer.employee-estimates.business-center",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$EmployeeEstimates",
+      "defaultValue": 100
+    },
+    {
+      "name": "location-analyzer.employee-estimates.corporate-headquarters",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$EmployeeEstimates",
+      "defaultValue": 500
+    },
+    {
+      "name": "location-analyzer.employee-estimates.coworking-space",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$EmployeeEstimates",
+      "defaultValue": 30
+    },
+    {
+      "name": "location-analyzer.employee-estimates.large-office",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$EmployeeEstimates",
+      "defaultValue": 200
+    },
+    {
+      "name": "location-analyzer.employee-estimates.medium-office",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$EmployeeEstimates",
+      "defaultValue": 50
+    },
+    {
+      "name": "location-analyzer.employee-estimates.small-office",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$EmployeeEstimates",
+      "defaultValue": 15
+    },
+    {
+      "name": "location-analyzer.google-maps.api-key",
+      "type": "java.lang.String",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$GoogleMaps"
+    },
+    {
+      "name": "location-analyzer.google-maps.base-url",
+      "type": "java.lang.String",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$GoogleMaps",
+      "defaultValue": "https:\/\/maps.googleapis.com\/maps\/api"
+    },
+    {
+      "name": "location-analyzer.google-maps.connect-timeout-seconds",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$GoogleMaps",
+      "defaultValue": 15
+    },
+    {
+      "name": "location-analyzer.google-maps.enable-request-logging",
+      "type": "java.lang.Boolean",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$GoogleMaps",
+      "defaultValue": false
+    },
+    {
+      "name": "location-analyzer.google-maps.max-connections",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$GoogleMaps",
+      "defaultValue": 5
+    },
+    {
+      "name": "location-analyzer.google-maps.max-idle-time-seconds",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$GoogleMaps",
+      "defaultValue": 30
+    },
+    {
+      "name": "location-analyzer.google-maps.timeout-seconds",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$GoogleMaps",
+      "defaultValue": 30
+    },
+    {
+      "name": "location-analyzer.search.food-keywords",
+      "type": "java.util.List<java.lang.String>",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$Search"
+    },
+    {
+      "name": "location-analyzer.search.office-keywords",
+      "type": "java.util.List<java.lang.String>",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$Search"
+    },
+    {
+      "name": "location-analyzer.web-client.enable-error-handling",
+      "type": "java.lang.Boolean",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$WebClient",
+      "defaultValue": true
+    },
+    {
+      "name": "location-analyzer.web-client.enable-logging",
+      "type": "java.lang.Boolean",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$WebClient",
+      "defaultValue": true
+    },
+    {
+      "name": "location-analyzer.web-client.max-in-memory-size",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$WebClient",
+      "defaultValue": 2097152
+    },
+    {
+      "name": "location-analyzer.web-client.max-retries",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$WebClient",
+      "defaultValue": 3
+    },
+    {
+      "name": "location-analyzer.web-client.retry-delay-seconds",
+      "type": "java.lang.Integer",
+      "sourceType": "net.lab.config.LocationAnalyzerProperties$WebClient",
+      "defaultValue": 2
+    }
+  ],
+  "hints": []
+}

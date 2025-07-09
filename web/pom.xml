@@ -33,7 +33,14 @@
 			<version>1.0</version>
 		</dependency>
 
-		<!-- Spring Boot Web (if using Spring Boot) -->
+		<!-- ADD THIS: LocationAnalyzer module -->
+		<dependency>
+			<groupId>net.lab</groupId>
+			<artifactId>LocationAnalyzer</artifactId>
+			<version>1.0</version>
+		</dependency>
+
+		<!-- Spring Boot Web (NOT WebFlux) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>

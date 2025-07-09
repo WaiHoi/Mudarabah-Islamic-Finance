@@ -23,6 +23,7 @@
 		<module>Ocr</module>
 		<module>Tokopedia</module>
 		<module>CostPerMeal</module>
+		<module>LocationAnalyzer</module>
 		<module>web</module>
 	</modules>
 
@@ -66,7 +67,7 @@
 			</dependency>
 
 			<dependency>
-				<groupId>com.example</groupId>
+				<groupId>net.lab</groupId>
 				<artifactId>Tokopedia</artifactId>
 				<version>${project.version}</version>
 			</dependency>
@@ -74,6 +75,13 @@
 			<dependency>
 				<groupId>net.lib</groupId>
 				<artifactId>CostPerMeal</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
+			<!-- ADD THIS: LocationAnalyzer module -->
+			<dependency>
+				<groupId>net.lab</groupId>
+				<artifactId>LocationAnalyzer</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 		</dependencies>
