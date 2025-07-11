@@ -41,6 +41,11 @@
 			<artifactId>RestaurantAnalyzer</artifactId>
 			<version>1.0</version>
 		</dependency>
+		<dependency>
+			<groupId>net.lab</groupId>
+			<artifactId>GeminiAnalysis</artifactId>
+			<version>1.0</version>
+		</dependency>
 
 		<!-- Spring Boot Web - COMPLETELY EXCLUDE embedded server -->
 		<dependency>
