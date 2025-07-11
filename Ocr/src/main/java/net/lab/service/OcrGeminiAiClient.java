@@ -1,7 +1,7 @@
 package net.lab.service;
 
 import net.lab.config.ApiConfig;
-import net.lab.util.JsonUtils;
+import net.lab.util.OcrJsonUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -20,9 +20,9 @@ import java.util.Base64;
 import java.util.List;
 
 @Service
-public class GeminiAiClient {
+public class OcrGeminiAiClient {
 
-    private static final Logger logger = LoggerFactory.getLogger(GeminiAiClient.class);
+    private static final Logger logger = LoggerFactory.getLogger(OcrGeminiAiClient.class);
     private static final String DEFAULT_IMAGE_MIME_TYPE = "image/png";
     private static final Duration REQUEST_TIMEOUT = Duration.ofMinutes(2);
 
@@ -30,7 +30,7 @@ public class GeminiAiClient {
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
 
-    public GeminiAiClient(ApiConfig config) {
+    public OcrGeminiAiClient(ApiConfig config) {
         this.config = config;
         this.objectMapper = new ObjectMapper();
         this.httpClient = HttpClient.newBuilder()
@@ -112,7 +112,7 @@ public class GeminiAiClient {
             logger.debug("Gemini API Success Response received");
 
             try {
-                return JsonUtils.extractTextFromGeminiResponse(responseBody, objectMapper);
+                return OcrJsonUtils.extractTextFromGeminiResponse(responseBody, objectMapper);
             } catch (IOException e) {
                 logger.error("Error extracting text from Gemini response: {}", e.getMessage());
                 return null;

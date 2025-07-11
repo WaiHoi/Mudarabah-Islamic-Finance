@@ -15,7 +15,7 @@ public class HelloController {
     // Console capture fields
     private final Queue<LogEntry> logBuffer = new ConcurrentLinkedQueue<>();
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
-    private final int MAX_BUFFER_SIZE = 1000;
+    private final int MAX_BUFFER_SIZE = 10000;
 
     private PrintStream originalOut;
     private PrintStream originalErr;

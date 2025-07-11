@@ -1,8 +1,8 @@
 package net.lab.controller;
 
-import net.lab.service.GeminiAiClient;
+import net.lab.service.OcrGeminiAiClient;
 import net.lab.service.OcrService;
-import net.lab.util.JsonUtils;
+import net.lab.util.OcrJsonUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,18 +32,19 @@ public class OcrController {
     private OcrService ocrService;
 
     @Autowired
-    private GeminiAiClient geminiAiClient;
+    private OcrGeminiAiClient geminiAiClient;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final RestTemplate restTemplate = new RestTemplate();
 
     // Prompts for different document types
+    // Only change the DOCUMENT_PROMPTS in your OcrController.java:
     private static final Map<String, String> DOCUMENT_PROMPTS = Map.of(
-            "ektp", "Analyze this Indonesian identity card (e-KTP). Extract ALL information visible on the card. Return a JSON object with these fields: {\"nik\":\"value\", \"nama\":\"value\", \"tempatLahir\":\"value\", \"tanggalLahir\":\"value\", \"jenisKelamin\":\"value\", \"golonganDarah\":\"value\", \"alamat\":\"value\", \"rtRw\":\"value\", \"kelDesa\":\"value\", \"kecamatan\":\"value\", \"agama\":\"value\", \"statusPerkawinan\":\"value\", \"pekerjaan\":\"value\", \"kewarganegaraan\":\"value\", \"berlakuHingga\":\"value\", \"tempatDikeluarkan\":\"value\", \"tanggalDikeluarkan\":\"value\"}. Use the original Indonesian text. If not an e-KTP, return {\"error\":\"Not an Indonesian e-KTP\"}. Return ONLY the JSON, no markdown formatting.",
-            "menu", "Analyze this food menu document. Extract each menu item with its price. Return a JSON array of objects with 'item' and 'price' fields. If no price is visible, use null. Example: [{\"item\":\"Nasi Goreng\",\"price\":\"25000\"},{\"item\":\"Mie Ayam\",\"price\":\"20000\"}]. If not a menu, return [{\"error\":\"Not a food menu\"}]. Return ONLY the JSON array, no markdown formatting.",
-            "plan", "Analyze this restaurant operational plan document. Extract the 'number of portions/plates to be sold' and 'location of the shop'. Return a JSON object with structure: {\"numberOfPortions\":\"value\", \"shopLocation\":\"value\", \"insights\":{\"businessType\":\"value\", \"targetCapacity\":\"value\", \"operationalNotes\":\"value\"}}. Add any other relevant operational insights to the insights object. If not an operational plan, return {\"error\":\"Not a restaurant operational plan\"}. Return ONLY the JSON object, no markdown formatting.",
-            "bankstatement", "Analyze this bank statement comprehensively for loan assessment. Extract transactions AND calculate financial metrics. Return a JSON object with this structure: {\"transactions\":[{\"date\":\"value\",\"transactionType\":\"value\",\"referenceNo\":\"value\",\"description\":\"value\",\"debit\":\"value\",\"credit\":\"value\", \"balance\":\"value\"}],\"financialAnalysis\":{\"totalIncome\":\"value\",\"totalExpenses\":\"value\",\"netCashFlow\":\"value\",\"averageDailyBalance\":\"value\",\"minimumBalance\":\"value\",\"maximumBalance\":\"value\",\"transactionVolume\":\"value\",\"incomeFrequency\":\"value\",\"expensePattern\":\"value\",\"salaryIncome\":\"value\",\"businessIncome\":\"value\",\"monthlyRecurringIncome\":\"value\",\"monthlyRecurringExpenses\":\"value\"},\"revenuePattern\":{\"incomeStability\":\"STABLE/IRREGULAR/VOLATILE\",\"primaryIncomeSource\":\"value\",\"incomeGrowthTrend\":\"INCREASING/STABLE/DECREASING\",\"seasonality\":\"value\"},\"loanAssessment\":{\"creditWorthiness\":\"EXCELLENT/GOOD/FAIR/POOR\",\"repaymentCapacity\":\"HIGH/MEDIUM/LOW\",\"financialStability\":\"HIGH/MEDIUM/LOW\",\"riskLevel\":\"LOW/MEDIUM/HIGH\",\"recommendedLoanAmount\":\"value\",\"suggestedInterestRate\":\"value\",\"repaymentTerm\":\"value\",\"collateralRequired\":\"YES/NO\",\"overallTrustScore\":\"1-10\",\"keyRiskFactors\":[\"factor1\",\"factor2\"],\"positiveIndicators\":[\"indicator1\",\"indicator2\"]}}. Use original Indonesian text for transactions but provide analysis in English. Calculate all metrics accurately. Return ONLY the JSON object, no markdown formatting.",
-            "general", "Analyze this document and provide a summary of its key information. If it is not a document, state so. Return the response in plain text format."
+            "ektp", "Extract all the text that is visible in this Indonesian identity card (e-KTP). Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document.",
+            "menu", "Extract all the text that is visible in this menu document. Transcribe exactly what you see, including all menu items, prices, descriptions, and any other text. Do not analyze or interpret the content, just read what is written on the document.",
+            "plan", "Extract all the text that is visible in this document. Transcribe exactly what you see, including all text, numbers, tables, and labels. Do not analyze or interpret the content, just read what is written on the document.",
+            "bankstatement", "Extract all the text that is visible in this bank statement document. Transcribe exactly what you see, including all transactions, dates, amounts, descriptions, and any other text. Do not analyze or interpret the content, just read what is written on the document.",
+            "general", "Extract all the text that is visible in this document. Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document."
     );
 
     // DTO for request body
@@ -268,11 +269,11 @@ public class OcrController {
 
         // For general documents, return as plain text
         if ("general".equalsIgnoreCase(documentType)) {
-            return JsonUtils.cleanMarkdownJson(geminiAnalysis);
+            return OcrJsonUtils.cleanMarkdownJson(geminiAnalysis);
         }
 
         // For structured documents, try to extract JSON
-        return JsonUtils.extractJsonFromResponse(geminiAnalysis, objectMapper);
+        return OcrJsonUtils.extractJsonFromResponse(geminiAnalysis, objectMapper);
     }
 
     private ResponseEntity<Map<String, Object>> createErrorResponse(String message, HttpStatus status) {

@@ -7,9 +7,9 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 
-public class JsonUtils {
+public class OcrJsonUtils {
 
-    private static final Logger logger = LoggerFactory.getLogger(JsonUtils.class);
+    private static final Logger logger = LoggerFactory.getLogger(OcrJsonUtils.class);
     private static final String JSON_CODE_BLOCK_PREFIX = "```json";
     private static final String CODE_BLOCK_PREFIX = "```";
 
