@@ -52,7 +52,7 @@ public class OcrController {
         private String ektp;
         private String menu;
         private String plan;
-        private String bankstatement;
+        private String bankStatement;
         private String general;
 
         // Default constructor
@@ -68,8 +68,8 @@ public class OcrController {
         public String getPlan() { return plan; }
         public void setPlan(String plan) { this.plan = plan; }
 
-        public String getBankstatement() { return bankstatement; }
-        public void setBankstatement(String bankstatement) { this.bankstatement = bankstatement; }
+        public String getBankstatement() { return bankStatement; }
+        public void setBankstatement(String bankstatement) { this.bankStatement = bankstatement; }
 
         public String getGeneral() { return general; }
         public void setGeneral(String general) { this.general = general; }
@@ -86,7 +86,7 @@ public class OcrController {
             processDocumentFromUrl(request.getEktp(), "ektp", results, stats);
             processDocumentFromUrl(request.getMenu(), "menu", results, stats);
             processDocumentFromUrl(request.getPlan(), "plan", results, stats);
-            processDocumentFromUrl(request.getBankstatement(), "bankstatement", results, stats);
+            processDocumentFromUrl(request.getBankstatement(), "bankStatement", results, stats);
             processDocumentFromUrl(request.getGeneral(), "general", results, stats);
 
             if (stats.totalFiles == 0) {
