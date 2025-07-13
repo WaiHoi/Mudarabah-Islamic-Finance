@@ -5,6 +5,5 @@ net\lab\service\OcrService.class
 net\lab\util\OcrJsonUtils.class
 net\lab\config\ApiConfig.class
 net\lab\service\OcrGeminiAiClient.class
-net\lab\controller\OcrController$ProcessingStats.class
 net\lab\util\HttpUtils.class
 net\lab\dto\OcrRequest.class

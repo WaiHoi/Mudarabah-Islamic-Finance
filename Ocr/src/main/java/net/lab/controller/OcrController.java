@@ -3,6 +3,7 @@ package net.lab.controller;
 import net.lab.service.OcrGeminiAiClient;
 import net.lab.service.OcrService;
 import net.lab.util.OcrJsonUtils;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +38,6 @@ public class OcrController {
     private final RestTemplate restTemplate = new RestTemplate();
 
     // Prompts for different document types
-    // Only change the DOCUMENT_PROMPTS in your OcrController.java:
     private static final Map<String, String> DOCUMENT_PROMPTS = Map.of(
             "ektp", "Extract all the text that is visible in this Indonesian identity card (e-KTP). Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document.",
             "menu", "Extract all the text that is visible in this menu document. Transcribe exactly what you see, including all menu items, prices, descriptions, and any other text. Do not analyze or interpret the content, just read what is written on the document.",
@@ -47,12 +46,15 @@ public class OcrController {
             "general", "Extract all the text that is visible in this document. Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document."
     );
 
-    // DTO for request body
+    // Simplified DTO for request body
     public static class ProcessRequest {
         private String ektp;
         private String menu;
         private String plan;
+
+        @JsonProperty("bankStatement")
         private String bankstatement;
+
         private String general;
 
         // Default constructor
@@ -78,26 +80,24 @@ public class OcrController {
     @PostMapping("/process")
     public ResponseEntity<Map<String, Object>> processDocuments(@RequestBody ProcessRequest request) {
         try {
-            Map<String, Object> response = new HashMap<>();
-            Map<String, Object> results = new HashMap<>();
-            ProcessingStats stats = new ProcessingStats();
-
-            // Process documents from URLs
-            processDocumentFromUrl(request.getEktp(), "ektp", results, stats);
-            processDocumentFromUrl(request.getMenu(), "menu", results, stats);
-            processDocumentFromUrl(request.getPlan(), "plan", results, stats);
-            processDocumentFromUrl(request.getBankstatement(), "bankStatement", results, stats);
-            processDocumentFromUrl(request.getGeneral(), "general", results, stats);
-
-            if (stats.totalFiles == 0) {
-                return createErrorResponse("No files provided for processing.", HttpStatus.BAD_REQUEST);
+            // Process the first non-null document URL found
+            if (request.getEktp() != null && !request.getEktp().trim().isEmpty()) {
+                return ResponseEntity.ok(processDocumentFromUrl(request.getEktp(), "ektp"));
+            }
+            if (request.getMenu() != null && !request.getMenu().trim().isEmpty()) {
+                return ResponseEntity.ok(processDocumentFromUrl(request.getMenu(), "menu"));
+            }
+            if (request.getPlan() != null && !request.getPlan().trim().isEmpty()) {
+                return ResponseEntity.ok(processDocumentFromUrl(request.getPlan(), "plan"));
+            }
+            if (request.getBankstatement() != null && !request.getBankstatement().trim().isEmpty()) {
+                return ResponseEntity.ok(processDocumentFromUrl(request.getBankstatement(), "bankStatement"));
+            }
+            if (request.getGeneral() != null && !request.getGeneral().trim().isEmpty()) {
+                return ResponseEntity.ok(processDocumentFromUrl(request.getGeneral(), "general"));
             }
 
-            response.put("totalFiles", stats.totalFiles);
-            response.put("processedFiles", stats.processedFiles);
-            response.put("results", results);
-
-            return ResponseEntity.ok(response);
+            return createErrorResponse("No document URL provided for processing.", HttpStatus.BAD_REQUEST);
 
         } catch (Exception e) {
             logger.error("Unexpected error processing documents: {}", e.getMessage(), e);
@@ -111,30 +111,21 @@ public class OcrController {
     }
 
     /**
-     * Universal method to process any document type from URL
+     * Process a single document from URL and return the 3-field result directly
      */
-    private void processDocumentFromUrl(String documentUrl, String documentType, Map<String, Object> results, ProcessingStats stats) {
-        if (documentUrl == null || documentUrl.trim().isEmpty()) {
-            return;
-        }
-
-        // Get existing results for this document type or create new list
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> typeResults = (List<Map<String, Object>>) results.computeIfAbsent(documentType, k -> new ArrayList<>());
+    private Map<String, Object> processDocumentFromUrl(String documentUrl, String documentType) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("documentType", documentType);
 
         String prompt = DOCUMENT_PROMPTS.get(documentType);
         if (prompt == null) {
             logger.error("No prompt defined for document type: {}", documentType);
-            Map<String, Object> errorResult = new HashMap<>();
-            errorResult.put("filename", documentType + "_from_url");
-            errorResult.put("documentType", documentType);
-            errorResult.put("error", "Unsupported document type: " + documentType);
-            typeResults.add(errorResult);
-            return;
+            result.put("success", false);
+            result.put("analysis", "Unsupported document type: " + documentType);
+            return result;
         }
 
         try {
-            stats.totalFiles++;
             logger.info("Processing {} document from URL: {}", documentType, documentUrl);
 
             // Download file from URL
@@ -143,26 +134,13 @@ public class OcrController {
             String actualContentType = (String) downloadResult.get("contentType");
 
             // Process the file data directly
-            Map<String, Object> fileResult = processFile(
-                    documentType + "_from_url",
-                    fileData,
-                    documentType,
-                    prompt,
-                    actualContentType  // <-- Now using actual content type!
-            );
-            typeResults.add(fileResult);
-
-            if (fileResult.containsKey("success")) {
-                stats.processedFiles++;
-            }
+            return processFile(fileData, documentType, prompt, actualContentType);
 
         } catch (Exception e) {
             logger.error("Error processing {} from URL {}: {}", documentType, documentUrl, e.getMessage(), e);
-            Map<String, Object> errorResult = new HashMap<>();
-            errorResult.put("filename", documentType + "_from_url");
-            errorResult.put("documentType", documentType);
-            errorResult.put("error", "Failed to process " + documentType + " from URL: " + e.getMessage());
-            typeResults.add(errorResult);
+            result.put("success", false);
+            result.put("analysis", "Failed to process " + documentType + " from URL: " + e.getMessage());
+            return result;
         }
     }
 
@@ -173,14 +151,12 @@ public class OcrController {
         try {
             logger.info("Downloading file from URL: {}", fileUrl);
 
-            // Decode URL first to prevent double encoding
             String decodedUrl = java.net.URLDecoder.decode(fileUrl, java.nio.charset.StandardCharsets.UTF_8);
             logger.info("Decoded URL: {}", decodedUrl);
 
             ResponseEntity<byte[]> response = restTemplate.getForEntity(decodedUrl, byte[].class);
             byte[] fileData = response.getBody();
 
-            // Detect content type
             String contentType = DEFAULT_CONTENT_TYPE;
             if (response.getHeaders().getContentType() != null) {
                 contentType = response.getHeaders().getContentType().toString();
@@ -206,55 +182,51 @@ public class OcrController {
     }
 
     /**
-     * Unified method to process files (both uploaded files and downloaded bytes)
+     * Process file and return only the 3 required fields
      */
-    private Map<String, Object> processFile(String filename, byte[] fileData, String documentType, String prompt, String contentType) {
-        Map<String, Object> fileResult = new HashMap<>();
-        fileResult.put("filename", filename);
-        fileResult.put("documentType", documentType);
+    private Map<String, Object> processFile(byte[] fileData, String documentType, String prompt, String contentType) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("documentType", documentType);
 
         try {
-            logger.info("Processing file: {} as type: {}", filename, documentType);
+            logger.info("Processing file as type: {}", documentType);
 
-            // Use OcrService to handle PDF conversion or process images directly
             List<byte[]> fileImageDataList;
 
             if ("application/pdf".equalsIgnoreCase(contentType)) {
-                // For PDFs, create a MultipartFile wrapper and use OcrService
-                MultipartFile mockFile = new DownloadedFile(fileData, filename, contentType);
+                MultipartFile mockFile = new DownloadedFile(fileData, documentType + "_from_url", contentType);
                 fileImageDataList = ocrService.prepareFileForGemini(mockFile);
                 logger.info("PDF converted to {} image(s)", fileImageDataList.size());
             } else {
-                // For images, use directly
                 fileImageDataList = List.of(fileData);
                 logger.debug("Processing image directly");
             }
 
             if (fileImageDataList.isEmpty()) {
-                fileResult.put("error", "Could not process file content.");
-                return fileResult;
+                result.put("success", false);
+                result.put("analysis", "Could not process file content.");
+                return result;
             }
 
-            fileResult.put("pages", fileImageDataList.size());
-
-            // Call Gemini API with converted images (use image/png for converted PDFs)
             String geminiAnalysis = geminiAiClient.callGeminiApi(prompt, fileImageDataList, "image/png");
 
             if (geminiAnalysis == null) {
-                fileResult.put("error", "Gemini API returned no response for this file.");
+                result.put("success", false);
+                result.put("analysis", "Gemini API returned no response for this file.");
             } else {
                 Object processedResult = processGeminiResponse(geminiAnalysis, documentType);
-                fileResult.put("analysis", processedResult);
-                fileResult.put("success", true);
+                result.put("success", true);
+                result.put("analysis", processedResult);
             }
 
         } catch (Exception e) {
             String errorMessage = "Error processing file: " + e.getMessage();
-            fileResult.put("error", errorMessage);
-            logger.error("Error processing file {}: {}", filename, e.getMessage(), e);
+            result.put("success", false);
+            result.put("analysis", errorMessage);
+            logger.error("Error processing file: {}", e.getMessage(), e);
         }
 
-        return fileResult;
+        return result;
     }
 
     private Object processGeminiResponse(String geminiAnalysis, String documentType) {
@@ -267,12 +239,10 @@ public class OcrController {
         logger.debug("Raw response preview: {}",
                 geminiAnalysis.substring(0, Math.min(RESPONSE_PREVIEW_LENGTH, geminiAnalysis.length())));
 
-        // For general documents, return as plain text
         if ("general".equalsIgnoreCase(documentType)) {
             return OcrJsonUtils.cleanMarkdownJson(geminiAnalysis);
         }
 
-        // For structured documents, try to extract JSON
         return OcrJsonUtils.extractJsonFromResponse(geminiAnalysis, objectMapper);
     }
 
@@ -282,15 +252,7 @@ public class OcrController {
         return ResponseEntity.status(status).body(errorResponse);
     }
 
-    /**
-     * Helper class to track processing statistics
-     */
-    private static class ProcessingStats {
-        int totalFiles = 0;
-        int processedFiles = 0;
-    }
-
-    // Add this class inside your OcrController
+    // DownloadedFile helper class
     private static class DownloadedFile implements MultipartFile {
         private final byte[] data;
         private final String originalFilename;
