@@ -37,22 +37,14 @@ public class OcrController {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final RestTemplate restTemplate = new RestTemplate();
 
-    // Updated prompts to focus on TOTAL values and convert to ribu
+    // Prompts for different document types
     private static final Map<String, String> DOCUMENT_PROMPTS = Map.of(
             "ektp", "Extract all the text that is visible in this Indonesian identity card (e-KTP). Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document.",
-
             "menu", "Extract all the text that is visible in this menu document. Transcribe exactly what you see, including all menu items, prices, descriptions, and any other text. Do not analyze or interpret the content, just read what is written on the document.",
-
             "plan", "Extract all the text that is visible in this document. Transcribe exactly what you see, including all text, numbers, tables, and labels. Do not analyze or interpret the content, just read what is written on the document.",
-
             "bankStatement", "Extract all the text that is visible in this bank statement document. Transcribe exactly what you see, including all transactions, dates, amounts, descriptions, and any other text. Do not analyze or interpret the content, just read what is written on the document.",
-
-            "receipt", "Find and extract the TOTAL value from this receipt. Look for the total amount, grand total, or final price to pay. Return only that number converted to ribu (thousands of rupiah). For example, if the total is 87,500 rupiah, return '87.5 ribu'. If no total is found, return 'No total found'.",
-
             "general", "Extract all the text that is visible in this document. Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document."
     );
-
-
 
     // Simplified DTO for request body
     public static class ProcessRequest {
@@ -63,7 +55,6 @@ public class OcrController {
         @JsonProperty("bankStatement")
         private String bankstatement;
 
-        private String receipt;
         private String general;
 
         // Default constructor
@@ -81,9 +72,6 @@ public class OcrController {
 
         public String getBankstatement() { return bankstatement; }
         public void setBankstatement(String bankstatement) { this.bankstatement = bankstatement; }
-
-        public String getReceipt() { return receipt; }
-        public void setReceipt(String receipt) { this.receipt = receipt; }
 
         public String getGeneral() { return general; }
         public void setGeneral(String general) { this.general = general; }
@@ -104,9 +92,6 @@ public class OcrController {
             }
             if (request.getBankstatement() != null && !request.getBankstatement().trim().isEmpty()) {
                 return ResponseEntity.ok(processDocumentFromUrl(request.getBankstatement(), "bankStatement"));
-            }
-            if (request.getReceipt() != null && !request.getReceipt().trim().isEmpty()) {
-                return ResponseEntity.ok(processDocumentFromUrl(request.getReceipt(), "receipt"));
             }
             if (request.getGeneral() != null && !request.getGeneral().trim().isEmpty()) {
                 return ResponseEntity.ok(processDocumentFromUrl(request.getGeneral(), "general"));
@@ -229,10 +214,9 @@ public class OcrController {
                 result.put("success", false);
                 result.put("analysis", "Gemini API returned no response for this file.");
             } else {
-                // For TOTAL value extraction, return the response directly as text
-                String cleanedResponse = cleanAndFormatTotalResponse(geminiAnalysis);
+                Object processedResult = processGeminiResponse(geminiAnalysis, documentType);
                 result.put("success", true);
-                result.put("analysis", cleanedResponse);
+                result.put("analysis", processedResult);
             }
 
         } catch (Exception e) {
@@ -245,21 +229,21 @@ public class OcrController {
         return result;
     }
 
-    /**
-     * Clean and format the TOTAL response from Gemini
-     */
-    private String cleanAndFormatTotalResponse(String geminiAnalysis) {
+    private Object processGeminiResponse(String geminiAnalysis, String documentType) {
         if (geminiAnalysis == null || geminiAnalysis.trim().isEmpty()) {
-            return "No total found";
+            return "Gemini analysis failed or returned no content.";
         }
 
-        // Clean any markdown formatting
-        String cleaned = OcrJsonUtils.cleanMarkdownJson(geminiAnalysis).trim();
+        logger.debug("Processing Gemini response for document type: {}", documentType);
+        logger.debug("Raw response length: {}", geminiAnalysis.length());
+        logger.debug("Raw response preview: {}",
+                geminiAnalysis.substring(0, Math.min(RESPONSE_PREVIEW_LENGTH, geminiAnalysis.length())));
 
-        // Log the response for debugging
-        logger.debug("Cleaned TOTAL response: {}", cleaned);
+        if ("general".equalsIgnoreCase(documentType)) {
+            return OcrJsonUtils.cleanMarkdownJson(geminiAnalysis);
+        }
 
-        return cleaned;
+        return OcrJsonUtils.extractJsonFromResponse(geminiAnalysis, objectMapper);
     }
 
     private ResponseEntity<Map<String, Object>> createErrorResponse(String message, HttpStatus status) {
