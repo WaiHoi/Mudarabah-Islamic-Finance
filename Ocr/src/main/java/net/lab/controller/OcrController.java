@@ -255,6 +255,8 @@ public class OcrController {
             planData.put("bowlsSoldDaily", "");
             planData.put("latitude", "");
             planData.put("longitude", "");
+            planData.put("radiusKm", "");
+            planData.put("includeCompetition", false);
             planData.put("borrowAmount", "");
             planData.put("profitSharingPercentage", "");
             planData.put("reinvestProfitsPercentage", "");
@@ -273,17 +275,40 @@ public class OcrController {
                 planData.put("bowlsSoldDaily", matcher.group(1));
             }
 
-            // Extract location (latitude, longitude)
-            String locationPattern = "location:\\s*(-?\\d+\\.\\d+),\\s*(-?\\d+\\.\\d+)";
-            pattern = java.util.regex.Pattern.compile(locationPattern);
+            // Extract latitude
+            String latitudePattern = "latitude:\\s*(-?\\d+\\.\\d+)";
+            pattern = java.util.regex.Pattern.compile(latitudePattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("latitude", matcher.group(1));
-                planData.put("longitude", matcher.group(2));
+            }
+
+            // Extract longitude
+            String longitudePattern = "longitude:\\s*(-?\\d+\\.\\d+)";
+            pattern = java.util.regex.Pattern.compile(longitudePattern);
+            matcher = pattern.matcher(response);
+            if (matcher.find()) {
+                planData.put("longitude", matcher.group(1));
+            }
+
+            // Extract radius
+            String radiusPattern = "radiuskm:\\s*(\\d+)\\s*km";
+            pattern = java.util.regex.Pattern.compile(radiusPattern);
+            matcher = pattern.matcher(response);
+            if (matcher.find()) {
+                planData.put("radiusKm", matcher.group(1));
+            }
+
+            // Extract include competition (boolean)
+            String competitionPattern = "includecompetition\\?\\s*(true|false)";
+            pattern = java.util.regex.Pattern.compile(competitionPattern);
+            matcher = pattern.matcher(response);
+            if (matcher.find()) {
+                planData.put("includeCompetition", Boolean.parseBoolean(matcher.group(1)));
             }
 
             // Extract borrow amount
-            String borrowPattern = "amount to borrow:\\s*([\\d,]+)";
+            String borrowPattern = "amount to borrow:\\s*([\\d,]+)\\s*rp";
             pattern = java.util.regex.Pattern.compile(borrowPattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
