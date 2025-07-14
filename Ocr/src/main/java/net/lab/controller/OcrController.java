@@ -223,9 +223,15 @@ public class OcrController {
                 result.put("success", false);
                 result.put("analysis", "Gemini API returned no response for this file.");
             } else {
-                // Just return the raw Gemini response - no processing needed
                 result.put("success", true);
-                result.put("analysis", geminiAnalysis);
+
+                // Special handling for plan document type
+                if ("plan".equalsIgnoreCase(documentType)) {
+                    result.put("analysis", parsePlanResponse(geminiAnalysis));
+                } else {
+                    // Just return the raw Gemini response for other document types
+                    result.put("analysis", geminiAnalysis);
+                }
             }
 
         } catch (Exception e) {
@@ -238,6 +244,75 @@ public class OcrController {
         return result;
     }
 
+    /**
+     * Parse the plan response and extract structured data
+     */
+    private Map<String, Object> parsePlanResponse(String geminiResponse) {
+        Map<String, Object> planData = new HashMap<>();
+
+        try {
+            // Initialize with default values
+            planData.put("bowlsSoldDaily", "");
+            planData.put("latitude", "");
+            planData.put("longitude", "");
+            planData.put("borrowAmount", "");
+            planData.put("profitSharingPercentage", "");
+            planData.put("reinvestProfitsPercentage", "");
+
+            if (geminiResponse == null || geminiResponse.trim().isEmpty()) {
+                return planData;
+            }
+
+            String response = geminiResponse.toLowerCase();
+
+            // Extract bowls sold daily
+            String bowlsPattern = "number of bowls sold daily:\\s*(\\d+)";
+            java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(bowlsPattern);
+            java.util.regex.Matcher matcher = pattern.matcher(response);
+            if (matcher.find()) {
+                planData.put("bowlsSoldDaily", matcher.group(1));
+            }
+
+            // Extract location (latitude, longitude)
+            String locationPattern = "location:\\s*(-?\\d+\\.\\d+),\\s*(-?\\d+\\.\\d+)";
+            pattern = java.util.regex.Pattern.compile(locationPattern);
+            matcher = pattern.matcher(response);
+            if (matcher.find()) {
+                planData.put("latitude", matcher.group(1));
+                planData.put("longitude", matcher.group(2));
+            }
+
+            // Extract borrow amount
+            String borrowPattern = "amount to borrow:\\s*([\\d,]+)";
+            pattern = java.util.regex.Pattern.compile(borrowPattern);
+            matcher = pattern.matcher(response);
+            if (matcher.find()) {
+                planData.put("borrowAmount", matcher.group(1));
+            }
+
+            // Extract profit sharing percentage
+            String profitSharingPattern = "pre-agreed percentage of profits to be shared with investor:\\s*(\\d+)%";
+            pattern = java.util.regex.Pattern.compile(profitSharingPattern);
+            matcher = pattern.matcher(response);
+            if (matcher.find()) {
+                planData.put("profitSharingPercentage", matcher.group(1));
+            }
+
+            // Extract reinvest profits percentage
+            String reinvestPattern = "percentage to reinvest extra profits into the business:\\s*(\\d+)%";
+            pattern = java.util.regex.Pattern.compile(reinvestPattern);
+            matcher = pattern.matcher(response);
+            if (matcher.find()) {
+                planData.put("reinvestProfitsPercentage", matcher.group(1));
+            }
+
+        } catch (Exception e) {
+            logger.error("Error parsing plan response: {}", e.getMessage());
+            planData.put("error", "Failed to parse plan data: " + e.getMessage());
+        }
+
+        return planData;
+    }
 
     private ResponseEntity<Map<String, Object>> createErrorResponse(String message, HttpStatus status) {
         Map<String, Object> errorResponse = new HashMap<>();
