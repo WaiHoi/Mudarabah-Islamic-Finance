@@ -39,18 +39,20 @@ public class OcrController {
 
     // Updated prompts to focus on TOTAL values and convert to ribu
     private static final Map<String, String> DOCUMENT_PROMPTS = Map.of(
-            "ektp", "Find and extract the TOTAL value from this Indonesian identity card (e-KTP). If there is a total amount, fee, or cost mentioned, return only that number converted to ribu (thousands of rupiah). For example, if the total is 50,000 rupiah, return '50 ribu'. If no total is found, return 'No total found'.",
+            "ektp", "Extract all the text that is visible in this Indonesian identity card (e-KTP). Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document.",
 
-            "menu", "Find and extract the TOTAL value from this menu document. Look for any total price, grand total, or final amount. Return only that number converted to ribu (thousands of rupiah). For example, if the total is 125,000 rupiah, return '125 ribu'. If no total is found, return 'No total found'.",
+            "menu", "Extract all the text that is visible in this menu document. Transcribe exactly what you see, including all menu items, prices, descriptions, and any other text. Do not analyze or interpret the content, just read what is written on the document.",
 
-            "plan", "Find and extract the TOTAL value from this document. Look for any total amount, sum, or final calculation. Return only that number converted to ribu (thousands of rupiah). For example, if the total is 2,500,000 rupiah, return '2500 ribu'. If no total is found, return 'No total found'.",
+            "plan", "Extract all the text that is visible in this document. Transcribe exactly what you see, including all text, numbers, tables, and labels. Do not analyze or interpret the content, just read what is written on the document.",
 
-            "bankStatement", "Find and extract the final BALANCE or TOTAL from this bank statement. Look for the ending balance, final amount, or total balance. Return only that number converted to ribu (thousands of rupiah). For example, if the balance is 3,053,027 rupiah, return '3053 ribu'. If no total/balance is found, return 'No total found'.",
+            "bankStatement", "Extract all the text that is visible in this bank statement document. Transcribe exactly what you see, including all transactions, dates, amounts, descriptions, and any other text. Do not analyze or interpret the content, just read what is written on the document.",
 
             "receipt", "Find and extract the TOTAL value from this receipt. Look for the total amount, grand total, or final price to pay. Return only that number converted to ribu (thousands of rupiah). For example, if the total is 87,500 rupiah, return '87.5 ribu'. If no total is found, return 'No total found'.",
 
-            "general", "Find and extract any TOTAL value from this document. Look for any total amount, sum, balance, or final calculation. Return only that number converted to ribu (thousands of rupiah). For example, if the total is 450,000 rupiah, return '450 ribu'. If no total is found, return 'No total found'."
+            "general", "Extract all the text that is visible in this document. Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document."
     );
+
+
 
     // Simplified DTO for request body
     public static class ProcessRequest {
