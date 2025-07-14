@@ -265,71 +265,76 @@ public class OcrController {
                 return planData;
             }
 
-            String response = geminiResponse.toLowerCase();
+            // Don't convert to lowercase - keep original case for matching
+            String response = geminiResponse;
 
-            // Extract bowls sold daily
-            String bowlsPattern = "number of bowls sold daily:\\s*(\\d+)";
+            // Extract bowls sold daily - case insensitive
+            String bowlsPattern = "(?i)number of bowls sold daily:\\s*(\\d+)";
             java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(bowlsPattern);
             java.util.regex.Matcher matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("bowlsSoldDaily", matcher.group(1));
             }
 
-            // Extract latitude
-            String latitudePattern = "latitude:\\s*(-?\\d+\\.\\d+)";
+            // Extract latitude - case insensitive
+            String latitudePattern = "(?i)latitude:\\s*(-?\\d+\\.\\d+)";
             pattern = java.util.regex.Pattern.compile(latitudePattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("latitude", matcher.group(1));
             }
 
-            // Extract longitude
-            String longitudePattern = "longitude:\\s*(-?\\d+\\.\\d+)";
+            // Extract longitude - case insensitive
+            String longitudePattern = "(?i)longitude:\\s*(-?\\d+\\.\\d+)";
             pattern = java.util.regex.Pattern.compile(longitudePattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("longitude", matcher.group(1));
             }
 
-            // Extract radius
-            String radiusPattern = "radiuskm:\\s*(\\d+)\\s*km";
+            // Extract radius - case insensitive, flexible km matching
+            String radiusPattern = "(?i)radiuskm:\\s*(\\d+)(?:\\s*km)?";
             pattern = java.util.regex.Pattern.compile(radiusPattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("radiusKm", matcher.group(1));
             }
 
-            // Extract include competition (boolean)
-            String competitionPattern = "includecompetition\\?\\s*(true|false)";
+            // Extract include competition (boolean) - case insensitive
+            String competitionPattern = "(?i)includecompetition\\?\\s*(true|false)";
             pattern = java.util.regex.Pattern.compile(competitionPattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("includeCompetition", Boolean.parseBoolean(matcher.group(1)));
             }
 
-            // Extract borrow amount
-            String borrowPattern = "amount to borrow:\\s*([\\d,]+)\\s*rp";
+            // Extract borrow amount - case insensitive, flexible rp matching
+            String borrowPattern = "(?i)amount to borrow:\\s*([\\d,]+)(?:\\s*rp)?";
             pattern = java.util.regex.Pattern.compile(borrowPattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("borrowAmount", matcher.group(1));
             }
 
-            // Extract profit sharing percentage
-            String profitSharingPattern = "pre-agreed percentage of profits to be shared with investor:\\s*(\\d+)%";
+            // Extract profit sharing percentage - case insensitive
+            String profitSharingPattern = "(?i)pre-agreed percentage of profits to be shared with investor:\\s*(\\d+)%";
             pattern = java.util.regex.Pattern.compile(profitSharingPattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("profitSharingPercentage", matcher.group(1));
             }
 
-            // Extract reinvest profits percentage
-            String reinvestPattern = "percentage to reinvest extra profits into the business:\\s*(\\d+)%";
+            // Extract reinvest profits percentage - case insensitive
+            String reinvestPattern = "(?i)percentage to reinvest extra profits into the business:\\s*(\\d+)%";
             pattern = java.util.regex.Pattern.compile(reinvestPattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("reinvestProfitsPercentage", matcher.group(1));
             }
+
+            // Add debug logging
+            logger.debug("Parsed plan data: {}", planData);
+            logger.debug("Original response: {}", geminiResponse);
 
         } catch (Exception e) {
             logger.error("Error parsing plan response: {}", e.getMessage());
