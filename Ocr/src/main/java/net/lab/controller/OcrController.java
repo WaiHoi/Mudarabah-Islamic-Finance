@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -225,9 +226,11 @@ public class OcrController {
             } else {
                 result.put("success", true);
 
-                // Special handling for plan document type
+                // Special handling for different document types
                 if ("plan".equalsIgnoreCase(documentType)) {
                     result.put("analysis", parsePlanResponse(geminiAnalysis));
+                } else if ("menu".equalsIgnoreCase(documentType)) {
+                    result.put("analysis", parseMenuResponse(geminiAnalysis));
                 } else {
                     // Just return the raw Gemini response for other document types
                     result.put("analysis", geminiAnalysis);
@@ -265,79 +268,114 @@ public class OcrController {
                 return planData;
             }
 
-            // Don't convert to lowercase - keep original case for matching
+            // Add extensive debug logging
+            logger.info("=== PARSING GEMINI RESPONSE ===");
+            logger.info("Raw response: {}", geminiResponse);
+            logger.info("Response length: {}", geminiResponse.length());
+
             String response = geminiResponse;
 
-            // Extract bowls sold daily - case insensitive
-            String bowlsPattern = "(?i)number of bowls sold daily:\\s*(\\d+)";
+            // Split into lines for easier debugging
+            String[] lines = response.split("\\r?\\n");
+            for (int i = 0; i < lines.length; i++) {
+                logger.info("Line {}: '{}'", i, lines[i]);
+            }
+
+            // Use more flexible patterns with word boundaries and optional whitespace
+
+            // Extract bowls sold daily - very flexible pattern
+            String bowlsPattern = "(?i).*bowls.*sold.*daily.*?[:\\s]+(\\d+)";
             java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(bowlsPattern);
             java.util.regex.Matcher matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("bowlsSoldDaily", matcher.group(1));
+                logger.info("Found bowlsSoldDaily: {}", matcher.group(1));
+            } else {
+                logger.warn("Could not match bowls pattern: {}", bowlsPattern);
             }
 
-            // Extract latitude - case insensitive
-            String latitudePattern = "(?i)latitude:\\s*(-?\\d+\\.\\d+)";
+            // Extract latitude - very flexible pattern
+            String latitudePattern = "(?i).*latitude.*?[:\\s]+(-?\\d+\\.\\d+)";
             pattern = java.util.regex.Pattern.compile(latitudePattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("latitude", matcher.group(1));
+                logger.info("Found latitude: {}", matcher.group(1));
+            } else {
+                logger.warn("Could not match latitude pattern: {}", latitudePattern);
             }
 
-            // Extract longitude - case insensitive
-            String longitudePattern = "(?i)longitude:\\s*(-?\\d+\\.\\d+)";
+            // Extract longitude - very flexible pattern
+            String longitudePattern = "(?i).*longitude.*?[:\\s]+(-?\\d+\\.\\d+)";
             pattern = java.util.regex.Pattern.compile(longitudePattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("longitude", matcher.group(1));
+                logger.info("Found longitude: {}", matcher.group(1));
+            } else {
+                logger.warn("Could not match longitude pattern: {}", longitudePattern);
             }
 
-            // Extract radius - case insensitive, flexible km matching
-            String radiusPattern = "(?i)radiuskm:\\s*(\\d+)(?:\\s*km)?";
+            // Extract radius - very flexible pattern
+            String radiusPattern = "(?i).*radius.*?[:\\s]+(\\d+(?:\\.\\d+)?)";
             pattern = java.util.regex.Pattern.compile(radiusPattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("radiusKm", matcher.group(1));
+                logger.info("Found radiusKm: {}", matcher.group(1));
+            } else {
+                logger.warn("Could not match radius pattern: {}", radiusPattern);
             }
 
-            // Extract include competition (boolean) - case insensitive
-            String competitionPattern = "(?i)includecompetition\\?\\s*(true|false)";
+            // Extract include competition - very flexible pattern
+            String competitionPattern = "(?i).*competition.*?[:\\s]*(true|false)";
             pattern = java.util.regex.Pattern.compile(competitionPattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("includeCompetition", Boolean.parseBoolean(matcher.group(1)));
+                logger.info("Found includeCompetition: {}", matcher.group(1));
+            } else {
+                logger.warn("Could not match competition pattern: {}", competitionPattern);
             }
 
-            // Extract borrow amount - case insensitive, flexible rp matching
-            String borrowPattern = "(?i)amount to borrow:\\s*([\\d,]+)(?:\\s*rp)?";
+            // Extract borrow amount - very flexible pattern
+            String borrowPattern = "(?i).*amount.*borrow.*?[:\\s]+([\\d,]+)";
             pattern = java.util.regex.Pattern.compile(borrowPattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("borrowAmount", matcher.group(1));
+                logger.info("Found borrowAmount: {}", matcher.group(1));
+            } else {
+                logger.warn("Could not match borrow amount pattern: {}", borrowPattern);
             }
 
-            // Extract profit sharing percentage - case insensitive
-            String profitSharingPattern = "(?i)pre-agreed percentage of profits to be shared with investor:\\s*(\\d+)%";
+            // Extract profit sharing percentage - very flexible pattern
+            String profitSharingPattern = "(?i).*shared.*investor.*?[:\\s]+(\\d+)%";
             pattern = java.util.regex.Pattern.compile(profitSharingPattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("profitSharingPercentage", matcher.group(1));
+                logger.info("Found profitSharingPercentage: {}", matcher.group(1));
+            } else {
+                logger.warn("Could not match profit sharing pattern: {}", profitSharingPattern);
             }
 
-            // Extract reinvest profits percentage - case insensitive
-            String reinvestPattern = "(?i)percentage to reinvest extra profits into the business:\\s*(\\d+)%";
+            // Extract reinvest profits percentage - very flexible pattern
+            String reinvestPattern = "(?i).*reinvest.*business.*?[:\\s]+(\\d+)%";
             pattern = java.util.regex.Pattern.compile(reinvestPattern);
             matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("reinvestProfitsPercentage", matcher.group(1));
+                logger.info("Found reinvestProfitsPercentage: {}", matcher.group(1));
+            } else {
+                logger.warn("Could not match reinvest pattern: {}", reinvestPattern);
             }
 
-            // Add debug logging
-            logger.debug("Parsed plan data: {}", planData);
-            logger.debug("Original response: {}", geminiResponse);
+            logger.info("Final parsed data: {}", planData);
+            logger.info("=== END PARSING ===");
 
         } catch (Exception e) {
-            logger.error("Error parsing plan response: {}", e.getMessage());
+            logger.error("Error parsing plan response: {}", e.getMessage(), e);
             planData.put("error", "Failed to parse plan data: " + e.getMessage());
         }
 
@@ -372,5 +410,92 @@ public class OcrController {
         @Override public void transferTo(java.io.File dest) throws IOException, IllegalStateException {
             throw new UnsupportedOperationException("transferTo not supported");
         }
+    }
+
+    /**
+     * Parse the menu response and extract dish names and prices as an array
+     */
+    private List<Map<String, Object>> parseMenuResponse(String geminiResponse) {
+        List<Map<String, Object>> menuItems = new ArrayList<>();
+
+        try {
+            if (geminiResponse == null || geminiResponse.trim().isEmpty()) {
+                return menuItems;
+            }
+
+            logger.info("=== PARSING MENU RESPONSE ===");
+            logger.info("Raw response: {}", geminiResponse);
+
+            String response = geminiResponse;
+            String[] lines = response.split("\\r?\\n");
+
+            for (String line : lines) {
+                line = line.trim();
+                if (line.isEmpty()) {
+                    continue;
+                }
+
+                // Skip header lines
+                if (line.toLowerCase().contains("menu") ||
+                        line.toLowerCase().contains("makanan") ||
+                        line.toLowerCase().contains("khas") ||
+                        line.toLowerCase().contains("by ") ||
+                        line.length() < 5) {
+                    continue;
+                }
+
+                // Try to match price patterns - specifically for "Name     Rp Price" format
+                String pricePattern = "(.+?)\\s+(Rp\\s*[\\d,\\.]+)\\s*$";
+                java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(pricePattern, java.util.regex.Pattern.CASE_INSENSITIVE);
+                java.util.regex.Matcher matcher = pattern.matcher(line);
+
+                if (matcher.find()) {
+                    String dishName = matcher.group(1).trim();
+                    String price = matcher.group(2).trim();
+
+                    // Clean up the dish name (remove excessive whitespace)
+                    dishName = dishName.replaceAll("\\s+", " ").trim();
+
+                    // Skip if dish name is too short
+                    if (dishName.length() < 3) {
+                        continue;
+                    }
+
+                    Map<String, Object> menuItem = new HashMap<>();
+                    menuItem.put("dishName", dishName);
+                    menuItem.put("price", price);
+                    menuItems.add(menuItem);
+
+                    logger.info("Found menu item: '{}' -> '{}'", dishName, price);
+                } else {
+                    logger.debug("Line didn't match price pattern: '{}'", line);
+                }
+            }
+
+            logger.info("Total menu items found: {}", menuItems.size());
+            logger.info("=== END MENU PARSING ===");
+
+        } catch (Exception e) {
+            logger.error("Error parsing menu response: {}", e.getMessage(), e);
+            // Return empty list on error rather than throwing
+        }
+
+        return menuItems;
+    }
+
+    @GetMapping("/test-menu-parsing")
+    public ResponseEntity<Map<String, Object>> testMenuParsing() {
+        // Use your actual working response
+        String testResponse = "Menu\nMakanan\nKHAS JAWA\n\nRujak cingur     Rp 50.000\nTahu campur      Rp 18.000\nLodho ayam       Rp 10.000\nTahu tek         Rp 13.000\nSoto Betawi      Rp 20.000\nSoto kudus       Rp 30.000\nGudeg            Rp 40.000\nIkan AsapManis   Rp 60.000\n\nMie Jakarta       Rp 15.000\nMie Udang Krispi  Rp 18.000\nNasi Gurih        Rp 10.000\nNasi Goreng Kampung Rp 13.000\nSoto Betawi      Rp 20.000\nBacem            Rp 18.000\nOpor Ayam        Rp 10.000\nIkan AsapManis   Rp 10.000\n\nby dandi rizki";
+
+        List<Map<String, Object>> menuItems = parseMenuResponse(testResponse);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("documentType", "menu");
+        result.put("success", true);
+        result.put("analysis", menuItems);
+        result.put("originalText", testResponse);
+
+        return ResponseEntity.ok(result);
     }
 }
