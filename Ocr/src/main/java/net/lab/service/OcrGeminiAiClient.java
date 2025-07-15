@@ -120,7 +120,9 @@ public class OcrGeminiAiClient {
         } else {
             String errorResponse = response.body();
             logger.error("Gemini API Error ({}): {}", statusCode, errorResponse);
-            return null;
+
+            // Return a descriptive error message instead of null
+            return "API Error " + statusCode + ": " + errorResponse;
         }
     }
 
