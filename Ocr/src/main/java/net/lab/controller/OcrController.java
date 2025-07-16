@@ -451,7 +451,7 @@ public class OcrController {
 
                 if (matcher.find()) {
                     String dishName = matcher.group(1).trim();
-                    String price = matcher.group(2).trim();
+                    String rawPrice = matcher.group(2).trim();
 
                     // Clean up the dish name (remove excessive whitespace)
                     dishName = dishName.replaceAll("\\s+", " ").trim();
@@ -461,12 +461,19 @@ public class OcrController {
                         continue;
                     }
 
+                    // Clean up the price: remove "Rp" and dots
+                    String cleanPrice = rawPrice
+                            .replaceAll("(?i)rp\\s*", "") // Remove "Rp" (case insensitive)
+                            .replaceAll("\\.", "")        // Remove dots
+                            .replaceAll(",", "")          // Remove commas (in case there are any)
+                            .trim();
+
                     Map<String, Object> menuItem = new HashMap<>();
                     menuItem.put("dishName", dishName);
-                    menuItem.put("price", price);
+                    menuItem.put("price", cleanPrice); // Now stores raw number like "50000"
                     menuItems.add(menuItem);
 
-                    logger.info("Found menu item: '{}' -> '{}'", dishName, price);
+                    logger.info("Found menu item: '{}' -> '{}' (cleaned from '{}')", dishName, cleanPrice, rawPrice);
                 } else {
                     logger.debug("Line didn't match price pattern: '{}'", line);
                 }
