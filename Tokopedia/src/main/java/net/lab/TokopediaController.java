@@ -2,6 +2,8 @@ package net.lab;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -13,7 +15,6 @@ import reactor.util.retry.Retry;
 
 import java.time.Duration;
 import java.util.*;
-import java.util.concurrent.Semaphore;
 
 @RestController
 public class TokopediaController {
@@ -21,9 +22,7 @@ public class TokopediaController {
     private final WebClient webClient;
     private final TokopediaApiProperties apiProperties;
     private final ObjectMapper objectMapper;
-    private final Semaphore requestSemaphore = new Semaphore(2);
 
-    // Use @Qualifier to specify which WebClient bean to inject
     public TokopediaController(@Qualifier("tokopediaWebClient") WebClient webClient,
                                TokopediaApiProperties apiProperties,
                                ObjectMapper objectMapper) {
@@ -33,26 +32,12 @@ public class TokopediaController {
     }
 
     @PostMapping(value = "/tokopedia/search", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<Map<String, Object>>> searchProducts(@RequestBody ProductSearchRequest request) {
-        System.out.println("=== TOKOPEDIA WEB SCRAPER: Processing " + request.getProductName() + " ===");
+    public Mono<ResponseEntity<Object>> searchProducts(@RequestBody ProductSearchRequest request) {
+        System.out.println("=== TOKOPEDIA SEARCH: " + request.getProductName() + " ===");
 
-        return Mono.fromCallable(() -> {
-                    try {
-                        requestSemaphore.acquire();
-                        System.out.println("🔒 ACQUIRED slot for: " + request.getProductName());
-                        return request;
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        throw new RuntimeException("Request interrupted", e);
-                    }
-                })
-                .flatMap(req -> performSearch(req))
-                .doFinally(signalType -> {
-                    requestSemaphore.release();
-                    System.out.println("🔓 RELEASED slot for: " + request.getProductName());
-                })
+        return performSearch(request)
                 .onErrorResume(error -> {
-                    System.err.println("❌ TOKOPEDIA SCRAPER ERROR for " + request.getProductName() + ": " + error.getMessage());
+                    System.err.println("❌ TOKOPEDIA ERROR for " + request.getProductName() + ": " + error.getMessage());
 
                     if (error instanceof WebClientResponseException) {
                         WebClientResponseException webError = (WebClientResponseException) error;
@@ -60,27 +45,24 @@ public class TokopediaController {
                         System.err.println("Response Body: " + webError.getResponseBodyAsString());
                     }
 
-                    Map<String, Object> errorResponse = createErrorResponse(error);
+                    Map<String, Object> errorResponse = createErrorResponse(error, request.getProductName());
                     return Mono.just(ResponseEntity.ok()
                             .contentType(MediaType.APPLICATION_JSON)
-                            .body(errorResponse));
+                            .body((Object) errorResponse));
                 });
     }
 
-    private Mono<ResponseEntity<Map<String, Object>>> performSearch(ProductSearchRequest request) {
-        // FIXED: Use the correct request body format based on real Tokopedia API
-        String requestBody = buildCorrectRequestBody(request.getProductName());
+    private Mono<ResponseEntity<Object>> performSearch(ProductSearchRequest request) {
+        String requestBody = buildRequestBody(request.getProductName());
 
-        System.out.println("=== TOKOPEDIA SCRAPER REQUEST DETAILS ===");
-        System.out.println("URL: " + apiProperties.getBaseUrl() + "/graphql");
+        System.out.println("=== REQUEST DETAILS ===");
+        System.out.println("URL: " + apiProperties.getBaseUrl() + "/graphql/SearchProductV5Query");
         System.out.println("Request Body: " + requestBody);
-        System.out.println("==========================================");
+        System.out.println("========================");
 
         return webClient.post()
-                .uri("/graphql")  // FIXED: Correct endpoint path
+                .uri("/graphql/SearchProductV5Query")
                 .contentType(MediaType.APPLICATION_JSON)
-
-                // FIXED: Add all required headers based on real browser requests
                 .header("Accept", "*/*")
                 .header("Accept-Language", "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7")
                 .header("Cache-Control", "no-cache")
@@ -92,199 +74,209 @@ public class TokopediaController {
                 .header("Sec-Fetch-Site", "same-site")
                 .header("X-Source", "tokopedia-lite")
                 .header("X-Device", "desktop")
-
                 .bodyValue(requestBody)
                 .retrieve()
                 .bodyToMono(String.class)
                 .timeout(Duration.ofSeconds(15))
                 .retryWhen(Retry.backoff(1, Duration.ofSeconds(2)))
                 .map(responseStr -> {
-                    System.out.println("✅ TOKOPEDIA SCRAPER SUCCESS for " + request.getProductName());
+                    System.out.println("✅ TOKOPEDIA SUCCESS for " + request.getProductName());
                     System.out.println("Response preview: " + responseStr.substring(0, Math.min(300, responseStr.length())) + "...");
 
-                    List<Map<String, Object>> products = parseFixedResponse(responseStr);
-                    Map<String, Object> jsonResponse = createSuccessResponse(products, request.getProductName());
+                    try {
+                        // Parse the raw response and filter it
+                        JsonNode rawResponse = objectMapper.readTree(responseStr);
+                        Object filteredResponse = filterTokopediaResponse(rawResponse, request.getProductName());
 
-                    return ResponseEntity.ok()
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .body(jsonResponse);
+                        return ResponseEntity.ok()
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .body(filteredResponse);
+                    } catch (Exception e) {
+                        System.err.println("Failed to parse/filter response: " + e.getMessage());
+                        Map<String, Object> errorResponse = createErrorResponse(e, request.getProductName());
+                        return ResponseEntity.ok()
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .body((Object) errorResponse);
+                    }
                 });
     }
 
-    // FIXED: Try multiple different GraphQL queries that might work
-    private String buildCorrectRequestBody(String productName) {
-        // Option 1: Try the full SearchProductV5Query from your original config
-        String fullQuery = apiProperties.getGraphql().getQuery().replace("\n", "\\n").replace("\"", "\\\"");
-        String fullParams = apiProperties.getGraphql().getParamsTemplate().replace("${productName}", productName);
-
-        String option1 = String.format(
-                "[{\"operationName\":\"%s\",\"variables\":{\"params\":\"%s\"},\"query\":\"%s\"}]",
-                apiProperties.getGraphql().getOperationName(),
-                fullParams,
-                fullQuery
-        );
-
-        System.out.println("=== TRYING ORIGINAL FULL QUERY ===");
-        return option1;
-    }
-
-
-    @GetMapping("/health")
-    public ResponseEntity<Map<String, Object>> healthCheck() {
-        Map<String, Object> health = new HashMap<>();
-        health.put("status", "UP");
-        health.put("mode", "web_scraper");
-        health.put("availableSlots", requestSemaphore.availablePermits());
-        health.put("baseUrl", apiProperties.getBaseUrl());
-        health.put("graphqlEndpoint", apiProperties.getBaseUrl() + "/graphql");
-        health.put("timestamp", System.currentTimeMillis());
-        return ResponseEntity.ok(health);
-    }
-
-    // Test the basic connection and headers
-    @GetMapping("/test-graphql-endpoint")
-    public Mono<ResponseEntity<Map<String, Object>>> testGraphQLEndpoint() {
-        String testQuery = "[{\"operationName\":null,\"variables\":{},\"query\":\"{__schema {types {name}}}\"}]";
-
-        return webClient.post()
-                .uri("/graphql")
-                .contentType(MediaType.APPLICATION_JSON)
-                .header("Accept", "*/*")
-                .header("Referer", "https://www.tokopedia.com")
-                .bodyValue(testQuery)
-                .retrieve()
-                .bodyToMono(String.class)
-                .timeout(Duration.ofSeconds(10))
-                .map(response -> {
-                    Map<String, Object> result = new HashMap<>();
-                    result.put("success", true);
-                    result.put("message", "Tokopedia GraphQL endpoint is accessible");
-                    result.put("responsePreview", response.substring(0, Math.min(200, response.length())));
-                    result.put("mode", "web_scraper_test");
-                    return ResponseEntity.ok(result);
-                })
-                .onErrorResume(error -> {
-                    Map<String, Object> result = new HashMap<>();
-                    result.put("success", false);
-                    result.put("error", error.getMessage());
-                    result.put("mode", "web_scraper_test_error");
-                    if (error instanceof WebClientResponseException) {
-                        WebClientResponseException webError = (WebClientResponseException) error;
-                        result.put("statusCode", webError.getStatusCode().value());
-                        result.put("responseBody", webError.getResponseBodyAsString());
-                    }
-                    return Mono.just(ResponseEntity.ok(result));
-                });
-    }
-
-    private List<Map<String, Object>> parseFixedResponse(String responseStr) {
-        List<Map<String, Object>> products = new ArrayList<>();
-
+    private Object filterTokopediaResponse(JsonNode rawResponse, String searchTerm) {
         try {
-            JsonNode rootNode = objectMapper.readTree(responseStr);
+            // Navigate to the products array
+            JsonNode searchData = rawResponse.get(0).get("data").get("searchProductV5").get("data");
+            JsonNode productsArray = searchData.get("products");
 
-            // Handle array response
-            if (rootNode.isArray() && rootNode.size() > 0) {
-                rootNode = rootNode.get(0);
+            if (productsArray == null || !productsArray.isArray()) {
+                return createNoProductsResponse(searchTerm);
             }
 
-            // Check for errors first
-            JsonNode errors = rootNode.path("errors");
-            if (!errors.isMissingNode() && errors.isArray() && errors.size() > 0) {
-                System.err.println("GraphQL errors found:");
-                for (JsonNode error : errors) {
-                    System.err.println("- " + error.path("message").asText());
-                }
-                return products; // Return empty list if there are errors
+            // Create filtered response structure
+            ObjectNode filteredResponse = objectMapper.createObjectNode();
+            filteredResponse.put("success", true);
+            filteredResponse.put("searchTerm", searchTerm);
+            filteredResponse.put("totalProducts", productsArray.size());
+            filteredResponse.put("timestamp", System.currentTimeMillis());
+
+            // Create filtered products array
+            ArrayNode filteredProducts = objectMapper.createArrayNode();
+
+            for (JsonNode product : productsArray) {
+                ObjectNode filteredProduct = objectMapper.createObjectNode();
+
+                // Basic product info
+                filteredProduct.put("id", product.get("id").asText());
+                filteredProduct.put("name", product.get("name").asText());
+
+                // Price information
+                ObjectNode priceInfo = objectMapper.createObjectNode();
+                JsonNode price = product.get("price");
+                priceInfo.put("text", price.get("text").asText());
+                priceInfo.put("number", price.get("number").asLong());
+                priceInfo.put("original", price.has("original") && !price.get("original").asText().isEmpty()
+                        ? price.get("original").asText() : null);
+                priceInfo.put("discountPercentage", price.get("discountPercentage").asInt());
+                filteredProduct.set("price", priceInfo);
+
+                // Shop information
+                ObjectNode shopInfo = objectMapper.createObjectNode();
+                JsonNode shop = product.get("shop");
+                shopInfo.put("name", shop.get("name").asText());
+                shopInfo.put("city", shop.get("city").asText());
+                filteredProduct.set("shop", shopInfo);
+
+                // Rating
+                JsonNode rating = product.get("rating");
+                filteredProduct.put("rating", rating != null && !rating.asText().isEmpty()
+                        ? rating.asText() : "No rating");
+
+                // Image (main image only)
+                filteredProduct.put("image", product.get("mediaURL").get("image").asText());
+
+                // Category (name only)
+                filteredProduct.put("category", product.get("category").get("name").asText());
+
+                filteredProducts.add(filteredProduct);
             }
 
-            // Try to navigate to products - the path might be different
-            JsonNode dataNode = rootNode.path("data");
-            if (dataNode.isMissingNode()) {
-                System.out.println("No 'data' field found in response");
-                return products;
-            }
+            filteredResponse.set("products", filteredProducts);
 
-            // Look for SearchProductV5 or similar
-            JsonNode searchResult = dataNode.path("searchProductV5");
-            if (!searchResult.isMissingNode()) {
-                JsonNode productsArray = searchResult.path("data").path("products");
-                if (productsArray.isArray()) {
-                    System.out.println("Found products array with " + productsArray.size() + " items");
-                    for (int i = 0; i < Math.min(productsArray.size(), 10); i++) {
-                        Map<String, Object> product = extractProductInfo(productsArray.get(i));
-                        if (product != null) {
-                            products.add(product);
-                        }
-                    }
-                }
-            } else {
-                System.out.println("SearchProductV5 not found, available fields: " + dataNode.fieldNames());
-            }
+            // Add summary statistics
+            addSummaryStatistics(filteredResponse, filteredProducts);
+
+            return filteredResponse;
 
         } catch (Exception e) {
-            System.err.println("Error parsing response: " + e.getMessage());
-            e.printStackTrace();
-        }
-
-        return products;
-    }
-
-    private Map<String, Object> extractProductInfo(JsonNode product) {
-        try {
-            Map<String, Object> productInfo = new HashMap<>();
-
-            productInfo.put("id", product.path("id").asText(""));
-            productInfo.put("name", product.path("name").asText(""));
-            productInfo.put("url", product.path("url").asText(""));
-            productInfo.put("imageUrl", product.path("imageUrl").asText(""));
-
-            // Price handling
-            JsonNode priceNode = product.path("price");
-            if (priceNode.isTextual()) {
-                productInfo.put("price", priceNode.asText());
-            } else if (priceNode.isObject()) {
-                productInfo.put("price", priceNode.path("text").asText(""));
-            } else {
-                productInfo.put("price", "Price not available");
-            }
-
-            productInfo.put("rating", product.path("rating").asDouble(0.0));
-            productInfo.put("reviewCount", product.path("countReview").asInt(0));
-
-            // Shop info
-            JsonNode shop = product.path("shop");
-            Map<String, Object> shopInfo = new HashMap<>();
-            shopInfo.put("name", shop.path("name").asText("Unknown"));
-            shopInfo.put("city", shop.path("city").asText("Unknown"));
-            productInfo.put("shop", shopInfo);
-
-            return productInfo.get("name").toString().trim().isEmpty() ? null : productInfo;
-
-        } catch (Exception e) {
-            System.err.println("Error extracting product: " + e.getMessage());
-            return null;
+            System.err.println("Error filtering response: " + e.getMessage());
+            return createErrorResponse(e, searchTerm);
         }
     }
 
-    private Map<String, Object> createSuccessResponse(List<Map<String, Object>> products, String searchTerm) {
+    private void addSummaryStatistics(ObjectNode response, ArrayNode products) {
+        ObjectNode summary = objectMapper.createObjectNode();
+
+        // Category breakdown
+        Map<String, Integer> categoryCount = new HashMap<>();
+
+        // Price analysis
+        List<Long> prices = new ArrayList<>();
+        int ratedProductsCount = 0;
+        double totalRating = 0.0;
+
+        // City analysis
+        Map<String, Integer> cityCount = new HashMap<>();
+
+        for (JsonNode product : products) {
+            // Categories
+            String category = product.get("category").asText();
+            categoryCount.put(category, categoryCount.getOrDefault(category, 0) + 1);
+
+            // Prices
+            long price = product.get("price").get("number").asLong();
+            if (price > 0) {
+                prices.add(price);
+            }
+
+            // Ratings
+            String rating = product.get("rating").asText();
+            if (!rating.equals("No rating") && !rating.isEmpty()) {
+                try {
+                    totalRating += Double.parseDouble(rating);
+                    ratedProductsCount++;
+                } catch (NumberFormatException ignored) {}
+            }
+
+            // Cities
+            String city = product.get("shop").get("city").asText();
+            cityCount.put(city, cityCount.getOrDefault(city, 0) + 1);
+        }
+
+        // Add category summary
+        ObjectNode categorySummary = objectMapper.createObjectNode();
+        categoryCount.forEach(categorySummary::put);
+        summary.set("categoriesCount", categorySummary);
+
+        // Add price summary
+        if (!prices.isEmpty()) {
+            ObjectNode priceSummary = objectMapper.createObjectNode();
+            priceSummary.put("minimum", Collections.min(prices));
+            priceSummary.put("maximum", Collections.max(prices));
+            priceSummary.put("average", prices.stream().mapToLong(Long::longValue).sum() / prices.size());
+            summary.set("priceAnalysis", priceSummary);
+        }
+
+        // Add rating summary
+        if (ratedProductsCount > 0) {
+            ObjectNode ratingSummary = objectMapper.createObjectNode();
+            ratingSummary.put("productsWithRatings", ratedProductsCount);
+            ratingSummary.put("totalProducts", products.size());
+            ratingSummary.put("averageRating", Math.round(totalRating / ratedProductsCount * 10.0) / 10.0);
+            summary.set("ratingAnalysis", ratingSummary);
+        }
+
+        // Add top cities
+        List<Map.Entry<String, Integer>> topCities = cityCount.entrySet()
+                .stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                .limit(5)
+                .toList();
+
+        ObjectNode cityTopList = objectMapper.createObjectNode();
+        topCities.forEach(entry -> cityTopList.put(entry.getKey(), entry.getValue()));
+        summary.set("topCities", cityTopList);
+
+        response.set("summary", summary);
+    }
+
+    private Map<String, Object> createNoProductsResponse(String searchTerm) {
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
         response.put("searchTerm", searchTerm);
-        response.put("totalProducts", products.size());
+        response.put("totalProducts", 0);
+        response.put("products", new ArrayList<>());
+        response.put("message", "No products found for search term: " + searchTerm);
         response.put("timestamp", System.currentTimeMillis());
-        response.put("products", products);
-        response.put("mode", "web_scraper");
         return response;
     }
 
-    private Map<String, Object> createErrorResponse(Throwable error) {
+    private String buildRequestBody(String productName) {
+        String query = apiProperties.getGraphql().getQuery().replace("\n", "\\n").replace("\"", "\\\"");
+        String params = apiProperties.getGraphql().getParamsTemplate().replace("${productName}", productName);
+
+        return String.format(
+                "[{\"operationName\":\"%s\",\"variables\":{\"params\":\"%s\"},\"query\":\"%s\"}]",
+                apiProperties.getGraphql().getOperationName(),
+                params,
+                query
+        );
+    }
+
+    private Map<String, Object> createErrorResponse(Throwable error, String searchTerm) {
         Map<String, Object> response = new HashMap<>();
         response.put("success", false);
+        response.put("searchTerm", searchTerm);
         response.put("error", error.getMessage());
-        response.put("products", Collections.emptyList());
         response.put("timestamp", System.currentTimeMillis());
-        response.put("mode", "web_scraper_error");
 
         if (error instanceof WebClientResponseException) {
             WebClientResponseException webError = (WebClientResponseException) error;
@@ -293,6 +285,16 @@ public class TokopediaController {
         }
 
         return response;
+    }
+
+    @GetMapping("/health")
+    public ResponseEntity<Map<String, Object>> healthCheck() {
+        Map<String, Object> health = new HashMap<>();
+        health.put("status", "UP");
+        health.put("baseUrl", apiProperties.getBaseUrl());
+        health.put("graphqlEndpoint", apiProperties.getBaseUrl() + "/graphql/SearchProductV5Query");
+        health.put("timestamp", System.currentTimeMillis());
+        return ResponseEntity.ok(health);
     }
 
     public static class ProductSearchRequest {

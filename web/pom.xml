@@ -22,12 +22,12 @@
 			<version>1.0</version>
 		</dependency>
 		<dependency>
-			<groupId>net.lib</groupId>
+			<groupId>net.lab</groupId>
 			<artifactId>Tokopedia</artifactId>
 			<version>1.0</version>
 		</dependency>
 		<dependency>
-			<groupId>net.lib</groupId>
+			<groupId>net.lab</groupId>
 			<artifactId>CostPerMeal</artifactId>
 			<version>1.0</version>
 		</dependency>
