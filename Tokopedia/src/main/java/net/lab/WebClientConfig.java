@@ -17,58 +17,44 @@ import java.util.concurrent.TimeUnit;
 @Configuration
 public class WebClientConfig {
 
-    @Bean("tokopediaWebClient")  // Give it a specific name to avoid conflicts
+    @Bean("tokopediaWebClient")
     public WebClient tokopediaWebClient(TokopediaApiProperties properties) {
 
-        // Conservative connection pool for Tokopedia API
         ConnectionProvider connectionProvider = ConnectionProvider.builder("tokopedia-pool")
-                .maxConnections(3)               // Very conservative - only 3 connections
+                .maxConnections(3)
                 .maxIdleTime(Duration.ofSeconds(15))
-                .maxLifeTime(Duration.ofMinutes(1))  // Short lived connections
+                .maxLifeTime(Duration.ofMinutes(1))
                 .pendingAcquireMaxCount(5)
                 .pendingAcquireTimeout(Duration.ofSeconds(3))
                 .build();
 
-        // HTTP client optimized for Tokopedia's requirements
         HttpClient httpClient = HttpClient.create(connectionProvider)
-                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 12000) // 12 second connect
-                .responseTimeout(Duration.ofSeconds(20))             // 20 second response
+                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 15000)
+                .responseTimeout(Duration.ofSeconds(25))
                 .followRedirect(true)
                 .compress(true)
-                .keepAlive(false)      // IMPORTANT: Disable keep-alive to avoid connection issues
+                .keepAlive(false)
                 .doOnConnected(conn ->
-                        conn.addHandlerLast(new ReadTimeoutHandler(20, TimeUnit.SECONDS))
-                                .addHandlerLast(new WriteTimeoutHandler(15, TimeUnit.SECONDS)));
+                        conn.addHandlerLast(new ReadTimeoutHandler(25, TimeUnit.SECONDS))
+                                .addHandlerLast(new WriteTimeoutHandler(20, TimeUnit.SECONDS)));
 
         return WebClient.builder()
-                .baseUrl(properties.getBaseUrl())
+                .baseUrl("https://gql.tokopedia.com") // EXACT URL from cURL
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
 
-                // FIXED: Use headers that match real browser requests to Tokopedia
-                .defaultHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+                // DEFAULT HEADERS (will be overridden by request-specific headers)
+                .defaultHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36")
                 .defaultHeader("Accept", "*/*")
                 .defaultHeader("Accept-Language", "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7")
                 .defaultHeader("Accept-Encoding", "gzip, deflate, br")
-                .defaultHeader("Cache-Control", "no-cache")
-                .defaultHeader("Pragma", "no-cache")
-
-                // CRITICAL: These headers are required for Tokopedia's CORS policy
-                .defaultHeader("Sec-Ch-Ua", "\"Not_A Brand\";v=\"8\", \"Chromium\";v=\"120\", \"Google Chrome\";v=\"120\"")
-                .defaultHeader("Sec-Ch-Ua-Mobile", "?0")
-                .defaultHeader("Sec-Ch-Ua-Platform", "\"Windows\"")
-                .defaultHeader("Sec-Fetch-Dest", "empty")
-                .defaultHeader("Sec-Fetch-Mode", "cors")
-                .defaultHeader("Sec-Fetch-Site", "same-site")
 
                 .codecs(configurer -> configurer
                         .defaultCodecs()
-                        .maxInMemorySize(3 * 1024 * 1024)) // 3MB buffer for large responses
+                        .maxInMemorySize(5 * 1024 * 1024)) // Increase buffer size
 
-                // Enhanced error handling and request/response logging
                 .filter(logRequest())
                 .filter(logResponse())
                 .filter(handleErrors())
-
                 .build();
     }
 
