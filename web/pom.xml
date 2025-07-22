@@ -46,6 +46,11 @@
 			<artifactId>GeminiAnalysis</artifactId>
 			<version>1.0</version>
 		</dependency>
+		<dependency>
+			<groupId>net.lab</groupId>
+			<artifactId>IngredientToJson</artifactId>
+			<version>1.0</version>
+		</dependency>
 
 		<!-- Spring Boot Web - COMPLETELY EXCLUDE embedded server -->
 		<dependency>

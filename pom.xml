@@ -26,6 +26,7 @@
 		<module>LocationAnalyzer</module>
 		<module>RestaurantAnalyzer</module>
 		<module>GeminiAnalysis</module>
+		<module>IngredientToJson</module>
 		<module>web</module>
 	</modules>
 
