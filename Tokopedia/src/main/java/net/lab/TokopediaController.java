@@ -74,23 +74,23 @@ public class TokopediaController {
                             JsonNode firstResponse = rawResponse.get(0);
                             if (firstResponse.has("errors")) {
                                 System.err.println("❌ GraphQL Errors: " + firstResponse.get("errors"));
-                                return ResponseEntity.ok()
-                                        .body(Map.of(
-                                                "success", false,
-                                                "error", "GraphQL errors",
-                                                "details", firstResponse.get("errors"),
-                                                "searchTerm", request.getProductName()
-                                        ));
+                                Object errorResult = Map.of(
+                                        "success", false,
+                                        "error", "GraphQL errors",
+                                        "details", firstResponse.get("errors"),
+                                        "searchTerm", request.getProductName()
+                                );
+                                return ResponseEntity.ok(errorResult);
                             }
                         }
 
                         Object filteredResponse = filterTokopediaResponse(rawResponse, request.getProductName());
-                        return ResponseEntity.ok().body(filteredResponse);
+                        return ResponseEntity.ok(filteredResponse);
 
                     } catch (Exception e) {
                         System.err.println("Failed to parse response: " + e.getMessage());
-                        Map<String, Object> errorResponse = createErrorResponse(e, request.getProductName());
-                        return ResponseEntity.ok().body(errorResponse);
+                        Object errorResponse = createErrorResponse(e, request.getProductName());
+                        return ResponseEntity.ok(errorResponse);
                     }
                 })
                 .onErrorResume(error -> {
@@ -102,8 +102,9 @@ public class TokopediaController {
                         System.err.println("Response: " + webError.getResponseBodyAsString());
                     }
 
-                    Map<String, Object> errorResponse = createErrorResponse(error, request.getProductName());
-                    return Mono.just(ResponseEntity.ok().body(errorResponse));
+                    Object errorResponse = createErrorResponse(error, request.getProductName());
+                    // FIXED: Explicitly cast to ResponseEntity<Object>
+                    return Mono.just((ResponseEntity<Object>) ResponseEntity.ok(errorResponse));
                 });
     }
 
