@@ -20,83 +20,60 @@ public class WebClientConfig {
     @Bean("tokopediaWebClient")
     public WebClient tokopediaWebClient(TokopediaApiProperties properties) {
 
+        // Simple connection pool
         ConnectionProvider connectionProvider = ConnectionProvider.builder("tokopedia-pool")
-                .maxConnections(3)
-                .maxIdleTime(Duration.ofSeconds(15))
-                .maxLifeTime(Duration.ofMinutes(1))
-                .pendingAcquireMaxCount(5)
-                .pendingAcquireTimeout(Duration.ofSeconds(3))
+                .maxConnections(2)
+                .maxIdleTime(Duration.ofSeconds(20))
+                .maxLifeTime(Duration.ofMinutes(2))
+                .pendingAcquireMaxCount(3)
+                .pendingAcquireTimeout(Duration.ofSeconds(5))
                 .build();
 
+        // Simple HTTP client configuration
         HttpClient httpClient = HttpClient.create(connectionProvider)
-                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 15000)
-                .responseTimeout(Duration.ofSeconds(25))
+                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 15000) // 15 second connect
+                .responseTimeout(Duration.ofSeconds(30))             // 30 second response
                 .followRedirect(true)
                 .compress(true)
-                .keepAlive(false)
                 .doOnConnected(conn ->
-                        conn.addHandlerLast(new ReadTimeoutHandler(25, TimeUnit.SECONDS))
+                        conn.addHandlerLast(new ReadTimeoutHandler(30, TimeUnit.SECONDS))
                                 .addHandlerLast(new WriteTimeoutHandler(20, TimeUnit.SECONDS)));
 
         return WebClient.builder()
-                .baseUrl("https://gql.tokopedia.com") // EXACT URL from cURL
+                .baseUrl(properties.getBaseUrl())
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
 
-                // DEFAULT HEADERS (will be overridden by request-specific headers)
+                // MINIMAL DEFAULT HEADERS - only what's absolutely necessary
                 .defaultHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36")
-                .defaultHeader("Accept", "*/*")
-                .defaultHeader("Accept-Language", "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7")
-                .defaultHeader("Accept-Encoding", "gzip, deflate, br")
 
                 .codecs(configurer -> configurer
                         .defaultCodecs()
-                        .maxInMemorySize(5 * 1024 * 1024)) // Increase buffer size
+                        .maxInMemorySize(5 * 1024 * 1024)) // 5MB buffer
 
+                // Simple logging
                 .filter(logRequest())
                 .filter(logResponse())
-                .filter(handleErrors())
+
                 .build();
     }
 
-    // Log outgoing requests for debugging
+    // Simple request logging
     private ExchangeFilterFunction logRequest() {
         return ExchangeFilterFunction.ofRequestProcessor(clientRequest -> {
-            System.out.println("🌐 TOKOPEDIA REQUEST: " + clientRequest.method() + " " + clientRequest.url());
-            System.out.println("📤 TOKOPEDIA Headers: " + clientRequest.headers());
+            System.out.println("🌐 MINIMAL REQUEST: " + clientRequest.method() + " " + clientRequest.url());
+            System.out.println("📤 Headers: " + clientRequest.headers());
             return reactor.core.publisher.Mono.just(clientRequest);
         });
     }
 
-    // Log incoming responses for debugging
+    // Simple response logging
     private ExchangeFilterFunction logResponse() {
         return ExchangeFilterFunction.ofResponseProcessor(clientResponse -> {
-            System.out.println("📥 TOKOPEDIA RESPONSE: " + clientResponse.statusCode());
-            System.out.println("📥 TOKOPEDIA Headers: " + clientResponse.headers().asHttpHeaders());
-            return reactor.core.publisher.Mono.just(clientResponse);
-        });
-    }
-
-    // Enhanced error handling
-    private ExchangeFilterFunction handleErrors() {
-        return ExchangeFilterFunction.ofResponseProcessor(clientResponse -> {
+            System.out.println("📥 RESPONSE: " + clientResponse.statusCode());
             if (clientResponse.statusCode().isError()) {
-                System.err.println("❌ TOKOPEDIA HTTP ERROR: " + clientResponse.statusCode());
-
-                // Log specific error details for debugging
-                return clientResponse.bodyToMono(String.class)
-                        .doOnNext(body -> {
-                            System.err.println("❌ TOKOPEDIA Error Body: " + body);
-
-                            // Check for specific Tokopedia error patterns
-                            if (body.contains("Invalid request schema")) {
-                                System.err.println("💡 TOKOPEDIA HINT: GraphQL schema validation failed - check query structure");
-                            } else if (body.contains("CORS")) {
-                                System.err.println("💡 TOKOPEDIA HINT: CORS issue - check headers and origin");
-                            } else if (body.contains("rate limit") || body.contains("too many")) {
-                                System.err.println("💡 TOKOPEDIA HINT: Rate limited - slow down requests");
-                            }
-                        })
-                        .then(reactor.core.publisher.Mono.just(clientResponse));
+                System.err.println("❌ ERROR STATUS: " + clientResponse.statusCode());
+            } else {
+                System.out.println("✅ SUCCESS STATUS: " + clientResponse.statusCode());
             }
             return reactor.core.publisher.Mono.just(clientResponse);
         });
