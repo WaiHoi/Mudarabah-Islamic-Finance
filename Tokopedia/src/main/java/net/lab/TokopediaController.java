@@ -33,7 +33,7 @@ public class TokopediaController {
         this.objectMapper = objectMapper;
     }
 
-    @PostMapping(value = "/search/tokopedia", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/tokopedia/search", produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<Map<String, Object>>> searchProducts(@RequestBody ProductSearchRequest request) {
         return Mono.fromCallable(() -> {
                     try {

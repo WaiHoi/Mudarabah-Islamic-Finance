@@ -11,6 +11,7 @@
         <module name="Tokopedia" />
         <module name="smu-ahoi-service-web" />
         <module name="GeminiAnalysis" />
+        <module name="IngredientToJson" />
         <module name="ocr" />
         <module name="RestaurantAnalyzer" />
       </profile>
