@@ -28,7 +28,7 @@
 		</dependency>
 		<dependency>
 			<groupId>net.lab</groupId>
-			<artifactId>CostPerMeal</artifactId>
+			<artifactId>IngredientsPerMeal</artifactId>
 			<version>1.0</version>
 		</dependency>
 		<dependency>

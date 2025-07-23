@@ -22,7 +22,7 @@
 	<modules>
 		<module>Ocr</module>
 		<module>Tokopedia</module>
-		<module>CostPerMeal</module>
+		<module>IngredientsPerMeal</module>
 		<module>LocationAnalyzer</module>
 		<module>RestaurantAnalyzer</module>
 		<module>GeminiAnalysis</module>
@@ -77,7 +77,7 @@
 
 			<dependency>
 				<groupId>net.lab</groupId>
-				<artifactId>CostPerMeal</artifactId>
+				<artifactId>IngredientsPerMeal</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 
