@@ -13,6 +13,7 @@
         <module name="IngredientToJson" />
         <module name="ocr" />
         <module name="RestaurantAnalyzer" />
+        <module name="IngredientsPerMeal" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
