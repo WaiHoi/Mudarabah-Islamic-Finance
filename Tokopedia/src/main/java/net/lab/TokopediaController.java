@@ -34,8 +34,34 @@ public class TokopediaController {
         this.objectMapper = objectMapper;
     }
 
-    @PostMapping(value = "/tokopedia/search", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<Map<String, Object>>> searchProducts(@RequestBody List<IngredientRequest> ingredientRequests) {
+    @PostMapping(value = "/tokopedia/search",
+            consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.TEXT_PLAIN_VALUE},
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<Map<String, Object>>> searchProducts(@RequestBody String requestBody) {
+
+        // Parse the request body based on content type
+        List<IngredientRequest> ingredientRequests;
+        try {
+            if (requestBody.trim().startsWith("[")) {
+                // JSON array format
+                ingredientRequests = objectMapper.readValue(requestBody,
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, IngredientRequest.class));
+            } else {
+                // Assume it's JSON but try to parse it anyway
+                ingredientRequests = objectMapper.readValue(requestBody,
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, IngredientRequest.class));
+            }
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("error", "Invalid request format: " + e.getMessage());
+            errorResponse.put("ingredients", Collections.emptyList());
+            errorResponse.put("timestamp", System.currentTimeMillis());
+
+            return Mono.just(ResponseEntity.badRequest()
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(errorResponse));
+        }
         return Mono.fromCallable(() -> {
                     try {
                         requestSemaphore.acquire();
