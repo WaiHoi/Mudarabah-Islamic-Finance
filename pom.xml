@@ -27,7 +27,6 @@
 		<module>RestaurantAnalyzer</module>
 		<module>GeminiAnalysis</module>
 		<module>IngredientToJson</module>
-		<module>CostPerMeal</module>
 		<module>web</module>
 	</modules>
 
@@ -100,12 +99,7 @@
 				<version>${project.version}</version>
 			</dependency>
 
-			<dependency>
-				<groupId>net.lab</groupId>
-				<artifactId>CostPerMeal</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-		</dependencies>
+	</dependencies>
 	</dependencyManagement>
 
 	<build>

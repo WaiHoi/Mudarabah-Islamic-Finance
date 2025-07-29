@@ -6,6 +6,7 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+        <module name="CostPerMeal" />
         <module name="LocationAnalyzer" />
         <module name="Tokopedia" />
         <module name="smu-ahoi-service-web" />
@@ -16,9 +17,6 @@
         <module name="IngredientsPerMeal" />
       </profile>
     </annotationProcessing>
-    <bytecodeTargetLevel>
-      <module name="CostPerMeal" target="17" />
-    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
