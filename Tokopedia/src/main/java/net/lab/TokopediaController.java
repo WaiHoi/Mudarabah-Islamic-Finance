@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.util.retry.Retry;
 
@@ -34,17 +35,17 @@ public class TokopediaController {
     }
 
     @PostMapping(value = "/tokopedia/search", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<Map<String, Object>>> searchProducts(@RequestBody ProductSearchRequest request) {
+    public Mono<ResponseEntity<Map<String, Object>>> searchProducts(@RequestBody List<IngredientRequest> ingredientRequests) {
         return Mono.fromCallable(() -> {
                     try {
                         requestSemaphore.acquire();
-                        return request;
+                        return ingredientRequests;
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                         throw new RuntimeException("Request interrupted", e);
                     }
                 })
-                .flatMap(req -> performSearch(req))
+                .flatMap(requests -> performBatchSearch(requests))
                 .doFinally(signalType -> requestSemaphore.release())
                 .onErrorResume(error -> {
                     Map<String, Object> errorResponse = createErrorResponse(error);
@@ -54,8 +55,25 @@ public class TokopediaController {
                 });
     }
 
-    private Mono<ResponseEntity<Map<String, Object>>> performSearch(ProductSearchRequest request) {
-        String requestBody = buildRequestBody(request.getProductName());
+    private Mono<ResponseEntity<Map<String, Object>>> performBatchSearch(List<IngredientRequest> ingredientRequests) {
+        // Process each ingredient request sequentially with delay to avoid rate limiting
+        return Flux.fromIterable(ingredientRequests)
+                .concatMap(ingredient ->
+                        performSingleSearch(ingredient.getTokopediaName())
+                                .map(products -> createIngredientResult(ingredient, products))
+                                .delayElement(Duration.ofMillis(500)) // 500ms delay between requests
+                )
+                .collectList()
+                .map(allResults -> {
+                    Map<String, Object> response = createBatchSuccessResponse(allResults);
+                    return ResponseEntity.ok()
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .body(response);
+                });
+    }
+
+    private Mono<List<Map<String, Object>>> performSingleSearch(String productName) {
+        String requestBody = buildRequestBody(productName);
 
         return webClient.post()
                 .uri("/graphql/SearchProductV5Query")
@@ -64,7 +82,7 @@ public class TokopediaController {
                 .header("Accept-Language", "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7")
                 .header("Cache-Control", "no-cache")
                 .header("Pragma", "no-cache")
-                .header("Referer", "https://www.tokopedia.com/search?st=product&q=" + request.getProductName().replace(" ", "%20"))
+                .header("Referer", "https://www.tokopedia.com/search?st=product&q=" + productName.replace(" ", "%20"))
                 .header("Origin", "https://www.tokopedia.com")
                 .header("Sec-Fetch-Dest", "empty")
                 .header("Sec-Fetch-Mode", "cors")
@@ -82,13 +100,43 @@ public class TokopediaController {
                 .timeout(Duration.ofSeconds(15))
                 .retryWhen(Retry.backoff(1, Duration.ofSeconds(2)))
                 .map(responseStr -> {
-                    List<Map<String, Object>> products = parseResponse(responseStr);
-                    Map<String, Object> jsonResponse = createSuccessResponse(products, request.getProductName());
+                    List<Map<String, Object>> fullProducts = parseResponse(responseStr);
+                    return filterProductFields(fullProducts);
+                })
+                .onErrorReturn(Collections.emptyList()); // Return empty list on error instead of failing the whole batch
+    }
 
-                    return ResponseEntity.ok()
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .body(jsonResponse);
-                });
+    private Map<String, Object> createIngredientResult(IngredientRequest ingredient, List<Map<String, Object>> products) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("ingredientName", ingredient.getIngredientName());
+        result.put("tokopediaName", ingredient.getTokopediaName());
+        result.put("products", products);
+        result.put("productCount", products.size());
+        result.put("searchSuccess", !products.isEmpty());
+        return result;
+    }
+
+    private Map<String, Object> createBatchSuccessResponse(List<Map<String, Object>> allResults) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("totalIngredients", allResults.size());
+        response.put("timestamp", System.currentTimeMillis());
+
+        // Calculate summary statistics
+        int totalProducts = allResults.stream()
+                .mapToInt(result -> (Integer) result.get("productCount"))
+                .sum();
+
+        long successfulSearches = allResults.stream()
+                .mapToLong(result -> (Boolean) result.get("searchSuccess") ? 1 : 0)
+                .sum();
+
+        response.put("totalProductsFound", totalProducts);
+        response.put("successfulSearches", successfulSearches);
+        response.put("failedSearches", allResults.size() - successfulSearches);
+
+        response.put("ingredients", allResults);
+        return response;
     }
 
     private String buildRequestBody(String productName) {
@@ -259,21 +307,48 @@ public class TokopediaController {
         return products;
     }
 
-    private Map<String, Object> createSuccessResponse(List<Map<String, Object>> products, String searchTerm) {
-        Map<String, Object> response = new HashMap<>();
-        response.put("success", true);
-        response.put("searchTerm", searchTerm);
-        response.put("totalProducts", products.size());
-        response.put("timestamp", System.currentTimeMillis());
-        response.put("products", products);
-        return response;
+    // Filter product data to return only specific fields
+    private List<Map<String, Object>> filterProductFields(List<Map<String, Object>> fullProducts) {
+        List<Map<String, Object>> filteredProducts = new ArrayList<>();
+
+        for (Map<String, Object> fullProduct : fullProducts) {
+            Map<String, Object> filteredProduct = new HashMap<>();
+
+            // Extract Product Name
+            filteredProduct.put("productName", fullProduct.get("name"));
+
+            // Extract Product URL
+            filteredProduct.put("productUrl", fullProduct.get("url"));
+
+            // Extract Shop information
+            Map<String, Object> shop = (Map<String, Object>) fullProduct.get("shop");
+            if (shop != null) {
+                filteredProduct.put("shopName", shop.get("name"));
+                filteredProduct.put("shopUrl", shop.get("url"));
+            } else {
+                filteredProduct.put("shopName", null);
+                filteredProduct.put("shopUrl", null);
+            }
+
+            // Extract Price information
+            Map<String, Object> price = (Map<String, Object>) fullProduct.get("price");
+            if (price != null) {
+                filteredProduct.put("priceNumber", price.get("number"));
+            } else {
+                filteredProduct.put("priceNumber", null);
+            }
+
+            filteredProducts.add(filteredProduct);
+        }
+
+        return filteredProducts;
     }
 
     private Map<String, Object> createErrorResponse(Throwable error) {
         Map<String, Object> response = new HashMap<>();
         response.put("success", false);
         response.put("error", error.getMessage());
-        response.put("products", Collections.emptyList());
+        response.put("ingredients", Collections.emptyList());
         response.put("timestamp", System.currentTimeMillis());
 
         if (error instanceof WebClientResponseException) {
@@ -294,6 +369,29 @@ public class TokopediaController {
         return ResponseEntity.ok(health);
     }
 
+    // New request class for ingredient objects
+    public static class IngredientRequest {
+        private String ingredientName;
+        private String tokopediaName;
+
+        public String getIngredientName() {
+            return ingredientName;
+        }
+
+        public void setIngredientName(String ingredientName) {
+            this.ingredientName = ingredientName;
+        }
+
+        public String getTokopediaName() {
+            return tokopediaName;
+        }
+
+        public void setTokopediaName(String tokopediaName) {
+            this.tokopediaName = tokopediaName;
+        }
+    }
+
+    // Keep the old ProductSearchRequest for backward compatibility if needed
     public static class ProductSearchRequest {
         private String productName;
 
