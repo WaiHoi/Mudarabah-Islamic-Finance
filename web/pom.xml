@@ -51,6 +51,11 @@
 			<artifactId>IngredientToJson</artifactId>
 			<version>1.0</version>
 		</dependency>
+		<dependency>
+			<groupId>net.lab</groupId>
+			<artifactId>CostPerMeal</artifactId>
+			<version>1.0</version>
+		</dependency>
 
 
 

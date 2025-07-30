@@ -24,16 +24,22 @@ public class TokopediaController {
     private final WebClient webClient;
     private final TokopediaApiProperties apiProperties;
     private final ObjectMapper objectMapper;
+    private final WeightExtractor weightExtractor;
     private final Semaphore requestSemaphore = new Semaphore(2);
 
     public TokopediaController(@Qualifier("webClient") WebClient webClient,
                                TokopediaApiProperties apiProperties,
-                               ObjectMapper objectMapper) {
+                               ObjectMapper objectMapper,
+                               WeightExtractor weightExtractor) {
         this.webClient = webClient;
         this.apiProperties = apiProperties;
         this.objectMapper = objectMapper;
+        this.weightExtractor = weightExtractor;
     }
 
+    /**
+     * Existing endpoint that returns filtered product fields WITH weight extraction
+     */
     @PostMapping(value = "/tokopedia/search",
             consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.TEXT_PLAIN_VALUE},
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -71,7 +77,7 @@ public class TokopediaController {
                         throw new RuntimeException("Request interrupted", e);
                     }
                 })
-                .flatMap(requests -> performBatchSearch(requests))
+                .flatMap(requests -> performBatchSearch(requests, true)) // true = apply filtering WITH weight extraction
                 .doFinally(signalType -> requestSemaphore.release())
                 .onErrorResume(error -> {
                     Map<String, Object> errorResponse = createErrorResponse(error);
@@ -81,24 +87,76 @@ public class TokopediaController {
                 });
     }
 
-    private Mono<ResponseEntity<Map<String, Object>>> performBatchSearch(List<IngredientRequest> ingredientRequests) {
+    /**
+     * New endpoint that returns full product response from Tokopedia API (RAW DATA ONLY)
+     */
+    @PostMapping(value = "/tokopedia/search/full",
+            consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.TEXT_PLAIN_VALUE},
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<Map<String, Object>>> searchProductsFull(@RequestBody String requestBody) {
+
+        // Parse the request body based on content type
+        List<IngredientRequest> ingredientRequests;
+        try {
+            if (requestBody.trim().startsWith("[")) {
+                // JSON array format
+                ingredientRequests = objectMapper.readValue(requestBody,
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, IngredientRequest.class));
+            } else {
+                // Assume it's JSON but try to parse it anyway
+                ingredientRequests = objectMapper.readValue(requestBody,
+                        objectMapper.getTypeFactory().constructCollectionType(List.class, IngredientRequest.class));
+            }
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("error", "Invalid request format: " + e.getMessage());
+            errorResponse.put("ingredients", Collections.emptyList());
+            errorResponse.put("timestamp", System.currentTimeMillis());
+
+            return Mono.just(ResponseEntity.badRequest()
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(errorResponse));
+        }
+        return Mono.fromCallable(() -> {
+                    try {
+                        requestSemaphore.acquire();
+                        return ingredientRequests;
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        throw new RuntimeException("Request interrupted", e);
+                    }
+                })
+                .flatMap(requests -> performBatchSearch(requests, false)) // false = no filtering, RAW data only
+                .doFinally(signalType -> requestSemaphore.release())
+                .onErrorResume(error -> {
+                    Map<String, Object> errorResponse = createErrorResponse(error);
+                    return Mono.just(ResponseEntity.ok()
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .body(errorResponse));
+                });
+    }
+
+    private Mono<ResponseEntity<Map<String, Object>>> performBatchSearch(List<IngredientRequest> ingredientRequests, boolean applyFiltering) {
         // Process each ingredient request sequentially with delay to avoid rate limiting
         return Flux.fromIterable(ingredientRequests)
                 .concatMap(ingredient ->
-                        performSingleSearch(ingredient.getTokopediaName())
+                        performSingleSearch(ingredient.getTokopediaName(), applyFiltering)
                                 .map(products -> createIngredientResult(ingredient, products))
                                 .delayElement(Duration.ofMillis(500)) // 500ms delay between requests
                 )
                 .collectList()
                 .map(allResults -> {
-                    Map<String, Object> response = createBatchSuccessResponse(allResults);
+                    Map<String, Object> response = applyFiltering ?
+                            createBatchSuccessResponseWithWeights(allResults) :
+                            createBatchSuccessResponse(allResults);
                     return ResponseEntity.ok()
                             .contentType(MediaType.APPLICATION_JSON)
                             .body(response);
                 });
     }
 
-    private Mono<List<Map<String, Object>>> performSingleSearch(String productName) {
+    private Mono<List<Map<String, Object>>> performSingleSearch(String productName, boolean applyFiltering) {
         String requestBody = buildRequestBody(productName);
 
         return webClient.post()
@@ -127,7 +185,7 @@ public class TokopediaController {
                 .retryWhen(Retry.backoff(1, Duration.ofSeconds(2)))
                 .map(responseStr -> {
                     List<Map<String, Object>> fullProducts = parseResponse(responseStr);
-                    return filterProductFields(fullProducts);
+                    return applyFiltering ? filterProductFields(fullProducts) : fullProducts;
                 })
                 .onErrorReturn(Collections.emptyList()); // Return empty list on error instead of failing the whole batch
     }
@@ -160,6 +218,68 @@ public class TokopediaController {
         response.put("totalProductsFound", totalProducts);
         response.put("successfulSearches", successfulSearches);
         response.put("failedSearches", allResults.size() - successfulSearches);
+
+        response.put("ingredients", allResults);
+        return response;
+    }
+
+    /**
+     * Enhanced batch response with weight extraction statistics (for filtered endpoint only)
+     */
+    private Map<String, Object> createBatchSuccessResponseWithWeights(List<Map<String, Object>> allResults) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("totalIngredients", allResults.size());
+        response.put("timestamp", System.currentTimeMillis());
+
+        // Calculate summary statistics
+        int totalProducts = allResults.stream()
+                .mapToInt(result -> (Integer) result.get("productCount"))
+                .sum();
+
+        long successfulSearches = allResults.stream()
+                .mapToLong(result -> (Boolean) result.get("searchSuccess") ? 1 : 0)
+                .sum();
+
+        // Calculate weight extraction statistics
+        int productsWithWeight = 0;
+        int highConfidenceWeight = 0;
+
+        for (Map<String, Object> ingredientResult : allResults) {
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> products = (List<Map<String, Object>>) ingredientResult.get("products");
+
+            for (Map<String, Object> product : products) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> weight = (Map<String, Object>) product.get("weight");
+
+                if (weight != null && weight.get("grams") != null) {
+                    productsWithWeight++;
+                    Integer confidence = (Integer) weight.get("confidence");
+                    if (confidence != null && confidence >= 70) {
+                        highConfidenceWeight++;
+                    }
+                }
+            }
+        }
+
+        response.put("totalProductsFound", totalProducts);
+        response.put("successfulSearches", successfulSearches);
+        response.put("failedSearches", allResults.size() - successfulSearches);
+
+        // Weight extraction statistics (only for filtered responses)
+        Map<String, Object> weightStats = new HashMap<>();
+        weightStats.put("totalProducts", totalProducts);
+        weightStats.put("productsWithWeight", productsWithWeight);
+        weightStats.put("highConfidenceExtractions", highConfidenceWeight);
+        if (totalProducts > 0) {
+            weightStats.put("extractionRate", Math.round((float) productsWithWeight / totalProducts * 100));
+            weightStats.put("highConfidenceRate", Math.round((float) highConfidenceWeight / totalProducts * 100));
+        } else {
+            weightStats.put("extractionRate", 0);
+            weightStats.put("highConfidenceRate", 0);
+        }
+        response.put("weightExtractionStats", weightStats);
 
         response.put("ingredients", allResults);
         return response;
@@ -333,17 +453,18 @@ public class TokopediaController {
         return products;
     }
 
-    // Filter product data to return only specific fields
+    /**
+     * Enhanced filter method that includes weight extraction
+     */
     private List<Map<String, Object>> filterProductFields(List<Map<String, Object>> fullProducts) {
         List<Map<String, Object>> filteredProducts = new ArrayList<>();
 
         for (Map<String, Object> fullProduct : fullProducts) {
             Map<String, Object> filteredProduct = new HashMap<>();
 
-            // Extract Product Name
-            filteredProduct.put("productName", fullProduct.get("name"));
-
-            // Extract Product URL
+            // Extract basic product information
+            String productName = (String) fullProduct.get("name");
+            filteredProduct.put("productName", productName);
             filteredProduct.put("productUrl", fullProduct.get("url"));
 
             // Extract Shop information
@@ -358,11 +479,31 @@ public class TokopediaController {
 
             // Extract Price information
             Map<String, Object> price = (Map<String, Object>) fullProduct.get("price");
+            Integer priceNumber = null;
             if (price != null) {
-                filteredProduct.put("priceNumber", price.get("number"));
+                priceNumber = (Integer) price.get("number");
+                filteredProduct.put("priceNumber", priceNumber);
             } else {
                 filteredProduct.put("priceNumber", null);
             }
+
+            // NEW: Extract weight information using WeightExtractor
+            WeightExtractor.WeightInfo weightInfo = weightExtractor.extractWeight(productName);
+            Map<String, Object> weightData = new HashMap<>();
+            weightData.put("grams", weightInfo.getGrams());
+            weightData.put("originalText", weightInfo.getOriginalText());
+            weightData.put("unit", weightInfo.getUnit());
+            weightData.put("confidence", weightInfo.getConfidence());
+
+            // Calculate price per gram if both values available
+            if (weightInfo.hasWeight() && priceNumber != null && priceNumber > 0) {
+                int pricePerGram = Math.round((float) priceNumber / weightInfo.getGrams());
+                weightData.put("pricePerGram", pricePerGram);
+            } else {
+                weightData.put("pricePerGram", null);
+            }
+
+            filteredProduct.put("weight", weightData);
 
             filteredProducts.add(filteredProduct);
         }
