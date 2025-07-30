@@ -1,47 +1,22 @@
 package net.lab.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+public class CostCalculationRequest {
+    private String recipeIngredients;    // String 1 - JSON array of recipe ingredients
+    private String availableIngredients; // String 2 - JSON object of available ingredients
 
-/**
- * Response DTO for ingredient information containing name and quantity in grams.
- */
-public class IngredientResponse {
-
-    @JsonProperty("ingredientName")
-    private String ingredientName;
-
-    @JsonProperty("ingredientGrams")
-    private Integer ingredientGrams;
-
-    // Default constructor
-    public IngredientResponse() {}
-
-    // Constructor
-    public IngredientResponse(String ingredientName, Integer ingredientGrams) {
-        this.ingredientName = ingredientName;
-        this.ingredientGrams = ingredientGrams;
+    public String getRecipeIngredients() {
+        return recipeIngredients;
     }
 
-    // Getters and setters
-    public String getIngredientName() {
-        return ingredientName;
+    public void setRecipeIngredients(String recipeIngredients) {
+        this.recipeIngredients = recipeIngredients;
     }
 
-    public void setIngredientName(String ingredientName) {
-        this.ingredientName = ingredientName;
+    public String getAvailableIngredients() {
+        return availableIngredients;
     }
 
-    public Integer getIngredientGrams() {
-        return ingredientGrams;
-    }
-
-    public void setIngredientGrams(Integer ingredientGrams) {
-        this.ingredientGrams = ingredientGrams;
-    }
-
-    @Override
-    public String toString() {
-        return String.format("IngredientResponse{ingredientName='%s', ingredientGrams=%d}",
-                ingredientName, ingredientGrams);
+    public void setAvailableIngredients(String availableIngredients) {
+        this.availableIngredients = availableIngredients;
     }
 }

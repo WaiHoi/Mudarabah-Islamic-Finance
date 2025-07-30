@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
 
 public class GeminiAnalyzer {
     private static final Logger logger = LoggerFactory.getLogger(GeminiAnalyzer.class);
-    private static final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
+    private static final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent";
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
 
     private final OkHttpClient client;

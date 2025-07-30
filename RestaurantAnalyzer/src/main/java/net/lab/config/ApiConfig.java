@@ -23,7 +23,7 @@ public class ApiConfig {
     public static final String PLACES_API_TEXTSEARCH_URL = "https://maps.googleapis.com/maps/api/place/textsearch/json";
     public static final String PLACES_API_NEARBYSEARCH_URL = "https://maps.googleapis.com/maps/api/place/nearbysearch/json";
     public static final String GEOCODE_API_URL = "https://maps.googleapis.com/maps/api/geocode/json";
-    public static final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=";
+    public static final String GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=";
 
     public String getGoogleApiKey() {
         return googleApiKey;

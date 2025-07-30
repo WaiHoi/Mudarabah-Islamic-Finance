@@ -69,7 +69,7 @@ public class OcrGeminiAiClient {
     }
 
     private HttpRequest buildHttpRequest(String promptText, List<byte[]> imageBytesList, String fileContentType) throws IOException {
-        String urlString = ApiConfig.GEMINI_API_BASE_URL + "/models/gemini-1.5-flash:generateContent?key=" + config.getGeminiApiKey();
+        String urlString = ApiConfig.GEMINI_API_BASE_URL + "/models/gemini-1.5-pro:generateContent?key=" + config.getGeminiApiKey();
         String requestBody = buildRequestBody(promptText, imageBytesList, fileContentType);
 
         return HttpRequest.newBuilder()

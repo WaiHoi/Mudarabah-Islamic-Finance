@@ -1,6 +1,10 @@
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\config\WebConfig.java
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\service\GeminiService.java
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\dto\GeminiRequest.java
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\controller\IngredientsController.java
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\dto\IngredientResponse.java
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\dto\GeminiResponse.java
+C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\controller\CostPerMealController.java
+C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\dto\AvailableIngredient.java
+C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\dto\RecipeIngredient.java
+C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\dto\CostCalculationRequest.java
+C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\dto\Product.java
+C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\dto\CalculatedIngredient.java
+C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\service\CostCalculationService.java
+C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\dto\Weight.java
+C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\dto\AvailableIngredientsResponse.java
+C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\CostPerMeal\src\main\java\net\lab\dto\CostCalculationResponse.java
