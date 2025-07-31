@@ -1,22 +1,31 @@
 package net.lab.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.List;
+
 public class CostCalculationRequest {
-    private String recipeIngredients;    // String 1 - JSON array of recipe ingredients
-    private String availableIngredients; // String 2 - JSON object of available ingredients
 
-    public String getRecipeIngredients() {
-        return recipeIngredients;
+    @JsonProperty("recipeIngredients")
+    private JsonNode recipeIngredientsRaw;
+
+    @JsonProperty("availableIngredients")
+    private JsonNode availableIngredientsRaw;
+
+    // Getters for raw JsonNode (used internally for parsing)
+    public JsonNode getRecipeIngredientsRaw() {
+        return recipeIngredientsRaw;
     }
 
-    public void setRecipeIngredients(String recipeIngredients) {
-        this.recipeIngredients = recipeIngredients;
+    public void setRecipeIngredientsRaw(JsonNode recipeIngredientsRaw) {
+        this.recipeIngredientsRaw = recipeIngredientsRaw;
     }
 
-    public String getAvailableIngredients() {
-        return availableIngredients;
+    public JsonNode getAvailableIngredientsRaw() {
+        return availableIngredientsRaw;
     }
 
-    public void setAvailableIngredients(String availableIngredients) {
-        this.availableIngredients = availableIngredients;
+    public void setAvailableIngredientsRaw(JsonNode availableIngredientsRaw) {
+        this.availableIngredientsRaw = availableIngredientsRaw;
     }
 }

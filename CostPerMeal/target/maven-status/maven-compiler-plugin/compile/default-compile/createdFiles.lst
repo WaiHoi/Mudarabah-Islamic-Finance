@@ -1,6 +1,5 @@
 net\lab\controller\CostPerMealController.class
 net\lab\dto\Product.class
-net\lab\service\CostCalculationService$IngredientDetails.class
 net\lab\dto\AvailableIngredientsResponse.class
 net\lab\dto\CostCalculationResponse.class
 net\lab\dto\AvailableIngredient.class
