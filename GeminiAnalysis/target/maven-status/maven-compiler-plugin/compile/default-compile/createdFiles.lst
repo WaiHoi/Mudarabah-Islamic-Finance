@@ -1,4 +1,4 @@
-net\lab\GeminiResponse.class
-net\lab\GeminiController$AnalysisRequest.class
-net\lab\GeminiController.class
-net\lab\GeminiAnalyzer.class
+geminianalysis\GeminiAnalyzer.class
+geminianalysis\GeminiResponse.class
+geminianalysis\GeminiController$AnalysisRequest.class
+geminianalysis\GeminiController.class

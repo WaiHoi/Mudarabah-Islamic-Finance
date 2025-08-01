@@ -1,7 +1,7 @@
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\net\lab\dto\OcrRequest.java
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\net\lab\service\OcrService.java
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\net\lab\util\HttpUtils.java
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\net\lab\service\OcrGeminiAiClient.java
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\net\lab\util\OcrJsonUtils.java
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\net\lab\controller\OcrController.java
-C:\Users\chomi\Documents\WAI HOI SMU\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\net\lab\config\ApiConfig.java
+C:\Users\chomi\Documents\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\ocr\OcrController.java
+C:\Users\chomi\Documents\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\ocr\OcrGeminiAiClient.java
+C:\Users\chomi\Documents\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\ocr\OcrJsonUtils.java
+C:\Users\chomi\Documents\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\ocr\OcrService.java
+C:\Users\chomi\Documents\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\ocr\OcrRequest.java
+C:\Users\chomi\Documents\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\ocr\OcrApiConfig.java
+C:\Users\chomi\Documents\Internship\Ledgernow\Repo\smu-ahoi-service-java\Ocr\src\main\java\ocr\HttpUtils.java

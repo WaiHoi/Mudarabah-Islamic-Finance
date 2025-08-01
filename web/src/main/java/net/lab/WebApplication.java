@@ -8,6 +8,13 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
 
 @SpringBootApplication(scanBasePackages = {
         "net.lab",
+        "costpermeal",
+        "geminianalysis",
+        "ingredientspermeal",
+        "ingredienttojson",
+        "ocr",
+        "restaurantanalyzer",
+        "tokopedia",
 })
 @ServletComponentScan
 public class WebApplication extends SpringBootServletInitializer {
