@@ -17,6 +17,10 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 
+/**
+ * Service client for integrating with Google's Gemini AI API.
+ * Handles OCR and text extraction from images using Gemini's vision capabilities.
+ */
 @Service
 public class OcrGeminiAiClient {
 
@@ -28,6 +32,11 @@ public class OcrGeminiAiClient {
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
 
+    /**
+     * Constructs a new OcrGeminiAiClient with the specified configuration.
+     *
+     * @param config Configuration containing API keys and settings.
+     */
     public OcrGeminiAiClient(OcrApiConfig config) {
         this.config = config;
         this.objectMapper = new ObjectMapper();
@@ -37,7 +46,12 @@ public class OcrGeminiAiClient {
     }
 
     /**
-     * Calls Gemini API with text prompt and optional images
+     * Calls Gemini API with text prompt and optional images for OCR processing.
+     *
+     * @param promptText The text prompt to send to Gemini AI.
+     * @param imageBytesList List of image byte arrays to process. Can be null for text-only requests.
+     * @param fileContentType MIME type of the images. Used to determine proper encoding.
+     * @return The text response from Gemini AI, or null if the request fails.
      */
     public String callGeminiApi(String promptText, List<byte[]> imageBytesList, String fileContentType) {
         if (!config.hasValidGeminiApiKey()) {
@@ -47,7 +61,6 @@ public class OcrGeminiAiClient {
 
         try {
             HttpRequest request = buildHttpRequest(promptText, imageBytesList, fileContentType);
-
             logger.debug("Sending request to Gemini API...");
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
@@ -60,12 +73,24 @@ public class OcrGeminiAiClient {
     }
 
     /**
-     * Overloaded method for text-only requests
+     * Calls Gemini API with text prompt only (no images).
+     *
+     * @param prompt The text prompt to send to Gemini AI.
+     * @return The text response from Gemini AI, or null if the request fails.
      */
     public String callGeminiApi(String prompt) {
         return callGeminiApi(prompt, null, null);
     }
 
+    /**
+     * Builds the HTTP request for the Gemini API call.
+     *
+     * @param promptText The text prompt to include in the request.
+     * @param imageBytesList List of image byte arrays to include.
+     * @param fileContentType MIME type of the images.
+     * @return Configured HttpRequest ready to be sent.
+     * @throws IOException If there's an error building the request body.
+     */
     private HttpRequest buildHttpRequest(String promptText, List<byte[]> imageBytesList, String fileContentType) throws IOException {
         String urlString = OcrApiConfig.GEMINI_API_BASE_URL + "/models/gemini-1.5-pro:generateContent?key=" + config.getGeminiApiKey();
         String requestBody = buildRequestBody(promptText, imageBytesList, fileContentType);
@@ -78,13 +103,22 @@ public class OcrGeminiAiClient {
                 .build();
     }
 
+    /**
+     * Builds the JSON request body for the Gemini API call.
+     *
+     * @param promptText The text prompt to include.
+     * @param imageBytesList List of image byte arrays to include.
+     * @param fileContentType MIME type of the images.
+     * @return JSON string representing the request body.
+     * @throws IOException If there's an error creating the JSON.
+     */
     private String buildRequestBody(String promptText, List<byte[]> imageBytesList, String fileContentType) throws IOException {
         ObjectNode rootNode = objectMapper.createObjectNode();
         ArrayNode contentsArray = rootNode.putArray("contents");
         ObjectNode contentNode = contentsArray.addObject();
         ArrayNode partsArray = contentNode.putArray("parts");
 
-        // Add prompt text part
+        // Add text prompt part
         partsArray.addObject().put("text", promptText);
 
         // Add image parts if provided
@@ -102,6 +136,12 @@ public class OcrGeminiAiClient {
         return objectMapper.writeValueAsString(rootNode);
     }
 
+    /**
+     * Handles the HTTP response from the Gemini API.
+     *
+     * @param response The HTTP response received from the API.
+     * @return Extracted text content from the response, or error message if the request failed.
+     */
     private String handleResponse(HttpResponse<String> response) {
         int statusCode = response.statusCode();
 
@@ -118,12 +158,16 @@ public class OcrGeminiAiClient {
         } else {
             String errorResponse = response.body();
             logger.error("Gemini API Error ({}): {}", statusCode, errorResponse);
-
-            // Return a descriptive error message instead of null
             return "API Error " + statusCode + ": " + errorResponse;
         }
     }
 
+    /**
+     * Determines the appropriate MIME type for images based on the file content type.
+     *
+     * @param fileContentType The original file content type.
+     * @return The MIME type to use for the image, defaulting to PNG if not an image type.
+     */
     private String determineImageMimeType(String fileContentType) {
         if (fileContentType != null && fileContentType.startsWith("image/")) {
             return fileContentType;

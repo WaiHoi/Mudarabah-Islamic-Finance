@@ -1,5 +1,18 @@
 package costpermeal.dto;
 
+/**
+ * Data Transfer Object representing a calculated ingredient with cost information.
+ *
+ * This class encapsulates the result of a cost calculation for a single ingredient
+ * in a recipe. It includes the required amount, price per unit, total cost, and
+ * the source product used for pricing.
+ *
+ * Used as part of the response when calculating the total cost of a meal/recipe,
+ * providing detailed breakdown of each ingredient's contribution to the total cost.
+ *
+ * @author Cost Per Meal Application
+ * @version 1.0
+ */
 public class CalculatedIngredient {
     private String ingredientName;
     private double requiredGrams;

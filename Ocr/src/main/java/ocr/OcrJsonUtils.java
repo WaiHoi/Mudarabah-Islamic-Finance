@@ -7,6 +7,10 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 
+/**
+ * Utility class for JSON processing operations related to OCR responses.
+ * Provides methods for parsing and extracting content from API responses.
+ */
 public class OcrJsonUtils {
 
     private static final Logger logger = LoggerFactory.getLogger(OcrJsonUtils.class);
@@ -14,7 +18,13 @@ public class OcrJsonUtils {
     private static final String CODE_BLOCK_PREFIX = "```";
 
     /**
-     * Extracts the primary text content from a Gemini API JSON response.
+     * Extracts the primary text content from a Gemini AI API JSON response.
+     * Navigates through the response structure to find the generated text content.
+     *
+     * @param jsonResponse Raw JSON response string from Gemini API.
+     * @param objectMapper Jackson ObjectMapper instance for JSON parsing.
+     * @return The extracted text content, or null if extraction fails.
+     * @throws IOException If there's an error parsing the JSON response.
      */
     public static String extractTextFromGeminiResponse(String jsonResponse, ObjectMapper objectMapper) throws IOException {
         if (jsonResponse == null || jsonResponse.trim().isEmpty()) {
@@ -47,6 +57,10 @@ public class OcrJsonUtils {
 
     /**
      * Removes markdown code block formatting from a response string.
+     * Handles both generic code blocks (```) and JSON-specific code blocks (```json).
+     *
+     * @param response The response string that may contain markdown formatting.
+     * @return The cleaned response string without markdown code block markers, or null if input is null.
      */
     public static String cleanMarkdownJson(String response) {
         if (response == null) {
@@ -55,13 +69,14 @@ public class OcrJsonUtils {
 
         String cleaned = response.trim();
 
-        // Remove markdown code block formatting
+        // Remove opening markdown code block formatting
         if (cleaned.startsWith(JSON_CODE_BLOCK_PREFIX)) {
             cleaned = cleaned.substring(JSON_CODE_BLOCK_PREFIX.length()).trim();
         } else if (cleaned.startsWith(CODE_BLOCK_PREFIX)) {
             cleaned = cleaned.substring(CODE_BLOCK_PREFIX.length()).trim();
         }
 
+        // Remove closing markdown code block formatting
         if (cleaned.endsWith(CODE_BLOCK_PREFIX)) {
             cleaned = cleaned.substring(0, cleaned.length() - CODE_BLOCK_PREFIX.length()).trim();
         }
@@ -70,7 +85,12 @@ public class OcrJsonUtils {
     }
 
     /**
-     * Extracts JSON from a string that may contain JSON objects or arrays.
+     * Extracts JSON content from a string that may contain JSON objects or arrays.
+     * Attempts multiple parsing strategies to handle various response formats.
+     *
+     * @param response The response string that may contain JSON content.
+     * @param objectMapper Jackson ObjectMapper instance for JSON parsing.
+     * @return Parsed JSON object/array, or the original cleaned text if no valid JSON is found.
      */
     public static Object extractJsonFromResponse(String response, ObjectMapper objectMapper) {
         if (response == null || response.trim().isEmpty()) {
@@ -105,6 +125,13 @@ public class OcrJsonUtils {
         return cleanedResponse;
     }
 
+    /**
+     * Attempts to parse a string as JSON.
+     *
+     * @param jsonString The string to parse as JSON.
+     * @param objectMapper Jackson ObjectMapper instance for parsing.
+     * @return Parsed JSON object, or null if parsing fails.
+     */
     private static Object tryParseJson(String jsonString, ObjectMapper objectMapper) {
         if (jsonString == null || jsonString.trim().isEmpty()) {
             return null;
@@ -118,6 +145,15 @@ public class OcrJsonUtils {
         }
     }
 
+    /**
+     * Extracts JSON content between specified delimiters.
+     *
+     * @param response The response string to search.
+     * @param startChar Opening delimiter character (e.g., '{' or '[').
+     * @param endChar Closing delimiter character (e.g., '}' or ']').
+     * @param objectMapper Jackson ObjectMapper instance for parsing.
+     * @return Parsed JSON object if found and valid, null otherwise.
+     */
     private static Object extractJsonByDelimiters(String response, char startChar, char endChar, ObjectMapper objectMapper) {
         int startIndex = response.indexOf(startChar);
         int endIndex = response.lastIndexOf(endChar);

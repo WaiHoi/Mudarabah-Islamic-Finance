@@ -1,10 +1,38 @@
-package costpermeal.service;
+package costpermeal;
 
 import costpermeal.dto.*;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 
+/**
+ * Service class responsible for calculating the total cost of preparing a meal/recipe.
+ *
+ * This service implements the core business logic for cost calculation by matching
+ * recipe ingredients against available products and computing total meal costs.
+ * The service uses exact string matching (case-insensitive) to ensure precise
+ * ingredient identification and reliable cost calculations.
+ *
+ * Key Functionality:
+ * - Exact ingredient name matching (no fuzzy matching)
+ * - Cost calculation based on price per gram
+ * - Best product selection for each ingredient
+ * - Missing ingredient identification and reporting
+ * - Detailed cost breakdown generation
+ *
+ * Algorithm Overview:
+ * 1. Normalize ingredient names for exact matching
+ * 2. Match recipe ingredients against available ingredients
+ * 3. Select best-priced products for matched ingredients
+ * 4. Calculate individual ingredient costs based on required quantities
+ * 5. Generate comprehensive response with totals and missing items
+ *
+ * The service prioritizes accuracy and transparency, providing detailed
+ * logging and comprehensive error handling for reliable cost calculations.
+ *
+ * @author Cost Per Meal Application
+ * @version 1.0
+ */
 @Service
 public class CostCalculationService {
 
@@ -31,7 +59,7 @@ public class CostCalculationService {
 
             System.out.println("  🔎 Looking for EXACT match: '" + recipeIngredient.getIngredientName() + "' (normalized: '" + requiredIngredientName + "')");
 
-            // EXACT MATCH ONLY - no fuzzy matching
+            // EXACT MATCH ONLY
             AvailableIngredient matchedIngredient = ingredientMap.get(requiredIngredientName);
 
             if (matchedIngredient == null) {

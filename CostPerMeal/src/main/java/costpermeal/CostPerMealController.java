@@ -1,14 +1,48 @@
-package costpermeal.controller;
+package costpermeal;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import costpermeal.dto.*;
-import costpermeal.service.CostCalculationService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 
+/**
+ * REST Controller providing endpoints for meal cost calculation services.
+ *
+ * This controller serves as the main API gateway for the Cost Per Meal application,
+ * offering multiple endpoints to handle different types of cost calculation requests.
+ * It processes JSON input containing recipe ingredients and available products,
+ * then returns detailed cost breakdowns and analysis.
+ *
+ * Available Endpoints:
+ *
+ * 1. POST /CostPerMeal/escape-and-calculate
+ *    - Accepts raw JSON strings that may need escaping
+ *    - Automatically parses and extracts recipe and ingredient data
+ *    - Most flexible endpoint for handling various input formats
+ *
+ * 2. POST /CostPerMeal/calculate
+ *    - Accepts properly formatted JSON requests
+ *    - Standard endpoint for well-formed API calls
+ *
+ * 3. GET /CostPerMeal/health
+ *    - Health check endpoint for service monitoring
+ *    - Returns service status and timestamp
+ *
+ * Key Features:
+ * - Flexible JSON parsing with automatic escaping
+ * - Comprehensive error handling and logging
+ * - Detailed cost calculation with ingredient breakdown
+ * - Support for various input formats and edge cases
+ *
+ * The controller handles the complexities of JSON parsing and delegates
+ * business logic to the CostCalculationService for clean separation of concerns.
+ *
+ * @author Cost Per Meal Application
+ * @version 1.0
+ */
 @RestController
 @RequestMapping("/CostPerMeal")
 public class CostPerMealController {

@@ -18,6 +18,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * REST Controller for OCR (Optical Character Recognition) operations.
+ * Handles document processing requests and integrates with Gemini AI for text extraction.
+ */
 @RestController
 @RequestMapping("/ocr")
 public class OcrController {
@@ -35,7 +39,7 @@ public class OcrController {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final RestTemplate restTemplate = new RestTemplate();
 
-    // Prompts for different document types
+    /** Prompts for different document types mapped by document type key */
     private static final Map<String, String> DOCUMENT_PROMPTS = Map.of(
             "ektp", "Extract all the text that is visible in this Indonesian identity card (e-KTP). Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document.",
             "menu", "Extract all the text that is visible in this menu document. Transcribe exactly what you see, including all menu items, prices, descriptions, and any other text. Do not analyze or interpret the content, just read what is written on the document.",
@@ -45,7 +49,19 @@ public class OcrController {
             "general", "Extract all the text that is visible in this document. Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document."
     );
 
-    // Simplified DTO for request body
+    /** Document type checkers mapping document type to URL getter method */
+    private static final Map<String, DocumentTypeChecker> DOCUMENT_TYPE_CHECKERS = Map.of(
+            "ektp", request -> request.getEktp(),
+            "menu", request -> request.getMenu(),
+            "plan", request -> request.getPlan(),
+            "bankStatement", request -> request.getBankstatement(),
+            "receipt", request -> request.getReceipt(),
+            "general", request -> request.getGeneral()
+    );
+
+    /**
+     * Data Transfer Object for processing requests containing document URLs.
+     */
     public static class ProcessRequest {
         private String ektp;
         private String menu;
@@ -55,53 +71,74 @@ public class OcrController {
         private String bankstatement;
 
         private String receipt;
-
         private String general;
 
-        // Default constructor
+        /** Default constructor */
         public ProcessRequest() {}
 
-        // Getters and setters
+        /** @return URL for e-KTP document processing */
         public String getEktp() { return ektp; }
+
+        /** @param ektp URL for e-KTP document */
         public void setEktp(String ektp) { this.ektp = ektp; }
 
+        /** @return URL for menu document processing */
         public String getMenu() { return menu; }
+
+        /** @param menu URL for menu document */
         public void setMenu(String menu) { this.menu = menu; }
 
+        /** @return URL for plan document processing */
         public String getPlan() { return plan; }
+
+        /** @param plan URL for plan document */
         public void setPlan(String plan) { this.plan = plan; }
 
+        /** @return URL for bank statement document processing */
         public String getBankstatement() { return bankstatement; }
+
+        /** @param bankstatement URL for bank statement document */
         public void setBankstatement(String bankstatement) { this.bankstatement = bankstatement; }
 
+        /** @return URL for receipt document processing */
         public String getReceipt() { return receipt; }
+
+        /** @param receipt URL for receipt document */
         public void setReceipt(String receipt) { this.receipt = receipt; }
 
+        /** @return URL for general document processing */
         public String getGeneral() { return general; }
+
+        /** @param general URL for general document */
         public void setGeneral(String general) { this.general = general; }
     }
 
+    /**
+     * Functional interface for checking document type URLs.
+     */
+    @FunctionalInterface
+    private interface DocumentTypeChecker {
+        String getUrl(ProcessRequest request);
+    }
+
+    /**
+     * Processes documents based on the provided URLs in the request.
+     * Processes the first non-null document URL found in priority order.
+     *
+     * @param request Request containing document URLs for different document types.
+     * @return ResponseEntity containing processing results with document type, success status, and analysis.
+     */
     @PostMapping("/process")
     public ResponseEntity<Map<String, Object>> processDocuments(@RequestBody ProcessRequest request) {
         try {
             // Process the first non-null document URL found
-            if (request.getEktp() != null && !request.getEktp().trim().isEmpty()) {
-                return ResponseEntity.ok(processDocumentFromUrl(request.getEktp(), "ektp"));
-            }
-            if (request.getMenu() != null && !request.getMenu().trim().isEmpty()) {
-                return ResponseEntity.ok(processDocumentFromUrl(request.getMenu(), "menu"));
-            }
-            if (request.getPlan() != null && !request.getPlan().trim().isEmpty()) {
-                return ResponseEntity.ok(processDocumentFromUrl(request.getPlan(), "plan"));
-            }
-            if (request.getBankstatement() != null && !request.getBankstatement().trim().isEmpty()) {
-                return ResponseEntity.ok(processDocumentFromUrl(request.getBankstatement(), "bankStatement"));
-            }
-            if (request.getReceipt() != null && !request.getReceipt().trim().isEmpty()) {
-                return ResponseEntity.ok(processDocumentFromUrl(request.getReceipt(), "receipt"));
-            }
-            if (request.getGeneral() != null && !request.getGeneral().trim().isEmpty()) {
-                return ResponseEntity.ok(processDocumentFromUrl(request.getGeneral(), "general"));
+            for (Map.Entry<String, DocumentTypeChecker> entry : DOCUMENT_TYPE_CHECKERS.entrySet()) {
+                String documentType = entry.getKey();
+                String documentUrl = entry.getValue().getUrl(request);
+
+                if (documentUrl != null && !documentUrl.trim().isEmpty()) {
+                    return ResponseEntity.ok(processDocumentFromUrl(documentUrl, documentType));
+                }
             }
 
             return createErrorResponse("No document URL provided for processing.", HttpStatus.BAD_REQUEST);
@@ -112,13 +149,43 @@ public class OcrController {
         }
     }
 
+    /**
+     * Health check endpoint to verify the service is running.
+     *
+     * @return ResponseEntity with status message.
+     */
     @GetMapping("/health")
     public ResponseEntity<String> healthCheck() {
         return ResponseEntity.ok("OCR API is running");
     }
 
     /**
-     * Process a single document from URL and return the 3-field result directly
+     * Test endpoint for menu parsing functionality.
+     * Uses a predefined test response to verify menu parsing logic.
+     *
+     * @return ResponseEntity containing parsed menu items and original text.
+     */
+    @GetMapping("/test-menu-parsing")
+    public ResponseEntity<Map<String, Object>> testMenuParsing() {
+        String testResponse = "Menu\nMakanan\nKHAS JAWA\n\nRujak cingur     Rp 50.000\nTahu campur      Rp 18.000\nLodho ayam       Rp 10.000\nTahu tek         Rp 13.000\nSoto Betawi      Rp 20.000\nSoto kudus       Rp 30.000\nGudeg            Rp 40.000\nIkan AsapManis   Rp 60.000\n\nMie Jakarta       Rp 15.000\nMie Udang Krispi  Rp 18.000\nNasi Gurih        Rp 10.000\nNasi Goreng Kampung Rp 13.000\nSoto Betawi      Rp 20.000\nBacem            Rp 18.000\nOpor Ayam        Rp 10.000\nIkan AsapManis   Rp 10.000\n\nby dandi rizki";
+
+        List<Map<String, Object>> menuItems = parseMenuResponse(testResponse);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("documentType", "menu");
+        result.put("success", true);
+        result.put("analysis", menuItems);
+        result.put("originalText", testResponse);
+
+        return ResponseEntity.ok(result);
+    }
+
+    /**
+     * Processes a single document from URL and returns the result.
+     *
+     * @param documentUrl URL of the document to process.
+     * @param documentType Type of document being processed.
+     * @return Map containing processing results with documentType, success status, and analysis.
      */
     private Map<String, Object> processDocumentFromUrl(String documentUrl, String documentType) {
         Map<String, Object> result = new HashMap<>();
@@ -135,12 +202,10 @@ public class OcrController {
         try {
             logger.info("Processing {} document from URL: {}", documentType, documentUrl);
 
-            // Download file from URL
             Map<String, Object> downloadResult = downloadFileFromUrl(documentUrl);
             byte[] fileData = (byte[]) downloadResult.get("data");
             String actualContentType = (String) downloadResult.get("contentType");
 
-            // Process the file data directly
             return processFile(fileData, documentType, prompt, actualContentType);
 
         } catch (Exception e) {
@@ -152,7 +217,11 @@ public class OcrController {
     }
 
     /**
-     * Download file from URL and detect content type
+     * Downloads file from URL and detects content type.
+     *
+     * @param fileUrl URL of the file to download.
+     * @return Map containing file data and content type.
+     * @throws RuntimeException if download fails.
      */
     private Map<String, Object> downloadFileFromUrl(String fileUrl) {
         try {
@@ -189,7 +258,13 @@ public class OcrController {
     }
 
     /**
-     * Process file and return only the 3 required fields
+     * Processes file data and returns processing results.
+     *
+     * @param fileData Raw file data as byte array.
+     * @param documentType Type of document being processed.
+     * @param prompt Processing prompt for AI analysis.
+     * @param contentType MIME type of the file.
+     * @return Map containing processing results with success status and analysis.
      */
     private Map<String, Object> processFile(byte[] fileData, String documentType, String prompt, String contentType) {
         Map<String, Object> result = new HashMap<>();
@@ -223,13 +298,11 @@ public class OcrController {
             } else {
                 result.put("success", true);
 
-                // Special handling for different document types
                 if ("plan".equalsIgnoreCase(documentType)) {
                     result.put("analysis", parsePlanResponse(geminiAnalysis));
                 } else if ("menu".equalsIgnoreCase(documentType)) {
                     result.put("analysis", parseMenuResponse(geminiAnalysis));
                 } else {
-                    // Just return the raw Gemini response for other document types
                     result.put("analysis", geminiAnalysis);
                 }
             }
@@ -245,127 +318,76 @@ public class OcrController {
     }
 
     /**
-     * Parse the plan response and extract structured data
+     * Parses the plan response from Gemini AI and extracts structured data.
+     * Uses regex patterns to extract specific fields from the response text.
+     *
+     * @param geminiResponse Raw response text from Gemini AI.
+     * @return Map containing parsed plan data with default values for missing fields.
      */
     private Map<String, Object> parsePlanResponse(String geminiResponse) {
         Map<String, Object> planData = new HashMap<>();
 
+        // Initialize with default values
+        planData.put("bowlsSoldDaily", "");
+        planData.put("latitude", "");
+        planData.put("longitude", "");
+        planData.put("radiusKm", "");
+        planData.put("includeCompetition", false);
+        planData.put("borrowAmount", "");
+        planData.put("profitSharingPercentage", "");
+        planData.put("reinvestProfitsPercentage", "");
+
+        if (geminiResponse == null || geminiResponse.trim().isEmpty()) {
+            return planData;
+        }
+
         try {
-            // Initialize with default values
-            planData.put("bowlsSoldDaily", "");
-            planData.put("latitude", "");
-            planData.put("longitude", "");
-            planData.put("radiusKm", "");
-            planData.put("includeCompetition", false);
-            planData.put("borrowAmount", "");
-            planData.put("profitSharingPercentage", "");
-            planData.put("reinvestProfitsPercentage", "");
-
-            if (geminiResponse == null || geminiResponse.trim().isEmpty()) {
-                return planData;
-            }
-
-            // Add extensive debug logging
             logger.info("=== PARSING GEMINI RESPONSE ===");
             logger.info("Raw response: {}", geminiResponse);
             logger.info("Response length: {}", geminiResponse.length());
 
             String response = geminiResponse;
-
-            // Split into lines for easier debugging
             String[] lines = response.split("\\r?\\n");
             for (int i = 0; i < lines.length; i++) {
                 logger.info("Line {}: '{}'", i, lines[i]);
             }
 
-            // Use more flexible patterns with word boundaries and optional whitespace
+            // Pattern definitions for data extraction
+            Map<String, String> patterns = Map.of(
+                    "bowlsSoldDaily", "(?i).*bowls.*sold.*daily.*?[:\\s]+(\\d+)",
+                    "latitude", "(?i).*latitude.*?[:\\s]+(-?\\d+\\.\\d+)",
+                    "longitude", "(?i).*longitude.*?[:\\s]+(-?\\d+\\.\\d+)",
+                    "radiusKm", "(?i).*radius.*?[:\\s]+(\\d+(?:\\.\\d+)?)",
+                    "borrowAmount", "(?i).*amount.*borrow.*?[:\\s]+([\\d,]+)",
+                    "profitSharingPercentage", "(?i).*shared.*investor.*?[:\\s]+(\\d+)%",
+                    "reinvestProfitsPercentage", "(?i).*reinvest.*business.*?[:\\s]+(\\d+)%"
+            );
 
-            // Extract bowls sold daily - very flexible pattern
-            String bowlsPattern = "(?i).*bowls.*sold.*daily.*?[:\\s]+(\\d+)";
-            java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(bowlsPattern);
-            java.util.regex.Matcher matcher = pattern.matcher(response);
-            if (matcher.find()) {
-                planData.put("bowlsSoldDaily", matcher.group(1));
-                logger.info("Found bowlsSoldDaily: {}", matcher.group(1));
-            } else {
-                logger.warn("Could not match bowls pattern: {}", bowlsPattern);
+            // Extract data using patterns
+            for (Map.Entry<String, String> entry : patterns.entrySet()) {
+                String field = entry.getKey();
+                String pattern = entry.getValue();
+
+                java.util.regex.Pattern compiledPattern = java.util.regex.Pattern.compile(pattern);
+                java.util.regex.Matcher matcher = compiledPattern.matcher(response);
+
+                if (matcher.find()) {
+                    planData.put(field, matcher.group(1));
+                    logger.info("Found {}: {}", field, matcher.group(1));
+                } else {
+                    logger.warn("Could not match {} pattern: {}", field, pattern);
+                }
             }
 
-            // Extract latitude - very flexible pattern
-            String latitudePattern = "(?i).*latitude.*?[:\\s]+(-?\\d+\\.\\d+)";
-            pattern = java.util.regex.Pattern.compile(latitudePattern);
-            matcher = pattern.matcher(response);
-            if (matcher.find()) {
-                planData.put("latitude", matcher.group(1));
-                logger.info("Found latitude: {}", matcher.group(1));
-            } else {
-                logger.warn("Could not match latitude pattern: {}", latitudePattern);
-            }
-
-            // Extract longitude - very flexible pattern
-            String longitudePattern = "(?i).*longitude.*?[:\\s]+(-?\\d+\\.\\d+)";
-            pattern = java.util.regex.Pattern.compile(longitudePattern);
-            matcher = pattern.matcher(response);
-            if (matcher.find()) {
-                planData.put("longitude", matcher.group(1));
-                logger.info("Found longitude: {}", matcher.group(1));
-            } else {
-                logger.warn("Could not match longitude pattern: {}", longitudePattern);
-            }
-
-            // Extract radius - very flexible pattern
-            String radiusPattern = "(?i).*radius.*?[:\\s]+(\\d+(?:\\.\\d+)?)";
-            pattern = java.util.regex.Pattern.compile(radiusPattern);
-            matcher = pattern.matcher(response);
-            if (matcher.find()) {
-                planData.put("radiusKm", matcher.group(1));
-                logger.info("Found radiusKm: {}", matcher.group(1));
-            } else {
-                logger.warn("Could not match radius pattern: {}", radiusPattern);
-            }
-
-            // Extract include competition - very flexible pattern
+            // Special handling for boolean competition field
             String competitionPattern = "(?i).*competition.*?[:\\s]*(true|false)";
-            pattern = java.util.regex.Pattern.compile(competitionPattern);
-            matcher = pattern.matcher(response);
+            java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(competitionPattern);
+            java.util.regex.Matcher matcher = pattern.matcher(response);
             if (matcher.find()) {
                 planData.put("includeCompetition", Boolean.parseBoolean(matcher.group(1)));
                 logger.info("Found includeCompetition: {}", matcher.group(1));
             } else {
                 logger.warn("Could not match competition pattern: {}", competitionPattern);
-            }
-
-            // Extract borrow amount - very flexible pattern
-            String borrowPattern = "(?i).*amount.*borrow.*?[:\\s]+([\\d,]+)";
-            pattern = java.util.regex.Pattern.compile(borrowPattern);
-            matcher = pattern.matcher(response);
-            if (matcher.find()) {
-                planData.put("borrowAmount", matcher.group(1));
-                logger.info("Found borrowAmount: {}", matcher.group(1));
-            } else {
-                logger.warn("Could not match borrow amount pattern: {}", borrowPattern);
-            }
-
-            // Extract profit sharing percentage - very flexible pattern
-            String profitSharingPattern = "(?i).*shared.*investor.*?[:\\s]+(\\d+)%";
-            pattern = java.util.regex.Pattern.compile(profitSharingPattern);
-            matcher = pattern.matcher(response);
-            if (matcher.find()) {
-                planData.put("profitSharingPercentage", matcher.group(1));
-                logger.info("Found profitSharingPercentage: {}", matcher.group(1));
-            } else {
-                logger.warn("Could not match profit sharing pattern: {}", profitSharingPattern);
-            }
-
-            // Extract reinvest profits percentage - very flexible pattern
-            String reinvestPattern = "(?i).*reinvest.*business.*?[:\\s]+(\\d+)%";
-            pattern = java.util.regex.Pattern.compile(reinvestPattern);
-            matcher = pattern.matcher(response);
-            if (matcher.find()) {
-                planData.put("reinvestProfitsPercentage", matcher.group(1));
-                logger.info("Found reinvestProfitsPercentage: {}", matcher.group(1));
-            } else {
-                logger.warn("Could not match reinvest pattern: {}", reinvestPattern);
             }
 
             logger.info("Final parsed data: {}", planData);
@@ -379,18 +401,111 @@ public class OcrController {
         return planData;
     }
 
+    /**
+     * Parses the menu response from Gemini AI and extracts dish names and prices.
+     * Looks for lines matching "Name     Rp Price" format and extracts structured data.
+     *
+     * @param geminiResponse Raw response text from Gemini AI.
+     * @return List of maps containing dishName and price for each menu item found.
+     */
+    private List<Map<String, Object>> parseMenuResponse(String geminiResponse) {
+        List<Map<String, Object>> menuItems = new ArrayList<>();
+
+        try {
+            if (geminiResponse == null || geminiResponse.trim().isEmpty()) {
+                return menuItems;
+            }
+
+            logger.info("=== PARSING MENU RESPONSE ===");
+            logger.info("Raw response: {}", geminiResponse);
+
+            String response = geminiResponse;
+            String[] lines = response.split("\\r?\\n");
+
+            String pricePattern = "(.+?)\\s+(Rp\\s*[\\d,\\.]+)\\s*$";
+            java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(pricePattern, java.util.regex.Pattern.CASE_INSENSITIVE);
+
+            for (String line : lines) {
+                line = line.trim();
+                if (line.isEmpty()) {
+                    continue;
+                }
+
+                // Skip header lines and short lines
+                if (line.toLowerCase().contains("menu") ||
+                        line.toLowerCase().contains("makanan") ||
+                        line.toLowerCase().contains("khas") ||
+                        line.toLowerCase().contains("by ") ||
+                        line.length() < 5) {
+                    continue;
+                }
+
+                java.util.regex.Matcher matcher = pattern.matcher(line);
+                if (matcher.find()) {
+                    String dishName = matcher.group(1).trim().replaceAll("\\s+", " ");
+                    String rawPrice = matcher.group(2).trim();
+
+                    if (dishName.length() < 3) {
+                        continue;
+                    }
+
+                    // Clean price: remove "Rp", dots, and commas
+                    String cleanPrice = rawPrice
+                            .replaceAll("(?i)rp\\s*", "")
+                            .replaceAll("\\.", "")
+                            .replaceAll(",", "")
+                            .trim();
+
+                    Map<String, Object> menuItem = new HashMap<>();
+                    menuItem.put("dishName", dishName);
+                    menuItem.put("price", cleanPrice);
+                    menuItems.add(menuItem);
+
+                    logger.info("Found menu item: '{}' -> '{}' (cleaned from '{}')", dishName, cleanPrice, rawPrice);
+                } else {
+                    logger.debug("Line didn't match price pattern: '{}'", line);
+                }
+            }
+
+            logger.info("Total menu items found: {}", menuItems.size());
+            logger.info("=== END MENU PARSING ===");
+
+        } catch (Exception e) {
+            logger.error("Error parsing menu response: {}", e.getMessage(), e);
+        }
+
+        return menuItems;
+    }
+
+    /**
+     * Creates an error response with the specified message and HTTP status.
+     *
+     * @param message Error message to include in the response.
+     * @param status HTTP status code for the response.
+     * @return ResponseEntity containing the error response.
+     */
     private ResponseEntity<Map<String, Object>> createErrorResponse(String message, HttpStatus status) {
         Map<String, Object> errorResponse = new HashMap<>();
         errorResponse.put("error", message);
         return ResponseEntity.status(status).body(errorResponse);
     }
 
-    // DownloadedFile helper class
+    /**
+     * Helper class implementing MultipartFile for downloaded files.
+     * Wraps downloaded byte data to be compatible with Spring's MultipartFile interface.
+     */
     private static class DownloadedFile implements MultipartFile {
         private final byte[] data;
         private final String originalFilename;
         private final String contentType;
 
+        /**
+         * Creates a new DownloadedFile instance.
+         *
+         * @param data File data as byte array.
+         * @param originalFilename Original filename of the file.
+         * @param contentType MIME type of the file.
+         */
         public DownloadedFile(byte[] data, String originalFilename, String contentType) {
             this.data = data;
             this.originalFilename = originalFilename;
@@ -407,99 +522,5 @@ public class OcrController {
         @Override public void transferTo(java.io.File dest) throws IOException, IllegalStateException {
             throw new UnsupportedOperationException("transferTo not supported");
         }
-    }
-
-    /**
-     * Parse the menu response and extract dish names and prices as an array
-     */
-    private List<Map<String, Object>> parseMenuResponse(String geminiResponse) {
-        List<Map<String, Object>> menuItems = new ArrayList<>();
-
-        try {
-            if (geminiResponse == null || geminiResponse.trim().isEmpty()) {
-                return menuItems;
-            }
-
-            logger.info("=== PARSING MENU RESPONSE ===");
-            logger.info("Raw response: {}", geminiResponse);
-
-            String response = geminiResponse;
-            String[] lines = response.split("\\r?\\n");
-
-            for (String line : lines) {
-                line = line.trim();
-                if (line.isEmpty()) {
-                    continue;
-                }
-
-                // Skip header lines
-                if (line.toLowerCase().contains("menu") ||
-                        line.toLowerCase().contains("makanan") ||
-                        line.toLowerCase().contains("khas") ||
-                        line.toLowerCase().contains("by ") ||
-                        line.length() < 5) {
-                    continue;
-                }
-
-                // Try to match price patterns - specifically for "Name     Rp Price" format
-                String pricePattern = "(.+?)\\s+(Rp\\s*[\\d,\\.]+)\\s*$";
-                java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(pricePattern, java.util.regex.Pattern.CASE_INSENSITIVE);
-                java.util.regex.Matcher matcher = pattern.matcher(line);
-
-                if (matcher.find()) {
-                    String dishName = matcher.group(1).trim();
-                    String rawPrice = matcher.group(2).trim();
-
-                    // Clean up the dish name (remove excessive whitespace)
-                    dishName = dishName.replaceAll("\\s+", " ").trim();
-
-                    // Skip if dish name is too short
-                    if (dishName.length() < 3) {
-                        continue;
-                    }
-
-                    // Clean up the price: remove "Rp" and dots
-                    String cleanPrice = rawPrice
-                            .replaceAll("(?i)rp\\s*", "") // Remove "Rp" (case insensitive)
-                            .replaceAll("\\.", "")        // Remove dots
-                            .replaceAll(",", "")          // Remove commas (in case there are any)
-                            .trim();
-
-                    Map<String, Object> menuItem = new HashMap<>();
-                    menuItem.put("dishName", dishName);
-                    menuItem.put("price", cleanPrice); // Now stores raw number like "50000"
-                    menuItems.add(menuItem);
-
-                    logger.info("Found menu item: '{}' -> '{}' (cleaned from '{}')", dishName, cleanPrice, rawPrice);
-                } else {
-                    logger.debug("Line didn't match price pattern: '{}'", line);
-                }
-            }
-
-            logger.info("Total menu items found: {}", menuItems.size());
-            logger.info("=== END MENU PARSING ===");
-
-        } catch (Exception e) {
-            logger.error("Error parsing menu response: {}", e.getMessage(), e);
-            // Return empty list on error rather than throwing
-        }
-
-        return menuItems;
-    }
-
-    @GetMapping("/test-menu-parsing")
-    public ResponseEntity<Map<String, Object>> testMenuParsing() {
-        // Use your actual working response
-        String testResponse = "Menu\nMakanan\nKHAS JAWA\n\nRujak cingur     Rp 50.000\nTahu campur      Rp 18.000\nLodho ayam       Rp 10.000\nTahu tek         Rp 13.000\nSoto Betawi      Rp 20.000\nSoto kudus       Rp 30.000\nGudeg            Rp 40.000\nIkan AsapManis   Rp 60.000\n\nMie Jakarta       Rp 15.000\nMie Udang Krispi  Rp 18.000\nNasi Gurih        Rp 10.000\nNasi Goreng Kampung Rp 13.000\nSoto Betawi      Rp 20.000\nBacem            Rp 18.000\nOpor Ayam        Rp 10.000\nIkan AsapManis   Rp 10.000\n\nby dandi rizki";
-
-        List<Map<String, Object>> menuItems = parseMenuResponse(testResponse);
-
-        Map<String, Object> result = new HashMap<>();
-        result.put("documentType", "menu");
-        result.put("success", true);
-        result.put("analysis", menuItems);
-        result.put("originalText", testResponse);
-
-        return ResponseEntity.ok(result);
     }
 }

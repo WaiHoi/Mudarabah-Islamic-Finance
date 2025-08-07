@@ -1,9 +1,9 @@
-costpermeal\controller\CostPerMealController.class
-costpermeal\service\CostCalculationService.class
 costpermeal\dto\CalculatedIngredient.class
 costpermeal\dto\CostCalculationResponse.class
 costpermeal\dto\CostCalculationRequest.class
+costpermeal\CostPerMealController.class
 costpermeal\dto\RecipeIngredient.class
 costpermeal\dto\AvailableIngredient.class
 costpermeal\dto\Product.class
+costpermeal\CostCalculationService.class
 costpermeal\dto\Weight.class
