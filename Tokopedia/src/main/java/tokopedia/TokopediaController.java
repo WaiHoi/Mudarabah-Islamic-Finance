@@ -18,15 +18,53 @@ import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.Semaphore;
 
+/**
+ * REST controller for Tokopedia product search and information extraction.
+ *
+ * <p>This controller provides endpoints for searching products on Tokopedia,
+ * extracting weight information from product names, and calculating price per gram
+ * ratios. It supports both filtered responses with weight extraction and full
+ * raw data responses from the Tokopedia API.</p>
+ *
+ * <p>Key features:</p>
+ * <ul>
+ *   <li>Rate-limited requests to prevent overwhelming Tokopedia's API</li>
+ *   <li>Batch processing of multiple ingredient searches</li>
+ *   <li>Weight extraction and price per gram calculations</li>
+ *   <li>Error handling and graceful degradation</li>
+ *   <li>Health check endpoint for monitoring</li>
+ * </ul>
+ *
+ * @author Generated
+ * @version 1.0
+ * @since 1.0
+ */
 @RestController
 public class TokopediaController {
 
+    /** WebClient for making HTTP requests to Tokopedia API */
     private final WebClient webClient;
+
+    /** Configuration properties for Tokopedia API */
     private final TokopediaApiProperties apiProperties;
+
+    /** JSON object mapper for serialization/deserialization */
     private final ObjectMapper objectMapper;
+
+    /** Weight extraction utility component */
     private final WeightExtractor weightExtractor;
+
+    /** Semaphore to limit concurrent requests (max 2 simultaneous) */
     private final Semaphore requestSemaphore = new Semaphore(2);
 
+    /**
+     * Constructs a new TokopediaController with required dependencies.
+     *
+     * @param webClient configured WebClient for API requests
+     * @param apiProperties Tokopedia API configuration properties
+     * @param objectMapper JSON object mapper
+     * @param weightExtractor component for extracting weight information
+     */
     public TokopediaController(@Qualifier("webClient") WebClient webClient,
                                TokopediaApiProperties apiProperties,
                                ObjectMapper objectMapper,
@@ -38,7 +76,24 @@ public class TokopediaController {
     }
 
     /**
-     * Existing endpoint that returns filtered product fields WITH weight extraction
+     * Search for products with filtered response and weight extraction.
+     *
+     * <p>This endpoint searches for products on Tokopedia and returns filtered
+     * product information including weight extraction and price per gram calculations.
+     * The response includes weight extraction statistics and confidence scores.</p>
+     *
+     * <p>Request body should be a JSON array of ingredient objects:</p>
+     * <pre>
+     * [
+     *   {
+     *     "ingredientName": "Tomato",
+     *     "tokopediaName": "tomat segar"
+     *   }
+     * ]
+     * </pre>
+     *
+     * @param requestBody JSON string containing array of ingredient search requests
+     * @return ResponseEntity containing filtered product data with weight information
      */
     @PostMapping(value = "/tokopedia/search",
             consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.TEXT_PLAIN_VALUE},
@@ -88,7 +143,16 @@ public class TokopediaController {
     }
 
     /**
-     * New endpoint that returns full product response from Tokopedia API (RAW DATA ONLY)
+     * Search for products returning full raw data from Tokopedia API.
+     *
+     * <p>This endpoint returns the complete unfiltered response from Tokopedia's
+     * GraphQL API without any weight extraction or filtering. Useful for debugging
+     * or when full product data is needed.</p>
+     *
+     * <p>Request format is the same as the filtered search endpoint.</p>
+     *
+     * @param requestBody JSON string containing array of ingredient search requests
+     * @return ResponseEntity containing full raw product data from Tokopedia
      */
     @PostMapping(value = "/tokopedia/search/full",
             consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.TEXT_PLAIN_VALUE},
@@ -137,6 +201,17 @@ public class TokopediaController {
                 });
     }
 
+    /**
+     * Performs batch search operations for multiple ingredients.
+     *
+     * <p>Processes each ingredient request sequentially with delays between requests
+     * to avoid rate limiting. Each search is performed independently, and failures
+     * for individual ingredients don't affect the overall batch operation.</p>
+     *
+     * @param ingredientRequests list of ingredient search requests to process
+     * @param applyFiltering whether to apply filtering and weight extraction
+     * @return Mono containing the batch search results
+     */
     private Mono<ResponseEntity<Map<String, Object>>> performBatchSearch(List<IngredientRequest> ingredientRequests, boolean applyFiltering) {
         // Process each ingredient request sequentially with delay to avoid rate limiting
         return Flux.fromIterable(ingredientRequests)
@@ -156,6 +231,16 @@ public class TokopediaController {
                 });
     }
 
+    /**
+     * Performs a single product search on Tokopedia.
+     *
+     * <p>Makes a GraphQL request to Tokopedia's search API with appropriate headers
+     * and parameters. Handles timeouts, retries, and error conditions gracefully.</p>
+     *
+     * @param productName the product name to search for
+     * @param applyFiltering whether to apply filtering to the results
+     * @return Mono containing list of product data maps
+     */
     private Mono<List<Map<String, Object>>> performSingleSearch(String productName, boolean applyFiltering) {
         String requestBody = buildRequestBody(productName);
 
@@ -190,6 +275,13 @@ public class TokopediaController {
                 .onErrorReturn(Collections.emptyList()); // Return empty list on error instead of failing the whole batch
     }
 
+    /**
+     * Creates an ingredient result object combining the original request with search results.
+     *
+     * @param ingredient the original ingredient request
+     * @param products the list of products found for this ingredient
+     * @return Map containing ingredient information and associated products
+     */
     private Map<String, Object> createIngredientResult(IngredientRequest ingredient, List<Map<String, Object>> products) {
         Map<String, Object> result = new HashMap<>();
         result.put("ingredientName", ingredient.getIngredientName());
@@ -200,6 +292,12 @@ public class TokopediaController {
         return result;
     }
 
+    /**
+     * Creates a batch success response for raw data searches (without weight extraction).
+     *
+     * @param allResults list of all ingredient search results
+     * @return Map containing the complete batch response with statistics
+     */
     private Map<String, Object> createBatchSuccessResponse(List<Map<String, Object>> allResults) {
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
@@ -224,7 +322,13 @@ public class TokopediaController {
     }
 
     /**
-     * Enhanced batch response with weight extraction statistics (for filtered endpoint only)
+     * Creates an enhanced batch success response with weight extraction statistics.
+     *
+     * <p>This method is used for filtered endpoint responses and includes detailed
+     * statistics about weight extraction success rates and confidence levels.</p>
+     *
+     * @param allResults list of all ingredient search results
+     * @return Map containing the complete batch response with weight statistics
      */
     private Map<String, Object> createBatchSuccessResponseWithWeights(List<Map<String, Object>> allResults) {
         Map<String, Object> response = new HashMap<>();
@@ -285,6 +389,15 @@ public class TokopediaController {
         return response;
     }
 
+    /**
+     * Builds the GraphQL request body for Tokopedia product search.
+     *
+     * <p>Creates a properly formatted GraphQL query with the specified product name
+     * and all necessary parameters for Tokopedia's SearchProductV5Query operation.</p>
+     *
+     * @param productName the product name to search for
+     * @return JSON string containing the complete GraphQL request
+     */
     private String buildRequestBody(String productName) {
         String query = "query SearchProductV5Query($params: String!) { " +
                 "searchProductV5(params: $params) { " +
@@ -417,6 +530,16 @@ public class TokopediaController {
         );
     }
 
+    /**
+     * Parses the raw GraphQL response from Tokopedia API.
+     *
+     * <p>Extracts product information from Tokopedia's GraphQL response format,
+     * handling various response structures and error conditions. Returns only
+     * the first product from the search results.</p>
+     *
+     * @param responseStr the raw JSON response string from Tokopedia
+     * @return List of product data maps (typically containing 0 or 1 product)
+     */
     private List<Map<String, Object>> parseResponse(String responseStr) {
         List<Map<String, Object>> products = new ArrayList<>();
 
@@ -454,7 +577,14 @@ public class TokopediaController {
     }
 
     /**
-     * Enhanced filter method that includes weight extraction
+     * Filters and enhances product data with weight extraction.
+     *
+     * <p>Takes the full product data from Tokopedia and extracts only the relevant
+     * fields, while adding weight information and price per gram calculations.
+     * This method is the core of the value-added processing for the filtered endpoint.</p>
+     *
+     * @param fullProducts list of full product data maps from Tokopedia
+     * @return list of filtered and enhanced product data maps
      */
     private List<Map<String, Object>> filterProductFields(List<Map<String, Object>> fullProducts) {
         List<Map<String, Object>> filteredProducts = new ArrayList<>();
@@ -511,6 +641,12 @@ public class TokopediaController {
         return filteredProducts;
     }
 
+    /**
+     * Creates an error response map for failed requests.
+     *
+     * @param error the throwable that caused the error
+     * @return Map containing error information and metadata
+     */
     private Map<String, Object> createErrorResponse(Throwable error) {
         Map<String, Object> response = new HashMap<>();
         response.put("success", false);
@@ -527,6 +663,14 @@ public class TokopediaController {
         return response;
     }
 
+    /**
+     * Health check endpoint for monitoring application status.
+     *
+     * <p>Returns the current status of the application including the number
+     * of available request slots in the semaphore for rate limiting monitoring.</p>
+     *
+     * @return ResponseEntity containing health status information
+     */
     @GetMapping("/health")
     public ResponseEntity<Map<String, Object>> healthCheck() {
         Map<String, Object> health = new HashMap<>();
@@ -536,36 +680,82 @@ public class TokopediaController {
         return ResponseEntity.ok(health);
     }
 
-    // New request class for ingredient objects
+    /**
+     * Request class for ingredient search operations.
+     *
+     * <p>Represents a single ingredient search request containing both the
+     * human-readable ingredient name and the corresponding search term
+     * optimized for Tokopedia's search algorithm.</p>
+     */
     public static class IngredientRequest {
+
+        /** Human-readable name of the ingredient */
         private String ingredientName;
+
+        /** Tokopedia-optimized search term for this ingredient */
         private String tokopediaName;
 
+        /**
+         * Gets the ingredient name.
+         *
+         * @return the human-readable ingredient name
+         */
         public String getIngredientName() {
             return ingredientName;
         }
 
+        /**
+         * Sets the ingredient name.
+         *
+         * @param ingredientName the human-readable ingredient name to set
+         */
         public void setIngredientName(String ingredientName) {
             this.ingredientName = ingredientName;
         }
 
+        /**
+         * Gets the Tokopedia search name.
+         *
+         * @return the Tokopedia-optimized search term
+         */
         public String getTokopediaName() {
             return tokopediaName;
         }
 
+        /**
+         * Sets the Tokopedia search name.
+         *
+         * @param tokopediaName the Tokopedia-optimized search term to set
+         */
         public void setTokopediaName(String tokopediaName) {
             this.tokopediaName = tokopediaName;
         }
     }
 
-    // Keep the old ProductSearchRequest for backward compatibility if needed
+    /**
+     * Legacy request class for backward compatibility.
+     *
+     * @deprecated Use {@link IngredientRequest} instead for new implementations
+     */
     public static class ProductSearchRequest {
+
+        /** The product name to search for */
         private String productName;
 
+        /**
+         * Gets the product name.
+         *
+         * @return the product name
+         */
         public String getProductName() {
             return productName;
         }
 
+        /**
+         * Sets the product name.
+         *
+         * @param productName the product name to set
+         */
         public void setProductName(String productName) {
             this.productName = productName;
         }

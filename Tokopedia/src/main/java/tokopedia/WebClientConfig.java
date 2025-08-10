@@ -14,9 +14,46 @@ import reactor.netty.resources.ConnectionProvider;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Configuration class for WebClient setup optimized for Tokopedia API integration.
+ *
+ * <p>This configuration creates a customized WebClient bean specifically tuned for
+ * communication with Tokopedia's GraphQL API. It includes conservative connection
+ * pooling, appropriate timeouts, browser-like headers, and comprehensive logging
+ * and error handling.</p>
+ *
+ * <p>Key optimizations:</p>
+ * <ul>
+ *   <li>Conservative connection limits to avoid overwhelming Tokopedia's servers</li>
+ *   <li>Browser-compatible headers to satisfy CORS requirements</li>
+ *   <li>Comprehensive timeout configuration for reliability</li>
+ *   <li>Request/response logging for debugging</li>
+ *   <li>Enhanced error handling with contextual hints</li>
+ * </ul>
+ *
+ * @author Generated
+ * @version 1.0
+ * @since 1.0
+ */
 @Configuration
 public class WebClientConfig {
 
+    /**
+     * Creates and configures a WebClient bean optimized for Tokopedia API communication.
+     *
+     * <p>The WebClient is configured with:</p>
+     * <ul>
+     *   <li>Conservative connection pooling (max 3 connections)</li>
+     *   <li>Browser-like headers for CORS compliance</li>
+     *   <li>Appropriate timeouts for reliable operation</li>
+     *   <li>Compression and redirect support</li>
+     *   <li>Request/response logging for debugging</li>
+     *   <li>Enhanced error handling</li>
+     * </ul>
+     *
+     * @param properties Tokopedia API configuration properties containing base URL
+     * @return configured WebClient instance for Tokopedia API requests
+     */
     @Bean
     public WebClient webClient(TokopediaApiProperties properties) {
 
@@ -72,7 +109,15 @@ public class WebClientConfig {
                 .build();
     }
 
-    // Log outgoing requests for debugging
+    /**
+     * Creates an exchange filter function for logging outgoing HTTP requests.
+     *
+     * <p>Logs the HTTP method, URL, and headers for each outgoing request.
+     * Useful for debugging API communication issues and verifying that
+     * requests are formatted correctly for Tokopedia's requirements.</p>
+     *
+     * @return ExchangeFilterFunction that logs request details
+     */
     private ExchangeFilterFunction logRequest() {
         return ExchangeFilterFunction.ofRequestProcessor(clientRequest -> {
             System.out.println("🌐 REQUEST: " + clientRequest.method() + " " + clientRequest.url());
@@ -81,7 +126,15 @@ public class WebClientConfig {
         });
     }
 
-    // Log incoming responses for debugging
+    /**
+     * Creates an exchange filter function for logging incoming HTTP responses.
+     *
+     * <p>Logs the HTTP status code and response headers for each incoming response.
+     * Helps with debugging API communication and understanding Tokopedia's
+     * response patterns.</p>
+     *
+     * @return ExchangeFilterFunction that logs response details
+     */
     private ExchangeFilterFunction logResponse() {
         return ExchangeFilterFunction.ofResponseProcessor(clientResponse -> {
             System.out.println("📥 RESPONSE: " + clientResponse.statusCode());
@@ -90,7 +143,23 @@ public class WebClientConfig {
         });
     }
 
-    // Enhanced error handling
+    /**
+     * Creates an enhanced error handling filter function.
+     *
+     * <p>Provides detailed error logging and contextual hints for common
+     * error scenarios when communicating with Tokopedia's API. This includes
+     * detection of specific error patterns like CORS issues, rate limiting,
+     * and schema validation errors.</p>
+     *
+     * <p>Common error patterns detected:</p>
+     * <ul>
+     *   <li>GraphQL schema validation failures</li>
+     *   <li>CORS policy violations</li>
+     *   <li>Rate limiting responses</li>
+     * </ul>
+     *
+     * @return ExchangeFilterFunction that handles and logs errors with contextual hints
+     */
     private ExchangeFilterFunction handleErrors() {
         return ExchangeFilterFunction.ofResponseProcessor(clientResponse -> {
             if (clientResponse.statusCode().isError()) {
