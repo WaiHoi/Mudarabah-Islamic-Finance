@@ -1,14 +1,14 @@
 package locationanalyzer.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Configuration;
 import lombok.Data;
 
 /**
  * Configuration properties for the Location Analyzer service.
  * All settings are flattened for simplicity and easier management.
  */
-@Component
+@Configuration
 @ConfigurationProperties(prefix = "location-analyzer")
 @Data
 public class LocationAnalyzerProperties {

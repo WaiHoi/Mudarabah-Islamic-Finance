@@ -91,24 +91,3 @@ public class GlobalExceptionHandler {
         );
     }
 }
-
-// Custom Exceptions
-class LocationAnalysisException extends RuntimeException {
-    public LocationAnalysisException(String message) {
-        super(message);
-    }
-
-    public LocationAnalysisException(String message, Throwable cause) {
-        super(message, cause);
-    }
-}
-
-class ExternalServiceException extends RuntimeException {
-    public ExternalServiceException(String message) {
-        super(message);
-    }
-
-    public ExternalServiceException(String message, Throwable cause) {
-        super(message, cause);
-    }
-}

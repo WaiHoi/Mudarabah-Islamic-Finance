@@ -12,6 +12,7 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
         "geminianalysis",
         "ingredientspermeal",
         "ingredienttojson",
+        "locationanalyzer",
         "ocr",
         "restaurantanalyzer",
         "tokopedia",
