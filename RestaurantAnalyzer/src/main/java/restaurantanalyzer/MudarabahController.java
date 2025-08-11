@@ -7,14 +7,34 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST Controller for restaurant analysis operations.
+ * Provides endpoints for analyzing restaurants from Google Maps URLs
+ * and returning comprehensive analysis results including halal status and chef evaluation.
+ *
+ * @author Restaurant Analyzer Team
+ * @version 1.0
+ * @since 1.0
+ */
 @RestController
 @RequestMapping("/restaurantAnalyzer")
 @CrossOrigin(origins = "*")
 public class MudarabahController {
 
+    /**
+     * Service for performing restaurant analysis operations.
+     */
     @Autowired
     private RestaurantAnalysisService restaurantAnalysisService;
 
+    /**
+     * Analyzes a restaurant from a Google Maps URL.
+     * Performs comprehensive analysis including place details extraction,
+     * halal status evaluation, and chef complexity assessment.
+     *
+     * @param request The analysis request containing the Google Maps URL
+     * @return ResponseEntity containing the analysis result or error information
+     */
     @PostMapping("/analyze")
     public ResponseEntity<RestaurantAnalysisResult> analyzeRestaurant(@RequestBody RestaurantAnalysisRequest request) {
         try {
@@ -51,6 +71,11 @@ public class MudarabahController {
         }
     }
 
+    /**
+     * Health check endpoint to verify API availability.
+     *
+     * @return ResponseEntity with success message if the API is running
+     */
     @GetMapping("/health")
     public ResponseEntity<String> healthCheck() {
         return ResponseEntity.ok("Restaurant Analyzer API is running");

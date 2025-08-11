@@ -10,42 +10,49 @@
     {
       "name": "location-analyzer.aggressive-market-share",
       "type": "java.lang.Double",
+      "description": "Aggressive market share estimate (20%)",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 0.2
     },
     {
       "name": "location-analyzer.business-center-employees",
       "type": "java.lang.Integer",
+      "description": "Estimated employees in business center",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 100
     },
     {
       "name": "location-analyzer.conservative-market-share",
       "type": "java.lang.Double",
+      "description": "Conservative market share estimate (5%)",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 0.05
     },
     {
       "name": "location-analyzer.corporate-headquarters-employees",
       "type": "java.lang.Integer",
+      "description": "Estimated employees in corporate headquarters",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 500
     },
     {
       "name": "location-analyzer.coworking-space-employees",
       "type": "java.lang.Integer",
+      "description": "Estimated employees in coworking space",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 30
     },
     {
       "name": "location-analyzer.default-radius-km",
       "type": "java.lang.Double",
+      "description": "Default search radius in kilometers",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 2
     },
     {
       "name": "location-analyzer.food-keywords",
       "type": "java.lang.String",
+      "description": "Comma-separated food establishment search keywords",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": "restaurant,cafe,catering service,food delivery,warung,rumah makan,fast food,restoran"
     },
@@ -57,101 +64,118 @@
     {
       "name": "location-analyzer.google-maps-api-key",
       "type": "java.lang.String",
+      "description": "Google Maps API key for authentication",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties"
     },
     {
       "name": "location-analyzer.google-maps-base-url",
       "type": "java.lang.String",
+      "description": "Base URL for Google Maps API",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": "https:\/\/maps.googleapis.com\/maps\/api"
     },
     {
       "name": "location-analyzer.google-maps-connect-timeout-seconds",
       "type": "java.lang.Integer",
+      "description": "Connection timeout in seconds",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 15
     },
     {
       "name": "location-analyzer.google-maps-enable-request-logging",
       "type": "java.lang.Boolean",
+      "description": "Enable request logging flag",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": false
     },
     {
       "name": "location-analyzer.google-maps-max-connections",
       "type": "java.lang.Integer",
+      "description": "Maximum concurrent connections",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 5
     },
     {
       "name": "location-analyzer.google-maps-max-idle-time-seconds",
       "type": "java.lang.Integer",
+      "description": "Connection idle time in seconds",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 30
     },
     {
       "name": "location-analyzer.google-maps-timeout-seconds",
       "type": "java.lang.Integer",
+      "description": "Request timeout in seconds",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 30
     },
     {
       "name": "location-analyzer.high-potential-threshold",
       "type": "java.lang.Integer",
+      "description": "High market potential threshold (1000 employees)",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 1000
     },
     {
       "name": "location-analyzer.high-saturation-threshold",
       "type": "java.lang.Double",
+      "description": "High competition saturation threshold (30%)",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 0.3
     },
     {
       "name": "location-analyzer.large-office-employees",
       "type": "java.lang.Integer",
+      "description": "Estimated employees in large office",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 200
     },
     {
       "name": "location-analyzer.max-radius-km",
       "type": "java.lang.Double",
+      "description": "Maximum search radius in kilometers",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 10
     },
     {
       "name": "location-analyzer.meal-participation-rate",
       "type": "java.lang.Double",
+      "description": "Percentage of employees who eat lunch out (0.6 = 60%)",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 0.6
     },
     {
       "name": "location-analyzer.medium-office-employees",
       "type": "java.lang.Integer",
+      "description": "Estimated employees in medium office",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 50
     },
     {
       "name": "location-analyzer.medium-potential-threshold",
       "type": "java.lang.Integer",
+      "description": "Medium market potential threshold (300 employees)",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 300
     },
     {
       "name": "location-analyzer.medium-saturation-threshold",
       "type": "java.lang.Double",
+      "description": "Medium competition saturation threshold (10%)",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 0.1
     },
     {
       "name": "location-analyzer.moderate-market-share",
       "type": "java.lang.Double",
+      "description": "Moderate market share estimate (10%)",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 0.1
     },
     {
       "name": "location-analyzer.office-keywords",
       "type": "java.lang.String",
+      "description": "Comma-separated office search keywords",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": "office,corporate office,business center,coworking space,headquarters,company building,kantor"
     },
@@ -163,36 +187,42 @@
     {
       "name": "location-analyzer.recommended-target-rate",
       "type": "java.lang.Double",
+      "description": "Recommended target market share (0.15 = 15%)",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 0.15
     },
     {
       "name": "location-analyzer.small-office-employees",
       "type": "java.lang.Integer",
+      "description": "Estimated employees in small office",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 15
     },
     {
       "name": "location-analyzer.web-client-enable-logging",
       "type": "java.lang.Boolean",
+      "description": "Enable WebClient logging",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": true
     },
     {
       "name": "location-analyzer.web-client-max-in-memory-size",
       "type": "java.lang.Integer",
+      "description": "Maximum in-memory size for responses (2MB default)",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 2097152
     },
     {
       "name": "location-analyzer.web-client-max-retries",
       "type": "java.lang.Integer",
+      "description": "Maximum retry attempts",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 3
     },
     {
       "name": "location-analyzer.web-client-retry-delay-seconds",
       "type": "java.lang.Integer",
+      "description": "Retry delay in seconds",
       "sourceType": "locationanalyzer.config.LocationAnalyzerProperties",
       "defaultValue": 2
     }

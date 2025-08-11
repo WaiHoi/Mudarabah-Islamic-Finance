@@ -9,7 +9,6 @@ locationanalyzer\config\LocationAnalyzerWebClientConfig.class
 locationanalyzer\dto\GoogleLocation.class
 locationanalyzer\dto\GoogleGeometry.class
 locationanalyzer\dto\ErrorResponse.class
-locationanalyzer\controller\TestController.class
 locationanalyzer\service\GoogleMapsService.class
 locationanalyzer\service\analyzer\OfficeAnalyzer.class
 locationanalyzer\service\DistanceCalculationService.class

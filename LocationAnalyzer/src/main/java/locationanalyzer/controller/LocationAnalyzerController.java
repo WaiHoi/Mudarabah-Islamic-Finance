@@ -10,6 +10,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
+/**
+ * REST controller for location analysis operations.
+ * Provides endpoints for analyzing market potential in specific geographic areas.
+ */
 @RestController
 @RequestMapping("/locationAnalyzer")
 @Slf4j
@@ -22,6 +26,12 @@ public class LocationAnalyzerController {
 
     private final LocationAnalysisService locationAnalysisService;
 
+    /**
+     * Analyzes market potential for a given location and radius.
+     *
+     * @param request location analysis request with coordinates and radius
+     * @return reactive response with comprehensive market analysis
+     */
     @PostMapping("/analyze")
     public Mono<ResponseEntity<LocationAnalysisResponse>> analyzeLocation(
             @Valid @RequestBody LocationAnalysisRequest request) {
@@ -31,7 +41,6 @@ public class LocationAnalyzerController {
 
         return locationAnalysisService.analyzeLocation(request)
                 .map(response -> {
-                    // Updated to access fields directly instead of through getOfficeAnalysis()
                     log.info("Location analysis completed successfully. Found {} offices, {} total employees",
                             response.getTotalOffices(),
                             response.getTotalEstimatedEmployees());
@@ -40,6 +49,11 @@ public class LocationAnalyzerController {
                 .doOnError(error -> log.error("Error during location analysis: {}", error.getMessage()));
     }
 
+    /**
+     * Health check endpoint to verify service availability.
+     *
+     * @return simple status message
+     */
     @GetMapping("/health")
     public ResponseEntity<String> healthCheck() {
         return ResponseEntity.ok("Location Analyzer API is running");

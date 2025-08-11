@@ -10,15 +10,24 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeoutException;
 
+/**
+ * Global exception handler for the Location Analyzer API.
+ * Converts various exceptions into consistent error responses.
+ */
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
 
+    /**
+     * Handles validation failures from request DTOs.
+     *
+     * @param e validation exception
+     * @return formatted error response with validation details
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException e) {
         Map<String, String> errors = new HashMap<>();
@@ -36,6 +45,12 @@ public class GlobalExceptionHandler {
         );
     }
 
+    /**
+     * Handles location analysis specific errors.
+     *
+     * @param e location analysis exception
+     * @return error response with 422 status
+     */
     @ExceptionHandler(LocationAnalysisException.class)
     public ResponseEntity<ErrorResponse> handleLocationAnalysisException(LocationAnalysisException e) {
         log.error("Location analysis error: {}", e.getMessage(), e);
@@ -45,6 +60,12 @@ public class GlobalExceptionHandler {
         );
     }
 
+    /**
+     * Handles external service communication errors.
+     *
+     * @param e external service exception
+     * @return error response with 503 status
+     */
     @ExceptionHandler(ExternalServiceException.class)
     public ResponseEntity<ErrorResponse> handleExternalServiceException(ExternalServiceException e) {
         log.error("External service error: {}", e.getMessage(), e);
@@ -54,6 +75,12 @@ public class GlobalExceptionHandler {
         );
     }
 
+    /**
+     * Handles WebClient communication errors (HTTP client issues).
+     *
+     * @param e WebClient exception
+     * @return appropriate error response based on exception type
+     */
     @ExceptionHandler({WebClientResponseException.class, WebClientRequestException.class})
     public ResponseEntity<ErrorResponse> handleWebClientException(Exception e) {
         log.error("External API error: {}", e.getMessage(), e);
@@ -72,6 +99,12 @@ public class GlobalExceptionHandler {
         );
     }
 
+    /**
+     * Handles request timeout errors.
+     *
+     * @param e timeout exception
+     * @return error response with 408 status
+     */
     @ExceptionHandler(TimeoutException.class)
     public ResponseEntity<ErrorResponse> handleTimeoutException(TimeoutException e) {
         log.error("Timeout error: {}", e.getMessage(), e);
@@ -81,6 +114,12 @@ public class GlobalExceptionHandler {
         );
     }
 
+    /**
+     * Handles all other unexpected exceptions.
+     *
+     * @param e generic exception
+     * @return generic error response with 500 status
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(Exception e) {
         log.error("Unexpected error occurred", e);

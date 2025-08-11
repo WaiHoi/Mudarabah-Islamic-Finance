@@ -10,13 +10,43 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
+/**
+ * Utility class for HTTP operations and request handling.
+ * Provides standardized methods for making HTTP requests and reading responses.
+ *
+ * @author Restaurant Analyzer Team
+ * @version 1.0
+ * @since 1.0
+ */
 public class HttpUtils {
 
+    /**
+     * Logger for HTTP operations.
+     */
     private static final Logger logger = LoggerFactory.getLogger(HttpUtils.class);
+
+    /**
+     * User agent string for HTTP requests.
+     */
     private static final String USER_AGENT = "Mozilla/5.0 (compatible; Restaurant-Analyzer/1.0)";
+
+    /**
+     * Connection timeout in milliseconds.
+     */
     private static final int CONNECT_TIMEOUT = 15000;
+
+    /**
+     * Read timeout in milliseconds.
+     */
     private static final int READ_TIMEOUT = 15000;
 
+    /**
+     * Makes an HTTP GET request to the specified URL.
+     * Includes proper timeout settings and user agent header.
+     *
+     * @param requestUrl The URL to make the request to
+     * @return The response body as a string, or null if the request fails
+     */
     public static String makeHttpRequest(String requestUrl) {
         try {
             URL url = new URL(requestUrl);
@@ -42,6 +72,13 @@ public class HttpUtils {
         }
     }
 
+    /**
+     * Reads the response from an InputStream and returns it as a string.
+     * Uses UTF-8 encoding and properly closes the stream.
+     *
+     * @param inputStream The InputStream to read from
+     * @return The response content as a string, or null if reading fails
+     */
     public static String readResponse(InputStream inputStream) {
         if (inputStream == null) return null;
 

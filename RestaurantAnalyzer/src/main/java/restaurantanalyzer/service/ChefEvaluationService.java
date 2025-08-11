@@ -13,16 +13,45 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Service for evaluating the complexity of chef skills and culinary requirements
+ * at a restaurant. Analyzes reviews, editorial summaries, and price levels to
+ * determine the skill level required for chefs working at the establishment.
+ *
+ * @author Restaurant Analyzer Team
+ * @version 1.0
+ * @since 1.0
+ */
 @Service
 public class ChefEvaluationService {
 
+    /**
+     * Logger for chef evaluation operations.
+     */
     private static final Logger logger = LoggerFactory.getLogger(ChefEvaluationService.class);
+
+    /**
+     * Client for making AI analysis requests.
+     */
     private final GeminiAiClient geminiClient;
 
+    /**
+     * Constructor that initializes the service with AI client dependency.
+     *
+     * @param geminiClient The Gemini AI client for performing analysis
+     */
     public ChefEvaluationService(GeminiAiClient geminiClient) {
         this.geminiClient = geminiClient;
     }
 
+    /**
+     * Evaluates the complexity of chef skills required at a restaurant.
+     * Uses AI analysis of reviews and restaurant data to determine skill requirements,
+     * cooking techniques, and chef experience level needed.
+     *
+     * @param placeDetails Complete restaurant information including reviews and details
+     * @return ChefEvaluationInfo containing complexity analysis and skill requirements
+     */
     public ChefEvaluationInfo evaluateChefComplexity(PlaceDetails placeDetails) {
         String reviewText = collectReviewText(placeDetails);
 
@@ -45,6 +74,12 @@ public class ChefEvaluationService {
         return createBasicEvaluation(placeDetails.getPriceLevel());
     }
 
+    /**
+     * Collects and concatenates all review text from the place details.
+     *
+     * @param placeDetails The restaurant details containing reviews
+     * @return Concatenated review text, or empty string if no reviews available
+     */
     private String collectReviewText(PlaceDetails placeDetails) {
         if (placeDetails.getReviews() == null || placeDetails.getReviews().isEmpty()) {
             return "";
@@ -59,6 +94,14 @@ public class ChefEvaluationService {
         return text.toString().trim();
     }
 
+    /**
+     * Parses the AI analysis response into a structured ChefEvaluationInfo object.
+     * Extracts complexity scores, required skills, cooking techniques, and other
+     * evaluation metrics from the formatted AI response.
+     *
+     * @param response The formatted response from the AI analysis
+     * @return ChefEvaluationInfo containing parsed evaluation data
+     */
     private ChefEvaluationInfo parseAiAnalysis(String response) {
         String overallComplexity = TextAnalysisUtils.extractField(response, "COMPLEXITY", "Medium");
         double complexityScore = parseComplexityScore(TextAnalysisUtils.extractField(response, "SCORE", "5.0"));
@@ -81,6 +124,12 @@ public class ChefEvaluationService {
         return evaluation;
     }
 
+    /**
+     * Parses a complexity score from text, handling various formats.
+     *
+     * @param scoreText The score text to parse (may contain non-numeric characters)
+     * @return The parsed score as a double, or 5.0 as default for medium complexity
+     */
     private double parseComplexityScore(String scoreText) {
         try {
             return Double.parseDouble(scoreText.replaceAll("[^0-9.]", ""));
@@ -89,6 +138,13 @@ public class ChefEvaluationService {
         }
     }
 
+    /**
+     * Parses a comma-separated list field from the AI response.
+     *
+     * @param response The full AI response text
+     * @param fieldName The name of the field containing the list
+     * @return List of parsed string values, empty list if field not found
+     */
     private List<String> parseListField(String response, String fieldName) {
         String listText = TextAnalysisUtils.extractField(response, fieldName, "");
         if (listText.isEmpty()) {
@@ -101,6 +157,13 @@ public class ChefEvaluationService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Creates a basic evaluation based solely on restaurant price level.
+     * Used as a fallback when AI analysis is unavailable.
+     *
+     * @param priceLevel The restaurant's price level (0-4)
+     * @return ChefEvaluationInfo with basic evaluation based on price level
+     */
     private ChefEvaluationInfo createBasicEvaluation(int priceLevel) {
         String complexity;
         double score;

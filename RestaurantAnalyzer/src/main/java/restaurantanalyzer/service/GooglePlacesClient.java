@@ -12,15 +12,40 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Client service for interacting with Google Places API.
+ * Handles fetching restaurant details, reviews, and place information
+ * using various identification methods including place IDs and coordinates.
+ *
+ * @author Restaurant Analyzer Team
+ * @version 1.0
+ * @since 1.0
+ */
 @Service
 public class GooglePlacesClient {
 
+    /**
+     * Configuration containing API keys and endpoints.
+     */
     private final ApiConfig config;
 
+    /**
+     * Constructor that initializes the client with API configuration.
+     *
+     * @param config The API configuration containing keys and endpoints
+     */
     public GooglePlacesClient(ApiConfig config) {
         this.config = config;
     }
 
+    /**
+     * Fetches comprehensive place details using a place ID or coordinates.
+     * Handles multiple identification formats including direct place IDs
+     * and coordinate-based lookups for Places API compatibility.
+     *
+     * @param placeId The place identifier (place ID or coordinates in format "COORDINATES:lat,lng")
+     * @return PlaceDetails object containing all restaurant information, or null if fetch fails
+     */
     public PlaceDetails getPlaceDetails(String placeId) {
         try {
             System.out.println("🔍 Fetching place details for Place ID: " + placeId);
@@ -57,6 +82,14 @@ public class GooglePlacesClient {
         }
     }
 
+    /**
+     * Finds a place using geographic coordinates.
+     * Uses Google Places Nearby Search API to find restaurants near the specified location.
+     *
+     * @param lat Latitude coordinate
+     * @param lng Longitude coordinate
+     * @return PlaceDetails for the nearest restaurant, or null if none found
+     */
     private PlaceDetails getPlaceByCoordinates(double lat, double lng) {
         try {
             System.out.println("🔍 Searching by coordinates: " + lat + ", " + lng);
@@ -99,6 +132,13 @@ public class GooglePlacesClient {
         }
     }
 
+    /**
+     * Fetches detailed place information using a validated place ID.
+     * Requests comprehensive data including reviews, photos, and operational details.
+     *
+     * @param validPlaceId A verified Google Places API place ID
+     * @return PlaceDetails with complete restaurant information, or null if fetch fails
+     */
     private PlaceDetails getPlaceDetailsWithValidId(String validPlaceId) {
         try {
             String requestUrl = ApiConfig.PLACES_API_DETAILS_URL + "?place_id=" + validPlaceId +
@@ -122,6 +162,12 @@ public class GooglePlacesClient {
         return null;
     }
 
+    /**
+     * Attempts to fetch place details using a place ID directly.
+     *
+     * @param placeId The place ID to try
+     * @return PlaceDetails if successful, null otherwise
+     */
     private PlaceDetails tryDirectPlaceId(String placeId) {
         try {
             String requestUrl = ApiConfig.PLACES_API_DETAILS_URL + "?place_id=" + placeId +
@@ -149,6 +195,14 @@ public class GooglePlacesClient {
         }
     }
 
+    /**
+     * Finds a place ID using coordinates with the Nearby Search API.
+     * Used as an alternative identification method when direct place IDs are unavailable.
+     *
+     * @param lat Latitude coordinate
+     * @param lng Longitude coordinate
+     * @return Place ID of the nearest restaurant, or null if none found
+     */
     public String findPlaceIdByCoordinates(double lat, double lng) {
         try {
             String requestUrl = ApiConfig.PLACES_API_NEARBYSEARCH_URL +
@@ -196,6 +250,14 @@ public class GooglePlacesClient {
         }
     }
 
+    /**
+     * Parses a Google Places API JSON response into a PlaceDetails object.
+     * Extracts all relevant restaurant information including ratings, reviews, and contact details.
+     *
+     * @param jsonResponse The raw JSON response from Google Places API
+     * @param placeId The place ID associated with this response
+     * @return Fully populated PlaceDetails object
+     */
     private PlaceDetails parsePlaceDetails(String jsonResponse, String placeId) {
         PlaceDetails details = new PlaceDetails(placeId, JsonUtils.extractJsonString(jsonResponse, "name", "Unknown Shop"));
 
@@ -215,6 +277,13 @@ public class GooglePlacesClient {
         return details;
     }
 
+    /**
+     * Parses customer reviews from the Google Places API response.
+     * Extracts review text, ratings, authors, and timestamps.
+     *
+     * @param jsonResponse The JSON response containing review data
+     * @return List of Review objects parsed from the response
+     */
     private List<Review> parseReviews(String jsonResponse) {
         List<Review> reviews = new ArrayList<>();
 
@@ -242,6 +311,12 @@ public class GooglePlacesClient {
         return reviews;
     }
 
+    /**
+     * Parses a single review object from JSON data.
+     *
+     * @param reviewJson JSON string containing individual review data
+     * @return Review object if parsing successful, null otherwise
+     */
     private Review parseIndividualReview(String reviewJson) {
         try {
             String text = JsonUtils.extractJsonString(reviewJson, "text", "");

@@ -7,23 +7,55 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+/**
+ * Main orchestration service for restaurant analysis operations.
+ * Coordinates the complete analysis workflow including URL parsing,
+ * place details retrieval, halal analysis, and chef evaluation.
+ *
+ * @author Restaurant Analyzer Team
+ * @version 1.0
+ * @since 1.0
+ */
 @Service
 public class RestaurantAnalysisService {
 
+    /**
+     * Logger for restaurant analysis operations.
+     */
     private static final Logger logger = LoggerFactory.getLogger(RestaurantAnalysisService.class);
 
+    /**
+     * Service for parsing Google Maps URLs and extracting place identifiers.
+     */
     @Autowired
     private GoogleMapsUrlParser urlParser;
 
+    /**
+     * Client for fetching place details from Google Places API.
+     */
     @Autowired
     private GooglePlacesClient placesClient;
 
+    /**
+     * Service for analyzing halal status and cuisine type.
+     */
     @Autowired
     private HalalAnalyzer halalAnalyzer;
 
+    /**
+     * Service for evaluating chef complexity and skill requirements.
+     */
     @Autowired
     private ChefEvaluationService chefEvaluationService;
 
+    /**
+     * Performs comprehensive analysis of a restaurant from a Google Maps URL.
+     * Orchestrates the complete workflow: URL parsing, place details fetching,
+     * halal status analysis, and chef complexity evaluation.
+     *
+     * @param googleMapsUrl The Google Maps URL of the restaurant to analyze
+     * @return RestaurantAnalysisResult containing all analysis results or error information
+     */
     public RestaurantAnalysisResult analyzeRestaurant(String googleMapsUrl) {
         RestaurantAnalysisResult result = new RestaurantAnalysisResult();
 
@@ -65,6 +97,12 @@ public class RestaurantAnalysisService {
         }
     }
 
+    /**
+     * Creates an error result object for failed analysis operations.
+     *
+     * @param message The error message describing what went wrong
+     * @return RestaurantAnalysisResult marked as failed with the error message
+     */
     private RestaurantAnalysisResult createErrorResult(String message) {
         RestaurantAnalysisResult result = new RestaurantAnalysisResult();
         result.setSuccess(false);

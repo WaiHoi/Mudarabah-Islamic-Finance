@@ -6,15 +6,18 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.time.Duration;
 
 /**
- * Simplified WebClient configuration for Google Maps API integration.
- * Reduces complexity while maintaining essential functionality.
+ * WebClient configuration for Google Maps API integration.
+ * Provides optimized HTTP client with timeouts and compression.
  */
 @Configuration
 public class LocationAnalyzerWebClientConfig {
 
     /**
-     * Creates a WebClient specifically configured for Google Maps API calls.
-     * Includes timeout, compression, and basic error handling.
+     * Creates configured WebClient for Google Maps API calls.
+     *
+     * @param webClientBuilder Spring's WebClient builder
+     * @param properties application configuration properties
+     * @return configured WebClient instance
      */
     @Bean("googleMapsWebClient")
     public WebClient googleMapsWebClient(WebClient.Builder webClientBuilder,

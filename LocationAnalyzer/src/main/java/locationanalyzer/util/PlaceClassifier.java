@@ -2,19 +2,18 @@ package locationanalyzer.util;
 
 import locationanalyzer.dto.GooglePlace;
 import org.springframework.stereotype.Component;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Unified classifier for categorizing Google Places data.
- * Handles both office types and food establishment classification.
+ * Utility for classifying Google Places into specific business categories.
+ * Provides cuisine, office type, and food establishment classification.
  */
 @Component
 public class PlaceClassifier {
 
-    // Cuisine classification mappings
+    /** Cuisine classification mappings based on keywords */
     private static final Map<String, List<String>> CUISINE_KEYWORDS = Map.of(
             "Indonesian", Arrays.asList("warung", "rumah makan", "nasi", "sate", "gado-gado", "rendang", "padang"),
             "Chinese", Arrays.asList("chinese", "dimsum", "bakmi", "kwetiau"),
@@ -25,10 +24,12 @@ public class PlaceClassifier {
             "Indian", Arrays.asList("indian", "curry", "biryani")
     );
 
+    /** Keywords for identifying fast food establishments */
     private static final List<String> FAST_FOOD_KEYWORDS = Arrays.asList("kfc", "mcd", "burger", "pizza");
 
     /**
-     * Determines the cuisine type based on place name and types.
+     * Classifies cuisine type based on place name analysis.
+     *
      * @param place Google Place object to classify
      * @return cuisine type or "Mixed/Other" if unclassified
      */
@@ -44,6 +45,7 @@ public class PlaceClassifier {
 
     /**
      * Classifies office building type based on name and characteristics.
+     *
      * @param place Google Place object to classify
      * @return office type classification
      */
@@ -64,9 +66,10 @@ public class PlaceClassifier {
     }
 
     /**
-     * Classifies food establishment type based on Google Place types and name.
+     * Classifies food establishment type based on Google Place types and name analysis.
+     *
      * @param place Google Place object to classify
-     * @return food establishment type
+     * @return food establishment type classification
      */
     public String classifyFoodEstablishmentType(GooglePlace place) {
         List<String> types = place.getTypes() != null ? place.getTypes() : List.of();
