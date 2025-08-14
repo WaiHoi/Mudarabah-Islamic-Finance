@@ -1,9 +1,0 @@
-ocr\OcrApiConfig.class
-ocr\HttpUtils.class
-ocr\OcrController$DocumentTypeChecker.class
-ocr\OcrController$ProcessRequest.class
-ocr\OcrJsonUtils.class
-ocr\OcrGeminiAiClient.class
-ocr\OcrController.class
-ocr\OcrService.class
-ocr\OcrController$DownloadedFile.class
