@@ -14,10 +14,7 @@ import reactor.core.publisher.Mono;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Analyzer for finding and processing office buildings in a specified radius.
- * Searches Google Maps for various office-related keywords and filters results.
- */
+// Analyzer for finding and processing office buildings in a specified radius
 @Component
 @Slf4j
 @RequiredArgsConstructor
@@ -29,14 +26,7 @@ public class OfficeAnalyzer {
     private final PlaceMapper placeMapper;
     private final DuplicateRemover duplicateRemover;
 
-    /**
-     * Finds all office buildings within specified radius from a center point.
-     *
-     * @param lat center latitude
-     * @param lng center longitude
-     * @param radiusKm search radius in kilometers
-     * @return reactive stream with list of office details
-     */
+    // Finds all office buildings within specified radius from a center point
     public Mono<List<OfficeDetail>> findOfficesInRadius(double lat, double lng, double radiusKm) {
         return Flux.fromIterable(properties.getOfficeKeywordsList())
                 .flatMap(keyword -> googleMapsService.searchNearbyPlaces(lat, lng, radiusKm, keyword, "establishment"))

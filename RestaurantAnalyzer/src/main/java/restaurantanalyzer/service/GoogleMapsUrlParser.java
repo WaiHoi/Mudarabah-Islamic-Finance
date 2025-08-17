@@ -13,31 +13,14 @@ import java.net.URLDecoder;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Service for parsing Google Maps URLs to extract place identifiers.
- * Handles various Google Maps URL formats including shortened URLs,
- * direct place IDs, coordinate-based URLs, and place name URLs.
- *
- * @author Restaurant Analyzer Team
- * @version 1.0
- * @since 1.0
- */
+// Service for parsing Google Maps URLs to extract place identifiers
 @Service
 public class GoogleMapsUrlParser {
 
-    /**
-     * Logger for tracking URL parsing operations.
-     */
+    // Logger for tracking URL parsing operations
     private static final Logger logger = LoggerFactory.getLogger(GoogleMapsUrlParser.class);
 
-    /**
-     * Extracts a place ID from various Google Maps URL formats.
-     * Attempts multiple parsing strategies including direct place IDs,
-     * shortened URL expansion, data parameter extraction, and coordinate parsing.
-     *
-     * @param googleMapsUrl The Google Maps URL to parse
-     * @return A place ID string, coordinates string (format: "COORDINATES:lat,lng"), or null if extraction fails
-     */
+    // Extracts a place ID from various Google Maps URL formats
     public String extractPlaceId(String googleMapsUrl) {
         try {
             if (googleMapsUrl == null || googleMapsUrl.trim().isEmpty()) {
@@ -102,35 +85,24 @@ public class GoogleMapsUrlParser {
         }
     }
 
-    /**
-     * Extracts place ID directly from URL parameters.
-     *
-     * @param url The URL to search
-     * @return Place ID if found, null otherwise
-     */
+    // Extracts place ID directly from URL parameters
     private String extractDirectPlaceId(String url) {
         Pattern placeIdPattern = Pattern.compile("[?&]place_id=([^&]+)");
         Matcher matcher = placeIdPattern.matcher(url);
         if (matcher.find()) {
             try {
                 String placeId = URLDecoder.decode(matcher.group(1), "UTF-8");
-                logger.debug("📍 Found direct place_id: {}", placeId);
+                logger.debug("🔍 Found direct place_id: {}", placeId);
                 return placeId;
             } catch (Exception e) {
-                logger.debug("📍 Found direct place_id (no decode): {}", matcher.group(1));
+                logger.debug("🔍 Found direct place_id (no decode): {}", matcher.group(1));
                 return matcher.group(1);
             }
         }
         return null;
     }
 
-    /**
-     * Extracts place information from the data parameter in Google Maps URLs.
-     * Handles various encoded formats including ChIJ, hex, and /g/ formats.
-     *
-     * @param url The URL containing the data parameter
-     * @return Place ID, coordinates string, or null if not found
-     */
+    // Extracts place information from the data parameter in Google Maps URLs
     private String extractFromDataParameter(String url) {
         logger.debug("🔍 Checking for place_id in data parameter...");
         Pattern dataPattern = Pattern.compile("data=([^&\\s]+)");
@@ -200,12 +172,7 @@ public class GoogleMapsUrlParser {
         return null;
     }
 
-    /**
-     * Extracts coordinates from URL formats that contain @lat,lng patterns.
-     *
-     * @param url The URL to parse
-     * @return Coordinates string in format "COORDINATES:lat,lng" or null
-     */
+    // Extracts coordinates from URL formats that contain @lat,lng patterns
     private String extractFromCoordinatesFormat(String url) {
         Pattern coordPattern = Pattern.compile("@(-?\\d+\\.\\d+),(-?\\d+\\.\\d+),\\d+");
         Matcher coordMatcher = coordPattern.matcher(url);
@@ -214,7 +181,7 @@ public class GoogleMapsUrlParser {
             try {
                 double lat = Double.parseDouble(coordMatcher.group(1));
                 double lng = Double.parseDouble(coordMatcher.group(2));
-                logger.debug("📍 Found coordinates: {}, {}", lat, lng);
+                logger.debug("🔍 Found coordinates: {}, {}", lat, lng);
                 return "COORDINATES:" + lat + "," + lng;
             } catch (NumberFormatException e) {
                 logger.debug("⚠️ Invalid coordinate format");
@@ -223,12 +190,7 @@ public class GoogleMapsUrlParser {
         return null;
     }
 
-    /**
-     * Follows HTTP redirects for shortened URLs to get the final destination.
-     *
-     * @param shortUrl The shortened URL to expand
-     * @return The final expanded URL or null if expansion fails
-     */
+    // Follows HTTP redirects for shortened URLs to get the final destination
     private String followRedirects(String shortUrl) {
         logger.info("🔄 Following redirects for: {}", shortUrl);
 
@@ -275,7 +237,7 @@ public class GoogleMapsUrlParser {
                     logger.warn("⚠️ No Location header found in redirect response");
                 }
             } else if (responseCode == HttpURLConnection.HTTP_OK) {
-                logger.info("📄 URL returned 200, trying to extract from response body...");
+                logger.info("🔄 URL returned 200, trying to extract from response body...");
                 connection.disconnect();
                 return extractFromResponseBody(shortUrl);
             } else {
@@ -291,15 +253,10 @@ public class GoogleMapsUrlParser {
         return null;
     }
 
-    /**
-     * Extracts URLs from the HTML response body of a page.
-     *
-     * @param shortUrl The URL to fetch and parse
-     * @return Extracted Google Maps URL or null
-     */
+    // Extracts URLs from the HTML response body of a page
     private String extractFromResponseBody(String shortUrl) {
         try {
-            logger.info("📄 Extracting from response body for: {}", shortUrl);
+            logger.info("🔄 Extracting from response body for: {}", shortUrl);
 
             URL url = new URL(shortUrl);
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -353,12 +310,7 @@ public class GoogleMapsUrlParser {
         return null;
     }
 
-    /**
-     * Extracts place ID from URLs containing place names in the path.
-     *
-     * @param url The URL to parse
-     * @return Place ID found by searching for the place name, or null
-     */
+    // Extracts place ID from URLs containing place names in the path
     private String extractFromPlaceUrl(String url) {
         try {
             Pattern placePattern = Pattern.compile("/place/([^/@]+)");
@@ -367,7 +319,7 @@ public class GoogleMapsUrlParser {
             if (matcher.find()) {
                 String placeName = URLDecoder.decode(matcher.group(1), "UTF-8");
                 placeName = placeName.replace("+", " ");
-                logger.debug("🏪 Extracted place name: {}", placeName);
+                logger.debug("🪧 Extracted place name: {}", placeName);
                 return searchPlaceByName(placeName);
             }
         } catch (Exception e) {
@@ -376,12 +328,7 @@ public class GoogleMapsUrlParser {
         return null;
     }
 
-    /**
-     * Searches for a place by name using Google Places Text Search API.
-     *
-     * @param placeName The name of the place to search for
-     * @return Place ID if found, null otherwise
-     */
+    // Searches for a place by name using Google Places Text Search API
     private String searchPlaceByName(String placeName) {
         try {
             String apiKey = ApiConfig.GOOGLE_API_KEY;
@@ -415,12 +362,7 @@ public class GoogleMapsUrlParser {
         return null;
     }
 
-    /**
-     * Makes an HTTP GET request to the specified URL.
-     *
-     * @param urlString The URL to request
-     * @return Response body as string, or null if request fails
-     */
+    // Makes an HTTP GET request to the specified URL
     private String makeHttpRequest(String urlString) {
         try {
             URL url = new URL(urlString);
@@ -461,12 +403,7 @@ public class GoogleMapsUrlParser {
         }
     }
 
-    /**
-     * Validates whether a place ID is in a valid format for Google Places API.
-     *
-     * @param placeId The place ID to validate
-     * @return true if the place ID appears valid, false otherwise
-     */
+    // Validates whether a place ID is in a valid format for Google Places API
     public boolean isValidPlaceId(String placeId) {
         if (placeId == null || placeId.trim().isEmpty()) {
             return false;

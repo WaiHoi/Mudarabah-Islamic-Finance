@@ -13,10 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * Main service for performing comprehensive location market analysis.
- * Coordinates office and competition analysis to provide market insights.
- */
+// Main service for performing comprehensive location market analysis
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -26,12 +23,7 @@ public class LocationAnalysisService {
     private final CompetitionAnalyzer competitionAnalyzer;
     private final LocationAnalyzerProperties properties;
 
-    /**
-     * Performs comprehensive location analysis including office and competition data.
-     *
-     * @param request analysis request with location and parameters
-     * @return reactive stream with complete market analysis
-     */
+    // Performs comprehensive location analysis including office and competition data
     public Mono<LocationAnalysisResponse> analyzeLocation(LocationAnalysisRequest request) {
         log.info("Starting location analysis for lat={}, lng={}, radius={}km",
                 request.getLatitude(), request.getLongitude(), request.getRadiusKm());
@@ -48,25 +40,16 @@ public class LocationAnalysisService {
                 });
     }
 
-    /**
-     * Builds comprehensive response by combining office and competition data.
-     *
-     * @param request original analysis request
-     * @param offices list of found offices
-     * @param foodEstablishments list of found food establishments
-     * @return consolidated analysis response
-     */
+    // Builds comprehensive response by combining office and competition data
     private LocationAnalysisResponse buildConsolidatedResponse(LocationAnalysisRequest request,
                                                                List<OfficeDetail> offices,
                                                                List<FoodEstablishmentDetail> foodEstablishments) {
 
-        // Calculate office metrics
         int totalOffices = offices.size();
         int totalEmployees = offices.stream().mapToInt(OfficeDetail::getEstimatedEmployees).sum();
 
         Map<String, OfficeTypeData> officesByType = calculateOfficeTypeData(offices);
 
-        // Calculate market metrics
         int dailyMealDemand = (int) (totalEmployees * properties.getMealParticipationRate());
         int potentialLow = (int) (totalEmployees * properties.getConservativeMarketShare());
         int potentialMedium = (int) (totalEmployees * properties.getModerateMarketShare());
@@ -75,10 +58,8 @@ public class LocationAnalysisService {
         double competitionDensity = totalOffices > 0 ? (double) foodEstablishments.size() / totalOffices : 0;
         double employeesPerOffice = totalOffices > 0 ? (double) totalEmployees / totalOffices : 0;
 
-        // Calculate competition data
         Map<String, CuisineCompetitionData> competitionByCuisine = calculateCompetitionData(foodEstablishments);
 
-        // Risk assessment
         String marketSaturation = determineMarketSaturation(competitionDensity);
         String marketPotential = determineMarketPotential(totalEmployees);
         int recommendedTarget = Math.min(potentialMedium, (int) (totalEmployees * properties.getRecommendedTargetRate()));
@@ -106,12 +87,7 @@ public class LocationAnalysisService {
         );
     }
 
-    /**
-     * Calculates office data grouped by building type.
-     *
-     * @param offices list of office details
-     * @return map of office type to aggregated data
-     */
+    // Calculates office data grouped by building type
     private Map<String, OfficeTypeData> calculateOfficeTypeData(List<OfficeDetail> offices) {
         return offices.stream()
                 .collect(Collectors.groupingBy(OfficeDetail::getBuildingType))
@@ -125,12 +101,7 @@ public class LocationAnalysisService {
                 ));
     }
 
-    /**
-     * Calculates competition analysis data grouped by cuisine type.
-     *
-     * @param foodEstablishments list of food establishment details
-     * @return map of cuisine type to competition data
-     */
+    // Calculates competition analysis data grouped by cuisine type
     private Map<String, CuisineCompetitionData> calculateCompetitionData(List<FoodEstablishmentDetail> foodEstablishments) {
         return foodEstablishments.stream()
                 .collect(Collectors.groupingBy(FoodEstablishmentDetail::getCuisineType))
@@ -164,12 +135,7 @@ public class LocationAnalysisService {
                 ));
     }
 
-    /**
-     * Determines market saturation level based on competition density.
-     *
-     * @param competitionDensity ratio of food establishments to offices
-     * @return saturation level: "Low", "Medium", or "High"
-     */
+    // Determines market saturation level based on competition density
     private String determineMarketSaturation(double competitionDensity) {
         if (competitionDensity > properties.getHighSaturationThreshold()) {
             return "High";
@@ -180,12 +146,7 @@ public class LocationAnalysisService {
         }
     }
 
-    /**
-     * Determines market potential level based on total employee count.
-     *
-     * @param totalEmployees total estimated employees in the area
-     * @return potential level: "Low", "Medium", or "High"
-     */
+    // Determines market potential level based on total employee count
     private String determineMarketPotential(int totalEmployees) {
         if (totalEmployees > properties.getHighPotentialThreshold()) {
             return "High";

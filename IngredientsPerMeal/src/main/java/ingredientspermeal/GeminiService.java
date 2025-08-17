@@ -1,6 +1,3 @@
-/**
- * GeminiService.java
- */
 package ingredientspermeal;
 
 import ingredientspermeal.dto.GeminiRequest;
@@ -21,44 +18,24 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Service for interacting with Google Gemini AI API to extract ingredients and quantities.
- *
- * <p>This service provides functionality to query the Gemini AI API for ingredient lists
- * and quantities for specific dishes. It handles response parsing in multiple formats
- * including JSON and regex-based extraction as fallback mechanisms.</p>
- *
- * <p>The service uses reactive programming with Spring WebFlux for non-blocking
- * HTTP operations and returns results wrapped in Mono for asynchronous processing.</p>
- *
- * @author Generated
- * @version 1.0
- * @since 1.0
+ * Service for extracting ingredients and quantities using Google Gemini AI API
  */
 @Service
 public class GeminiService {
 
     private static final Logger logger = LoggerFactory.getLogger(GeminiService.class);
 
-    /**
-     * Regex pattern to extract ingredient information in structured JSON-like format.
-     * Matches: "ingredientName": "name", "ingredientGrams": number
-     */
+    // Regex pattern for structured JSON-like format
     private static final Pattern INGREDIENT_PATTERN = Pattern.compile(
             "\"ingredientName\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"ingredientGrams\"\\s*:\\s*(\\d+(?:\\.\\d+)?)"
     );
 
-    /**
-     * Fallback regex pattern for simple ingredient format.
-     * Matches: ingredient_name: number g
-     */
+    // Fallback regex pattern for simple format
     private static final Pattern SIMPLE_PATTERN = Pattern.compile(
             "([^:]+):\\s*(\\d+(?:\\.\\d+)?)\\s*g"
     );
 
-    /**
-     * Template for Indonesian language prompt to request ingredient information.
-     * Expects dish name as format parameter and instructs AI to return JSON format.
-     */
+    // Indonesian language prompt template
     private static final String INGREDIENTS_PROMPT_TEMPLATE =
             "Berikan daftar bahan-bahan untuk membuat %s untuk 1 porsi. " +
                     "Format respons harus berupa JSON array dengan struktur berikut:\n" +
@@ -78,53 +55,25 @@ public class GeminiService {
                     "- Semua jumlah dalam gram untuk 1 porsi\n" +
                     "- Jangan sertakan bumbu optional atau secukupnya";
 
-    /**
-     * Google Gemini API key injected from application properties.
-     */
     @Value("${gemini.api.key}")
     private String geminiApiKey;
 
-    /**
-     * Google Gemini API base URL injected from application properties.
-     */
     @Value("${gemini.api.url}")
     private String geminiApiUrl;
 
-    /**
-     * WebClient instance for making HTTP requests to external APIs.
-     */
     private final WebClient webClient;
-
-    /**
-     * Jackson ObjectMapper for JSON parsing and serialization.
-     */
     private final ObjectMapper objectMapper;
 
-    /**
-     * Constructs a new GeminiService with the required dependencies.
-     *
-     * @param webClientBuilder WebClient builder for creating HTTP clients
-     * @param objectMapper Jackson ObjectMapper for JSON operations
-     */
     public GeminiService(WebClient.Builder webClientBuilder, ObjectMapper objectMapper) {
         this.webClient = webClientBuilder.build();
         this.objectMapper = objectMapper;
     }
 
     /**
-     * Retrieves ingredients with their quantities in grams for a given dish.
-     *
-     * <p>This method sends a request to the Gemini AI API asking for ingredients
-     * and quantities for the specified dish. The response is parsed and returned
-     * as a list of IngredientResponse objects.</p>
-     *
-     * @param dishName the name of the dish to get ingredients for (must not be null or empty)
-     * @return Mono containing list of ingredients with quantities, empty list if no ingredients found
-     * @throws IllegalArgumentException if dishName is null or empty
+     * Get ingredients with quantities for a given dish
      */
     public Mono<List<IngredientResponse>> getIngredientsWithQuantities(String dishName) {
         String prompt = String.format(INGREDIENTS_PROMPT_TEMPLATE, dishName);
-
         logger.info("Requesting ingredients with quantities for: {}", dishName);
 
         return sendGeminiRequest(prompt)
@@ -133,11 +82,7 @@ public class GeminiService {
     }
 
     /**
-     * Sends an HTTP POST request to the Gemini API with the specified prompt.
-     *
-     * @param prompt the text prompt to send to the AI API
-     * @return Mono containing the GeminiResponse from the API
-     * @throws RuntimeException if the API returns an error status code
+     * Send HTTP POST request to Gemini API
      */
     private Mono<GeminiResponse> sendGeminiRequest(String prompt) {
         GeminiRequest request = createGeminiRequest(prompt);
@@ -156,10 +101,7 @@ public class GeminiService {
     }
 
     /**
-     * Creates a GeminiRequest object from a text prompt.
-     *
-     * @param prompt the text prompt to include in the request
-     * @return GeminiRequest object ready to be sent to the API
+     * Create GeminiRequest object from text prompt
      */
     private GeminiRequest createGeminiRequest(String prompt) {
         GeminiRequest.Part part = new GeminiRequest.Part(prompt);
@@ -168,16 +110,7 @@ public class GeminiService {
     }
 
     /**
-     * Extracts ingredient information from the Gemini API response.
-     *
-     * <p>This method attempts multiple parsing strategies:
-     * 1. JSON parsing (preferred)
-     * 2. Regex pattern matching (fallback)
-     * 3. Simple regex pattern (final fallback)</p>
-     *
-     * @param response the GeminiResponse object from the API
-     * @param dishName the dish name for logging purposes
-     * @return List of IngredientResponse objects, empty if parsing fails
+     * Extract ingredient information from Gemini API response
      */
     private List<IngredientResponse> extractIngredientsFromResponse(GeminiResponse response, String dishName) {
         String responseText = extractResponseText(response);
@@ -189,9 +122,8 @@ public class GeminiService {
 
         logger.debug("Raw Gemini response: {}", responseText);
 
-        // Try to parse as JSON first
+        // Try JSON parsing first
         List<IngredientResponse> ingredients = parseJsonResponse(responseText);
-
         if (!ingredients.isEmpty()) {
             logger.info("Successfully parsed {} ingredients from JSON for {}", ingredients.size(), dishName);
             return ingredients;
@@ -199,7 +131,6 @@ public class GeminiService {
 
         // Fallback to regex parsing
         ingredients = parseWithRegex(responseText);
-
         if (!ingredients.isEmpty()) {
             logger.info("Successfully parsed {} ingredients with regex for {}", ingredients.size(), dishName);
             return ingredients;
@@ -210,16 +141,11 @@ public class GeminiService {
     }
 
     /**
-     * Attempts to parse the response text as a JSON array of ingredients.
-     *
-     * @param responseText the raw response text from the API
-     * @return List of IngredientResponse objects if JSON parsing succeeds, empty list otherwise
+     * Parse response text as JSON array of ingredients
      */
     private List<IngredientResponse> parseJsonResponse(String responseText) {
         try {
-            // Clean the response text to extract JSON
             String cleanedResponse = extractJsonFromText(responseText);
-
             JsonNode jsonArray = objectMapper.readTree(cleanedResponse);
 
             if (jsonArray.isArray()) {
@@ -235,43 +161,29 @@ public class GeminiService {
                         }
                     }
                 }
-
                 return ingredients;
             }
         } catch (Exception e) {
             logger.debug("Failed to parse as JSON: {}", e.getMessage());
         }
-
         return Collections.emptyList();
     }
 
     /**
-     * Extracts JSON array from mixed text response by finding array brackets.
-     *
-     * @param text the response text that may contain JSON embedded in other text
-     * @return the extracted JSON string, or original text if no JSON array found
+     * Extract JSON array from mixed text response
      */
     private String extractJsonFromText(String text) {
-        // Find JSON array in the text
         int startIndex = text.indexOf('[');
         int endIndex = text.lastIndexOf(']');
 
         if (startIndex != -1 && endIndex != -1 && endIndex > startIndex) {
             return text.substring(startIndex, endIndex + 1);
         }
-
         return text;
     }
 
     /**
-     * Parses ingredients using regex patterns as a fallback when JSON parsing fails.
-     *
-     * <p>This method tries two different regex patterns:
-     * 1. Structured pattern for JSON-like text
-     * 2. Simple pattern for "name: quantity g" format</p>
-     *
-     * @param responseText the raw response text to parse
-     * @return List of IngredientResponse objects extracted via regex
+     * Parse ingredients using regex patterns as fallback
      */
     private List<IngredientResponse> parseWithRegex(String responseText) {
         List<IngredientResponse> ingredients = new ArrayList<>();
@@ -300,10 +212,7 @@ public class GeminiService {
     }
 
     /**
-     * Extracts the text content from a GeminiResponse object.
-     *
-     * @param response the GeminiResponse object to extract text from
-     * @return the text content, or empty string if not found
+     * Extract text content from GeminiResponse
      */
     private String extractResponseText(GeminiResponse response) {
         return Optional.ofNullable(response)
@@ -319,11 +228,7 @@ public class GeminiService {
     }
 
     /**
-     * Handles errors that occur during ingredient processing.
-     *
-     * @param error the error that occurred
-     * @param dishName the dish name for logging purposes
-     * @return Mono containing an empty list as fallback result
+     * Handle errors during ingredient processing
      */
     private Mono<List<IngredientResponse>> handleError(Throwable error, String dishName) {
         logger.error("Error getting ingredients for {}: {}", dishName, error.getMessage());

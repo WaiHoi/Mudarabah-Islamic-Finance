@@ -10,38 +10,19 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Client service for interacting with Google's Gemini AI API.
- * Provides methods for analyzing restaurant halal status and chef complexity
- * using natural language processing capabilities.
- *
- * @author Restaurant Analyzer Team
- * @version 1.0
- * @since 1.0
- */
+// Client service for interacting with Google's Gemini AI API
 @Service
 public class GeminiAiClient {
 
-    /**
-     * Configuration containing API keys and endpoints.
-     */
+    // Configuration containing API keys and endpoints
     private final ApiConfig config;
 
-    /**
-     * Constructor that initializes the client with API configuration.
-     *
-     * @param config The API configuration containing keys and endpoints
-     */
+    // Constructor that initializes the client with API configuration
     public GeminiAiClient(ApiConfig config) {
         this.config = config;
     }
 
-    /**
-     * Makes a generic call to the Gemini AI API with the provided prompt.
-     *
-     * @param prompt The text prompt to send to the AI
-     * @return The AI's response text, or error message if call fails
-     */
+    // Makes a generic call to the Gemini AI API with the provided prompt
     public String callGeminiApi(String prompt) {
         if (!config.hasValidGeminiApiKey()) {
             return "Missing or Invalid Gemini API Key";
@@ -80,25 +61,13 @@ public class GeminiAiClient {
         }
     }
 
-    /**
-     * Analyzes the halal status of a restaurant using AI.
-     *
-     * @param restaurantName Name of the restaurant
-     * @param reviewText Customer reviews and restaurant information
-     * @return Structured analysis response from the AI
-     */
+    // Analyzes the halal status of a restaurant using AI
     public String analyzeHalalStatus(String restaurantName, String reviewText) {
         String prompt = buildHalalAnalysisPrompt(restaurantName, reviewText);
         return callGeminiApi(prompt);
     }
 
-    /**
-     * Builds a comprehensive prompt for halal status analysis.
-     *
-     * @param restaurantName Name of the restaurant
-     * @param reviewText Customer reviews and information
-     * @return Formatted prompt for AI analysis
-     */
+    // Builds a comprehensive prompt for halal status analysis
     private String buildHalalAnalysisPrompt(String restaurantName, String reviewText) {
         return "Analyze the following restaurant reviews and information to determine halal status. " +
                 "Restaurant name: '" + restaurantName + "'\n\n" +
@@ -121,29 +90,13 @@ public class GeminiAiClient {
                 "- Consider the restaurant name and cuisine type as additional context";
     }
 
-    /**
-     * Analyzes the complexity of chef skills required at a restaurant.
-     *
-     * @param restaurantName Name of the restaurant
-     * @param reviewText Customer reviews and restaurant information
-     * @param editorialSummary Editorial description from Google Places
-     * @param priceLevel Price level of the restaurant (0-4)
-     * @return Structured analysis response about chef complexity
-     */
+    // Analyzes the complexity of chef skills required at a restaurant
     public String analyzeChefComplexity(String restaurantName, String reviewText, String editorialSummary, int priceLevel) {
         String prompt = buildChefComplexityPrompt(restaurantName, reviewText, editorialSummary, priceLevel);
         return callGeminiApi(prompt);
     }
 
-    /**
-     * Builds a comprehensive prompt for chef complexity analysis.
-     *
-     * @param restaurantName Name of the restaurant
-     * @param reviewText Customer reviews and information
-     * @param editorialSummary Editorial description
-     * @param priceLevel Price level (0-4)
-     * @return Formatted prompt for AI analysis
-     */
+    // Builds a comprehensive prompt for chef complexity analysis
     private String buildChefComplexityPrompt(String restaurantName, String reviewText, String editorialSummary, int priceLevel) {
         String priceLevelText;
         switch (priceLevel) {

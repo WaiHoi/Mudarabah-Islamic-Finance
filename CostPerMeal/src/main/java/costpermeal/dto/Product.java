@@ -1,40 +1,35 @@
+// Product.java
 package costpermeal.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Data Transfer Object representing a product available for purchase.
- *
- * This class models individual products found during ingredient searches,
- * containing pricing, weight, and source information from various shops.
- * Each product represents a potential source for purchasing an ingredient
- * needed in a recipe.
- *
- * Key Information:
- * - Shop details (name and URL)
- * - Product pricing and identification
- * - Weight/quantity information with calculated price per gram
- * - Product URL for direct purchasing
- *
- * Used by the cost calculation system to determine the most cost-effective
- * source for each ingredient in a recipe. The system typically selects
- * the product with the lowest price per gram for cost calculations.
- *
- * @JsonIgnoreProperties annotation ensures flexibility when parsing
- * external data sources with varying JSON structures.
- *
- * @author Cost Per Meal Application
- * @version 1.0
+ * Represents a product available for purchase with pricing and weight information.
  */
+@Schema(description = "Product information with pricing and weight details")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Product {
+
+    @Schema(description = "Name of the shop selling the product", example = "Fresh Market")
     private String shopName;
+
+    @Schema(description = "Product price", example = "5000.0")
     private double priceNumber;
+
+    @Schema(description = "Weight and pricing information")
     private Weight weight;
+
+    @Schema(description = "Direct URL to the product page")
     private String productUrl;
+
+    @Schema(description = "Shop's main URL")
     private String shopUrl;
+
+    @Schema(description = "Name of the product", example = "Fresh Tomatoes 500g")
     private String productName;
 
+    // Getters and setters
     public String getShopName() {
         return shopName;
     }

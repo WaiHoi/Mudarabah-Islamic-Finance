@@ -14,46 +14,11 @@ import reactor.netty.resources.ConnectionProvider;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Configuration class for WebClient setup optimized for Tokopedia API integration.
- *
- * <p>This configuration creates a customized WebClient bean specifically tuned for
- * communication with Tokopedia's GraphQL API. It includes conservative connection
- * pooling, appropriate timeouts, browser-like headers, and comprehensive logging
- * and error handling.</p>
- *
- * <p>Key optimizations:</p>
- * <ul>
- *   <li>Conservative connection limits to avoid overwhelming Tokopedia's servers</li>
- *   <li>Browser-compatible headers to satisfy CORS requirements</li>
- *   <li>Comprehensive timeout configuration for reliability</li>
- *   <li>Request/response logging for debugging</li>
- *   <li>Enhanced error handling with contextual hints</li>
- * </ul>
- *
- * @author Generated
- * @version 1.0
- * @since 1.0
- */
+// Configuration class for WebClient setup optimized for Tokopedia API integration
 @Configuration
 public class WebClientConfig {
 
-    /**
-     * Creates and configures a WebClient bean optimized for Tokopedia API communication.
-     *
-     * <p>The WebClient is configured with:</p>
-     * <ul>
-     *   <li>Conservative connection pooling (max 3 connections)</li>
-     *   <li>Browser-like headers for CORS compliance</li>
-     *   <li>Appropriate timeouts for reliable operation</li>
-     *   <li>Compression and redirect support</li>
-     *   <li>Request/response logging for debugging</li>
-     *   <li>Enhanced error handling</li>
-     * </ul>
-     *
-     * @param properties Tokopedia API configuration properties containing base URL
-     * @return configured WebClient instance for Tokopedia API requests
-     */
+    // Creates and configures a WebClient bean optimized for Tokopedia API communication
     @Bean
     public WebClient webClient(TokopediaApiProperties properties) {
 
@@ -81,7 +46,7 @@ public class WebClientConfig {
                 .baseUrl(properties.getBaseUrl())
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
 
-                // FIXED: Use headers that match real browser requests to Tokopedia
+                // Use headers that match real browser requests to Tokopedia
                 .defaultHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
                 .defaultHeader("Accept", "*/*")
                 .defaultHeader("Accept-Language", "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7")
@@ -89,7 +54,7 @@ public class WebClientConfig {
                 .defaultHeader("Cache-Control", "no-cache")
                 .defaultHeader("Pragma", "no-cache")
 
-                // CRITICAL: These headers are required for Tokopedia's CORS policy
+                // Required headers for Tokopedia's CORS policy
                 .defaultHeader("Sec-Ch-Ua", "\"Not_A Brand\";v=\"8\", \"Chromium\";v=\"120\", \"Google Chrome\";v=\"120\"")
                 .defaultHeader("Sec-Ch-Ua-Mobile", "?0")
                 .defaultHeader("Sec-Ch-Ua-Platform", "\"Windows\"")
@@ -109,15 +74,7 @@ public class WebClientConfig {
                 .build();
     }
 
-    /**
-     * Creates an exchange filter function for logging outgoing HTTP requests.
-     *
-     * <p>Logs the HTTP method, URL, and headers for each outgoing request.
-     * Useful for debugging API communication issues and verifying that
-     * requests are formatted correctly for Tokopedia's requirements.</p>
-     *
-     * @return ExchangeFilterFunction that logs request details
-     */
+    // Creates an exchange filter function for logging outgoing HTTP requests
     private ExchangeFilterFunction logRequest() {
         return ExchangeFilterFunction.ofRequestProcessor(clientRequest -> {
             System.out.println("🌐 REQUEST: " + clientRequest.method() + " " + clientRequest.url());
@@ -126,15 +83,7 @@ public class WebClientConfig {
         });
     }
 
-    /**
-     * Creates an exchange filter function for logging incoming HTTP responses.
-     *
-     * <p>Logs the HTTP status code and response headers for each incoming response.
-     * Helps with debugging API communication and understanding Tokopedia's
-     * response patterns.</p>
-     *
-     * @return ExchangeFilterFunction that logs response details
-     */
+    // Creates an exchange filter function for logging incoming HTTP responses
     private ExchangeFilterFunction logResponse() {
         return ExchangeFilterFunction.ofResponseProcessor(clientResponse -> {
             System.out.println("📥 RESPONSE: " + clientResponse.statusCode());
@@ -143,23 +92,7 @@ public class WebClientConfig {
         });
     }
 
-    /**
-     * Creates an enhanced error handling filter function.
-     *
-     * <p>Provides detailed error logging and contextual hints for common
-     * error scenarios when communicating with Tokopedia's API. This includes
-     * detection of specific error patterns like CORS issues, rate limiting,
-     * and schema validation errors.</p>
-     *
-     * <p>Common error patterns detected:</p>
-     * <ul>
-     *   <li>GraphQL schema validation failures</li>
-     *   <li>CORS policy violations</li>
-     *   <li>Rate limiting responses</li>
-     * </ul>
-     *
-     * @return ExchangeFilterFunction that handles and logs errors with contextual hints
-     */
+    // Creates an enhanced error handling filter function
     private ExchangeFilterFunction handleErrors() {
         return ExchangeFilterFunction.ofResponseProcessor(clientResponse -> {
             if (clientResponse.statusCode().isError()) {

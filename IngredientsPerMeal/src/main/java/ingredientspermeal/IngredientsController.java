@@ -1,9 +1,13 @@
-/**
- * IngredientsController.java
- */
 package ingredientspermeal;
 
 import ingredientspermeal.dto.IngredientResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -14,75 +18,74 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * REST Controller for ingredients extraction functionality.
- *
- * <p>This controller provides HTTP endpoints for retrieving ingredient lists
- * and quantities for cooking dishes. It uses reactive programming with Spring
- * WebFlux to handle requests asynchronously.</p>
- *
- * <p>The controller accepts CORS requests from any origin to support
- * cross-origin web applications.</p>
- *
- * @author Generated
- * @version 1.0
- * @since 1.0
+ * REST Controller for ingredients extraction functionality
  */
 @RestController
 @RequestMapping("/ingredients")
 @CrossOrigin(origins = "*")
+@Tag(name = "IngredientsPerMeal", description = "API for extracting ingredients and quantities from dish names")
 public class IngredientsController {
 
     private static final Logger logger = LoggerFactory.getLogger(IngredientsController.class);
 
-    /**
-     * Service for interacting with Gemini AI API.
-     */
     private final GeminiService geminiService;
 
-    /**
-     * Constructs a new IngredientsController with the required GeminiService dependency.
-     *
-     * @param geminiService the service for AI-based ingredient extraction
-     */
     public IngredientsController(GeminiService geminiService) {
         this.geminiService = geminiService;
     }
 
     /**
-     * Retrieves ingredients and their quantities for a given dish.
-     *
-     * <p>This endpoint accepts a POST request with a JSON body containing
-     * the dish name and returns a list of ingredients with their quantities
-     * in grams for one serving.</p>
-     *
-     * <p>Example request body:</p>
-     * <pre>
-     * {
-     *   "dishName": "nasi goreng"
-     * }
-     * </pre>
-     *
-     * <p>Example response:</p>
-     * <pre>
-     * [
-     *   {
-     *     "ingredientName": "beras",
-     *     "ingredientGrams": 100
-     *   },
-     *   {
-     *     "ingredientName": "telur",
-     *     "ingredientGrams": 50
-     *   }
-     * ]
-     * </pre>
-     *
-     * @param request Map containing the dish name under "dishName" key
-     * @return Mono containing ResponseEntity with list of ingredients and quantities,
-     *         or bad request if dish name is missing/empty,
-     *         or internal server error if processing fails
+     * Get ingredients and quantities for a given dish
      */
     @PostMapping("/dish")
-    public Mono<ResponseEntity<List<IngredientResponse>>> getDishIngredients(@RequestBody Map<String, String> request) {
+    @Operation(
+            summary = "Get ingredients for a dish",
+            description = "Retrieves ingredients and their quantities in grams for a given dish name using AI"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Successfully retrieved ingredients",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = IngredientResponse.class),
+                            examples = @ExampleObject(
+                                    value = "[{\"ingredientName\":\"beras\",\"ingredientGrams\":100},{\"ingredientName\":\"telur\",\"ingredientGrams\":50}]"
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid dish name provided",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = IngredientResponse.class),
+                            examples = @ExampleObject(
+                                    value = "[]"
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Internal server error",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = IngredientResponse.class),
+                            examples = @ExampleObject(
+                                    value = "[]"
+                            )
+                    )
+            )
+    })
+    public Mono<ResponseEntity<List<IngredientResponse>>> getDishIngredients(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Dish name to get ingredients for",
+                    content = @Content(
+                            examples = @ExampleObject(value = "{\"dishName\": \"nasi goreng\"}")
+                    )
+            )
+            @RequestBody Map<String, String> request) {
+
         String dishName = request.get("dishName");
 
         if (dishName == null || dishName.trim().isEmpty()) {
@@ -104,23 +107,23 @@ public class IngredientsController {
     }
 
     /**
-     * Health check endpoint to verify service availability.
-     *
-     * <p>This endpoint provides a simple health check that returns service
-     * status information. Useful for monitoring and load balancing.</p>
-     *
-     * <p>Example response:</p>
-     * <pre>
-     * {
-     *   "status": "UP",
-     *   "service": "Ingredients Per Meal API",
-     *   "version": "1.0.0"
-     * }
-     * </pre>
-     *
-     * @return ResponseEntity containing service status information
+     * Health check endpoint
      */
     @GetMapping("/health")
+    @Operation(
+            summary = "Health check",
+            description = "Returns service status and version information"
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Service is healthy",
+            content = @Content(
+                    mediaType = "application/json",
+                    examples = @ExampleObject(
+                            value = "{\"status\":\"UP\",\"service\":\"Ingredients Per Meal API\",\"version\":\"1.0.0\"}"
+                    )
+            )
+    )
     public ResponseEntity<Map<String, String>> healthCheck() {
         return ResponseEntity.ok(Map.of(
                 "status", "UP",

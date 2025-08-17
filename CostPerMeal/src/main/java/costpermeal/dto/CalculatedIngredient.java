@@ -1,23 +1,27 @@
+// CalculatedIngredient.java
 package costpermeal.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
- * Data Transfer Object representing a calculated ingredient with cost information.
- *
- * This class encapsulates the result of a cost calculation for a single ingredient
- * in a recipe. It includes the required amount, price per unit, total cost, and
- * the source product used for pricing.
- *
- * Used as part of the response when calculating the total cost of a meal/recipe,
- * providing detailed breakdown of each ingredient's contribution to the total cost.
- *
- * @author Cost Per Meal Application
- * @version 1.0
+ * Represents a calculated ingredient with cost breakdown details.
  */
+@Schema(description = "Calculated ingredient with cost details and source product")
 public class CalculatedIngredient {
+
+    @Schema(description = "Name of the ingredient", example = "tomato")
     private String ingredientName;
+
+    @Schema(description = "Required quantity in grams", example = "100.0")
     private double requiredGrams;
+
+    @Schema(description = "Price per gram", example = "10.0")
     private double pricePerGram;
+
+    @Schema(description = "Total cost for this ingredient", example = "1000.0")
     private double totalCost;
+
+    @Schema(description = "Name of the product used for pricing", example = "Fresh Tomatoes 500g")
     private String productName;
 
     public CalculatedIngredient() {}
@@ -30,6 +34,7 @@ public class CalculatedIngredient {
         this.productName = productName;
     }
 
+    // Getters and setters
     public String getIngredientName() {
         return ingredientName;
     }

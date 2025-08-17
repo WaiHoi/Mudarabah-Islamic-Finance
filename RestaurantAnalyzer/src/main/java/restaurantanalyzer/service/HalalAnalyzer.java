@@ -8,45 +8,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/**
- * Service for analyzing the halal status and cuisine type of restaurants.
- * Uses AI-powered analysis of restaurant names, reviews, and descriptions
- * to determine halal certification, pork-serving status, and cuisine classification.
- *
- * @author Restaurant Analyzer Team
- * @version 1.0
- * @since 1.0
- */
+// Service for analyzing the halal status and cuisine type of restaurants
 @Service
 public class HalalAnalyzer {
 
-    /**
-     * Logger for halal analysis operations.
-     */
+    // Logger for halal analysis operations
     private static final Logger logger = LoggerFactory.getLogger(HalalAnalyzer.class);
 
-    /**
-     * Client for making AI analysis requests.
-     */
+    // Client for making AI analysis requests
     private final GeminiAiClient geminiClient;
 
-    /**
-     * Constructor that initializes the analyzer with AI client dependency.
-     *
-     * @param geminiClient The Gemini AI client for performing text analysis
-     */
+    // Constructor that initializes the analyzer with AI client dependency
     public HalalAnalyzer(GeminiAiClient geminiClient) {
         this.geminiClient = geminiClient;
     }
 
-    /**
-     * Analyzes the halal status of a restaurant using comprehensive data analysis.
-     * Combines restaurant name, editorial summary, and customer reviews to determine
-     * halal certification status, pork-serving practices, and cuisine type.
-     *
-     * @param placeDetails Complete restaurant information including name, summary, and reviews
-     * @return HalalCuisineInfo containing halal status, cuisine type, and analysis confidence
-     */
+    // Analyzes the halal status of a restaurant using comprehensive data analysis
     public HalalCuisineInfo analyzeHalalStatus(PlaceDetails placeDetails) {
         String analysisText = buildAnalysisText(placeDetails);
 
@@ -67,14 +44,7 @@ public class HalalAnalyzer {
         return performBasicNameAnalysis(placeDetails.getName());
     }
 
-    /**
-     * Builds a comprehensive text for AI analysis from restaurant data.
-     * Combines restaurant name, editorial summary, and all customer reviews
-     * into a single analysis text.
-     *
-     * @param placeDetails The restaurant details to analyze
-     * @return Formatted text containing all available restaurant information
-     */
+    // Builds a comprehensive text for AI analysis from restaurant data
     private String buildAnalysisText(PlaceDetails placeDetails) {
         StringBuilder text = new StringBuilder();
 
@@ -98,14 +68,7 @@ public class HalalAnalyzer {
         return text.toString();
     }
 
-    /**
-     * Parses the AI analysis response into a structured HalalCuisineInfo object.
-     * Extracts halal status, pork-serving information, cuisine type, confidence level,
-     * and detailed explanations from the formatted AI response.
-     *
-     * @param response The formatted response from AI halal analysis
-     * @return HalalCuisineInfo with parsed analysis results
-     */
+    // Parses the AI analysis response into a structured HalalCuisineInfo object
     private HalalCuisineInfo parseAiAnalysis(String response) {
         String cuisine = TextAnalysisUtils.extractField(response, "CUISINE", "Unknown");
         boolean isHalal = "YES".equalsIgnoreCase(TextAnalysisUtils.extractField(response, "HALAL", "NO"));
@@ -124,14 +87,7 @@ public class HalalAnalyzer {
         return new HalalCuisineInfo(isHalal, servesPork, cuisine, fullExplanation.toString(), confidence);
     }
 
-    /**
-     * Performs basic halal analysis based solely on restaurant name.
-     * Used as a fallback when AI analysis is unavailable or when review data is insufficient.
-     * Looks for obvious halal and non-halal indicators in the restaurant name.
-     *
-     * @param restaurantName The name of the restaurant to analyze
-     * @return HalalCuisineInfo with basic name-based analysis results
-     */
+    // Performs basic halal analysis based solely on restaurant name
     private HalalCuisineInfo performBasicNameAnalysis(String restaurantName) {
         if (restaurantName == null) {
             return createUnknownHalalInfo("No restaurant name available");
@@ -156,13 +112,7 @@ public class HalalAnalyzer {
         return createUnknownHalalInfo("No clear halal indicators found in restaurant name");
     }
 
-    /**
-     * Creates a default HalalCuisineInfo object for unknown status.
-     * Used when insufficient information is available for analysis.
-     *
-     * @param reason The reason why halal status cannot be determined
-     * @return HalalCuisineInfo indicating unknown status with explanation
-     */
+    // Creates a default HalalCuisineInfo object for unknown status
     private HalalCuisineInfo createUnknownHalalInfo(String reason) {
         return new HalalCuisineInfo(false, false, "Unknown",
                 reason + ". Recommend verifying directly with the restaurant.", "LOW");

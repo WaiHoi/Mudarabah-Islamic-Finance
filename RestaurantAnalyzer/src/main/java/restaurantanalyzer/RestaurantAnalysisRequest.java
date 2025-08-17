@@ -1,57 +1,36 @@
 package restaurantanalyzer;
 
-/**
- * Data Transfer Object (DTO) for restaurant analysis requests.
- * Contains the Google Maps URL to be analyzed.
- *
- * @author Restaurant Analyzer Team
- * @version 1.0
- * @since 1.0
- */
+import io.swagger.v3.oas.annotations.media.Schema;
+
+// Data Transfer Object (DTO) for restaurant analysis requests
+@Schema(description = "Request object for restaurant analysis containing Google Maps URL")
 public class RestaurantAnalysisRequest {
 
-    /**
-     * Google Maps URL of the restaurant to analyze.
-     */
+    // Google Maps URL of the restaurant to analyze
+    @Schema(description = "Google Maps URL of the restaurant to analyze",
+            example = "https://maps.google.com/maps?cid=1234567890",
+            required = true)
     private String googleMapsLink;
 
-    /**
-     * Default constructor for RestaurantAnalysisRequest.
-     */
+    // Default constructor
     public RestaurantAnalysisRequest() {}
 
-    /**
-     * Constructor with Google Maps URL.
-     *
-     * @param googleMapsLink The Google Maps URL to analyze
-     */
+    // Constructor with Google Maps URL
     public RestaurantAnalysisRequest(String googleMapsLink) {
         this.googleMapsLink = googleMapsLink;
     }
 
-    /**
-     * Gets the Google Maps URL.
-     *
-     * @return The Google Maps URL
-     */
+    // Gets the Google Maps URL
     public String getGoogleMapsLink() {
         return googleMapsLink;
     }
 
-    /**
-     * Sets the Google Maps URL.
-     *
-     * @param googleMapsLink The Google Maps URL to set
-     */
+    // Sets the Google Maps URL
     public void setGoogleMapsLink(String googleMapsLink) {
         this.googleMapsLink = googleMapsLink;
     }
 
-    /**
-     * Returns a string representation of the request.
-     *
-     * @return String containing the Google Maps URL
-     */
+    // Returns a string representation of the request
     @Override
     public String toString() {
         return "RestaurantAnalysisRequest{" +

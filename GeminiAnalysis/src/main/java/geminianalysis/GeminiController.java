@@ -1,6 +1,14 @@
 package geminianalysis;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,50 +24,22 @@ import java.util.Map;
 
 /**
  * REST controller for Gemini AI data analysis operations.
- *
- * <p>This controller provides endpoints for analyzing various types of data using Google's Gemini AI.
- * It supports both structured JSON analysis and raw text analysis depending on the AI's response format.
- * The controller handles proper initialization of the Gemini analyzer, error handling, and response formatting.</p>
- *
- * <p>Key features:</p>
- * <ul>
- *   <li>Data analysis with customizable prompts</li>
- *   <li>Health check endpoint for service monitoring</li>
- *   <li>Automatic API key configuration from properties or environment variables</li>
- *   <li>Comprehensive error handling and logging</li>
- * </ul>
- *
- * @author Your Name
- * @version 1.0
- * @since 1.0
  */
 @RestController
 @RequestMapping("/gemini")
+@Tag(name = "GeminiAnalysis", description = "APIs for analyzing data using Google's Gemini AI")
 public class GeminiController {
 
     private static final Logger logger = LoggerFactory.getLogger(GeminiController.class);
 
-    /**
-     * Gemini API key configured via application properties or environment variable.
-     * Falls back to GEMINI_API_KEY environment variable if not set in properties.
-     */
     @Value("${gemini.api.key:#{environment.GEMINI_API_KEY}}")
     private String apiKey;
 
-    /** The main service component for Gemini API communication */
     private GeminiAnalyzer geminiAnalyzer;
-
-    /** JSON object mapper for response serialization */
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
      * Initializes the Gemini analyzer after bean construction.
-     *
-     * <p>This method validates the API key configuration and creates the GeminiAnalyzer instance.
-     * If the API key is not properly configured, it throws an IllegalStateException to prevent
-     * the application from starting with invalid configuration.</p>
-     *
-     * @throws IllegalStateException if the API key is null, empty, or not configured
      */
     @PostConstruct
     public void init() {
@@ -73,9 +53,6 @@ public class GeminiController {
 
     /**
      * Cleans up resources before bean destruction.
-     *
-     * <p>This method ensures proper cleanup of the HTTP client and other resources
-     * used by the GeminiAnalyzer to prevent resource leaks.</p>
      */
     @PreDestroy
     public void cleanup() {
@@ -87,65 +64,124 @@ public class GeminiController {
 
     /**
      * Analyzes the provided data using Gemini AI.
-     *
-     * <p>This endpoint accepts data for analysis along with an optional custom prompt.
-     * The AI will attempt to provide structured JSON analysis when possible, falling back
-     * to raw text responses when structured analysis isn't available.</p>
-     *
-     * <p>Response format varies based on AI output:</p>
-     * <ul>
-     *   <li><strong>Structured:</strong> JSON analysis with summary, insights, metrics, and recommendations</li>
-     *   <li><strong>Text:</strong> Raw text analysis when JSON parsing fails</li>
-     * </ul>
-     *
-     * @param request the analysis request containing data and optional prompt
-     * @return ResponseEntity containing analysis results or error information
-     *
-     * @apiNote
-     * <strong>Request format:</strong>
-     * <pre>{@code
-     * {
-     *   "data": "Your data to analyze (required)",
-     *   "prompt": "Custom analysis prompt (optional)"
-     * }
-     * }</pre>
-     *
-     * <strong>Success response format:</strong>
-     * <pre>{@code
-     * {
-     *   "success": true,
-     *   "timestamp": 1642778400000,
-     *   "analysisType": "structured|text",
-     *   "analysis": {...}, // JSON object or string
-     *   "summary": "Brief summary",
-     *   "confidence": "high|medium|low"
-     * }
-     * }</pre>
-     *
-     * <strong>Error response format:</strong>
-     * <pre>{@code
-     * {
-     *   "success": false,
-     *   "error": "Error description"
-     * }
-     * }</pre>
      */
     @PostMapping("/analyze")
-    public ResponseEntity<Map<String, Object>> analyzeData(@RequestBody AnalysisRequest request) {
+    @Operation(
+            summary = "Analyze data using Gemini AI",
+            description = "Submits data to Google's Gemini AI for analysis. Returns structured JSON analysis when possible, or raw text analysis otherwise."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Analysis completed successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = AnalysisResponse.class),
+                            examples = {
+                                    @ExampleObject(
+                                            name = "Structured Analysis",
+                                            value = """
+                        {
+                          "success": true,
+                          "timestamp": 1642778400000,
+                          "analysisType": "structured",
+                          "analysis": {
+                            "summary": "Data shows positive trend",
+                            "insights": ["Growth rate of 15%", "Peak activity in Q3"],
+                            "metrics": {"growth_rate": "15%", "peak_quarter": "Q3"},
+                            "recommendations": ["Continue current strategy", "Focus on Q3 optimization"],
+                            "confidence": "high"
+                          },
+                          "summary": "Data shows positive trend",
+                          "confidence": "high"
+                        }
+                        """
+                                    )
+                            }
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request - missing or empty data field",
+                    content = @Content(
+                            mediaType = "application/json",
+                            examples = @ExampleObject(value = """
+                {
+                  "success": false,
+                  "error": "Data field is required and cannot be empty"
+                }
+                """)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Internal server error",
+                    content = @Content(
+                            mediaType = "application/json",
+                            examples = @ExampleObject(value = """
+                {
+                  "success": false,
+                  "error": "Unexpected error occurred during analysis"
+                }
+                """)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "503",
+                    description = "Service unavailable - Gemini API communication failed",
+                    content = @Content(
+                            mediaType = "application/json",
+                            examples = @ExampleObject(value = """
+                {
+                  "success": false,
+                  "error": "Failed to communicate with Gemini API: Connection timeout"
+                }
+                """)
+                    )
+            )
+    })
+    public ResponseEntity<Map<String, Object>> analyzeData(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Analysis request containing data and optional prompt",
+                    required = true,
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = AnalysisRequest.class),
+                            examples = {
+                                    @ExampleObject(
+                                            name = "Basic Analysis",
+                                            value = """
+                        {
+                          "data": "Sales data: Q1: $100k, Q2: $120k, Q3: $135k, Q4: $140k"
+                        }
+                        """
+                                    ),
+                                    @ExampleObject(
+                                            name = "Custom Prompt",
+                                            value = """
+                        {
+                          "data": "User feedback: 'Love the new features!' 'Great update' 'Could use more customization'",
+                          "prompt": "Analyze this customer feedback and identify key themes and sentiment"
+                        }
+                        """
+                                    )
+                            }
+                    )
+            )
+            @RequestBody AnalysisRequest request) {
+
         logger.info("Received analysis request for data type: {}",
                 request.getData() != null ? "provided" : "missing");
 
         Map<String, Object> response = new HashMap<>();
 
         try {
-            // Validate request
             if (request.getData() == null || request.getData().trim().isEmpty()) {
                 response.put("success", false);
                 response.put("error", "Data field is required and cannot be empty");
                 return ResponseEntity.badRequest().body(response);
             }
 
-            // Perform analysis
             GeminiResponse geminiResponse = geminiAnalyzer.analyzeData(
                     request.getData(),
                     request.getPrompt()
@@ -156,13 +192,11 @@ public class GeminiController {
                 response.put("timestamp", System.currentTimeMillis());
 
                 if (geminiResponse.hasJsonAnalysis()) {
-                    // Return structured JSON analysis
                     response.put("analysisType", "structured");
                     response.put("analysis", geminiResponse.getAnalysisJson());
                     response.put("summary", geminiResponse.getSummary());
                     response.put("confidence", geminiResponse.getConfidence());
                 } else {
-                    // Return raw text analysis
                     response.put("analysisType", "text");
                     response.put("analysis", geminiResponse.getRawResponse());
                 }
@@ -193,25 +227,28 @@ public class GeminiController {
 
     /**
      * Health check endpoint for monitoring service status.
-     *
-     * <p>This endpoint provides information about the service health, including
-     * whether the API key is properly configured. It's useful for load balancers,
-     * monitoring systems, and operational health checks.</p>
-     *
-     * @return ResponseEntity containing health status information
-     *
-     * @apiNote
-     * <strong>Response format:</strong>
-     * <pre>{@code
-     * {
-     *   "status": "UP",
-     *   "service": "gemini-analysis",
-     *   "timestamp": 1642778400000,
-     *   "apiKeyConfigured": true
-     * }
-     * }</pre>
      */
     @GetMapping("/health")
+    @Operation(
+            summary = "Health check",
+            description = "Returns the current health status of the Gemini analysis service"
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Service is healthy",
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = HealthResponse.class),
+                    examples = @ExampleObject(value = """
+            {
+              "status": "UP",
+              "service": "gemini-analysis",
+              "timestamp": 1642778400000,
+              "apiKeyConfigured": true
+            }
+            """)
+            )
+    )
     public ResponseEntity<Map<String, Object>> health() {
         Map<String, Object> health = new HashMap<>();
         health.put("status", "UP");
@@ -223,19 +260,21 @@ public class GeminiController {
 
     /**
      * Data Transfer Object for analysis requests.
-     *
-     * <p>This class encapsulates the request parameters for data analysis operations.
-     * It provides proper encapsulation of request data with getter and setter methods
-     * for JSON serialization/deserialization.</p>
-     *
-     * @since 1.0
      */
+    @Schema(description = "Request object for data analysis")
     public static class AnalysisRequest {
 
-        /** The data to be analyzed by Gemini AI */
+        @Schema(
+                description = "The data to be analyzed by Gemini AI",
+                example = "Sales data: Q1: $100k, Q2: $120k, Q3: $135k, Q4: $140k",
+                required = true
+        )
         private String data;
 
-        /** Optional custom prompt to guide the AI analysis */
+        @Schema(
+                description = "Optional custom prompt to guide the AI analysis",
+                example = "Analyze this data and provide insights about growth trends"
+        )
         private String prompt;
 
         /**
@@ -245,9 +284,6 @@ public class GeminiController {
 
         /**
          * Constructs an analysis request with data and prompt.
-         *
-         * @param data the data to analyze
-         * @param prompt the analysis prompt (can be null)
          */
         public AnalysisRequest(String data, String prompt) {
             this.data = data;
@@ -256,8 +292,6 @@ public class GeminiController {
 
         /**
          * Gets the data to be analyzed.
-         *
-         * @return the data string, or null if not set
          */
         public String getData() {
             return data;
@@ -265,8 +299,6 @@ public class GeminiController {
 
         /**
          * Sets the data to be analyzed.
-         *
-         * @param data the data string to analyze
          */
         public void setData(String data) {
             this.data = data;
@@ -274,8 +306,6 @@ public class GeminiController {
 
         /**
          * Gets the analysis prompt.
-         *
-         * @return the prompt string, or null if not set
          */
         public String getPrompt() {
             return prompt;
@@ -283,11 +313,56 @@ public class GeminiController {
 
         /**
          * Sets the analysis prompt.
-         *
-         * @param prompt the prompt string to guide analysis
          */
         public void setPrompt(String prompt) {
             this.prompt = prompt;
         }
+    }
+
+    /**
+     * Response schema for analysis operations.
+     */
+    @Schema(description = "Response object for analysis operations")
+    public static class AnalysisResponse {
+
+        @Schema(description = "Whether the analysis was successful", example = "true")
+        public boolean success;
+
+        @Schema(description = "Timestamp of the analysis", example = "1642778400000")
+        public long timestamp;
+
+        @Schema(description = "Type of analysis returned", allowableValues = {"structured", "text"}, example = "structured")
+        public String analysisType;
+
+        @Schema(description = "The analysis result (JSON object for structured, string for text)")
+        public Object analysis;
+
+        @Schema(description = "Brief summary of the analysis", example = "Data shows positive growth trend")
+        public String summary;
+
+        @Schema(description = "Confidence level of the analysis", allowableValues = {"high", "medium", "low"}, example = "high")
+        public String confidence;
+
+        @Schema(description = "Error message if analysis failed", example = "Failed to communicate with Gemini API")
+        public String error;
+    }
+
+    /**
+     * Response schema for health check operations.
+     */
+    @Schema(description = "Response object for health check")
+    public static class HealthResponse {
+
+        @Schema(description = "Service status", example = "UP")
+        public String status;
+
+        @Schema(description = "Service name", example = "gemini-analysis")
+        public String service;
+
+        @Schema(description = "Timestamp of the health check", example = "1642778400000")
+        public long timestamp;
+
+        @Schema(description = "Whether API key is properly configured", example = "true")
+        public boolean apiKeyConfigured;
     }
 }

@@ -2,6 +2,13 @@ package ocr;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,12 +25,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * REST Controller for OCR (Optical Character Recognition) operations.
- * Handles document processing requests and integrates with Gemini AI for text extraction.
- */
+// REST Controller for OCR operations with Gemini AI integration
 @RestController
 @RequestMapping("/ocr")
+@Tag(name = "OCR", description = "Optical Character Recognition API for document processing")
 public class OcrController {
 
     private static final Logger logger = LoggerFactory.getLogger(OcrController.class);
@@ -39,17 +44,17 @@ public class OcrController {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final RestTemplate restTemplate = new RestTemplate();
 
-    /** Prompts for different document types mapped by document type key */
+    // Prompts for different document types
     private static final Map<String, String> DOCUMENT_PROMPTS = Map.of(
             "ektp", "Extract all the text that is visible in this Indonesian identity card (e-KTP). Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document.",
             "menu", "Extract all the text that is visible in this menu document. Transcribe exactly what you see, including all menu items, prices, descriptions, and any other text. Do not analyze or interpret the content, just read what is written on the document.",
             "plan", "Extract all the text that is visible in this document. Transcribe exactly what you see, including all text, numbers, tables, and labels. Do not analyze or interpret the content, just read what is written on the document.",
             "bankStatement", "Extract all the text that is visible in this bank statement document. Transcribe exactly what you see, including all transactions, dates, amounts, descriptions, and any other text. Do not analyze or interpret the content, just read what is written on the document.",
-            "receipt", "Find and extract the TOTAL value from this receipt. Look for the total amount, grand total, or final price to pay. Return only that number converted to ribu (thousands of rupiah). For example, if the total is 87,500 rupiah, return '87.5'. If no total is found, return 'No total found'.",
+            "receipt", "Find and extract the TOTAL value from this receipt. Look for the total amount, grand total, or final price to pay. Return only that number converted to ribu (thousands of rupiah). For example, if the total is 87,500 rupiah, return '87.5'. If no total found, return 'No total found'.",
             "general", "Extract all the text that is visible in this document. Transcribe exactly what you see, including all text, numbers, and labels. Do not analyze or interpret the content, just read what is written on the document."
     );
 
-    /** Document type checkers mapping document type to URL getter method */
+    // Document type checkers mapping
     private static final Map<String, DocumentTypeChecker> DOCUMENT_TYPE_CHECKERS = Map.of(
             "ektp", request -> request.getEktp(),
             "menu", request -> request.getMenu(),
@@ -59,9 +64,7 @@ public class OcrController {
             "general", request -> request.getGeneral()
     );
 
-    /**
-     * Data Transfer Object for processing requests containing document URLs.
-     */
+    // Data Transfer Object for processing requests containing document URLs
     public static class ProcessRequest {
         private String ektp;
         private String menu;
@@ -73,65 +76,133 @@ public class OcrController {
         private String receipt;
         private String general;
 
-        /** Default constructor */
         public ProcessRequest() {}
 
-        /** @return URL for e-KTP document processing */
         public String getEktp() { return ektp; }
-
-        /** @param ektp URL for e-KTP document */
         public void setEktp(String ektp) { this.ektp = ektp; }
-
-        /** @return URL for menu document processing */
         public String getMenu() { return menu; }
-
-        /** @param menu URL for menu document */
         public void setMenu(String menu) { this.menu = menu; }
-
-        /** @return URL for plan document processing */
         public String getPlan() { return plan; }
-
-        /** @param plan URL for plan document */
         public void setPlan(String plan) { this.plan = plan; }
-
-        /** @return URL for bank statement document processing */
         public String getBankstatement() { return bankstatement; }
-
-        /** @param bankstatement URL for bank statement document */
         public void setBankstatement(String bankstatement) { this.bankstatement = bankstatement; }
-
-        /** @return URL for receipt document processing */
         public String getReceipt() { return receipt; }
-
-        /** @param receipt URL for receipt document */
         public void setReceipt(String receipt) { this.receipt = receipt; }
-
-        /** @return URL for general document processing */
         public String getGeneral() { return general; }
-
-        /** @param general URL for general document */
         public void setGeneral(String general) { this.general = general; }
     }
 
-    /**
-     * Functional interface for checking document type URLs.
-     */
+    // Functional interface for checking document type URLs
     @FunctionalInterface
     private interface DocumentTypeChecker {
         String getUrl(ProcessRequest request);
     }
 
-    /**
-     * Processes documents based on the provided URLs in the request.
-     * Processes the first non-null document URL found in priority order.
-     *
-     * @param request Request containing document URLs for different document types.
-     * @return ResponseEntity containing processing results with document type, success status, and analysis.
-     */
+    // Process documents from URLs
     @PostMapping("/process")
+    @Operation(summary = "Process documents from URLs", description = "Processes documents from provided URLs using OCR and AI analysis")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Document processing request with URLs for different document types",
+            required = true,
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ProcessRequest.class),
+                    examples = {
+                            @ExampleObject(
+                                    name = "EKTP Document Example",
+                                    description = "Process Indonesian e-KTP identity card",
+                                    value = """
+                                    {
+                                      "ektp": "https://cdn.n-tco.com/files/SMU-AHOI-DEMO/20250703181242/097fb0e54449c807802175904b9f23c1/ektp.jpeg"
+                                    }
+                                    """
+                            ),
+                            @ExampleObject(
+                                    name = "Menu Document Example",
+                                    description = "Process restaurant menu",
+                                    value = """
+                                    {
+                                      "menu": "https://cdn.n-tco.com/files/SMU-AHOI-DEMO/20250711083948/c997d5013ccb50c4ec128f5427a791e0/menu.webp"
+                                    }
+                                    """
+                            ),
+                            @ExampleObject(
+                                    name = "Bank Statement Document Example",
+                                    description = "Process bank statement",
+                                    value = """
+                                    {
+                                      "bankStatement": "https://cdn.n-tco.com/files/SMU-AHOI-DEMO/20250711084235/ed977c5b46a3c53085c05c6db908b864/bank%20statement.webp"
+                                    }
+                                    """
+                            ),
+                            @ExampleObject(
+                                    name = "Operational Plan Document Example",
+                                    description = "Operational plan statement",
+                                    value = """
+                                    {
+                                      "plan": "https://cdn.n-tco.com/files/SMU-AHOI-DEMO/20250714184559/d878f741e1d083c1bf1be19d4d5df181/Operational%20Plan.pdf"
+                                    }
+                                    """
+                            )
+                    }
+            )
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Document processed successfully",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class),
+                            examples = {@ExampleObject(
+                                    name = "Successful OCR Response",
+                                    description = "Sample successful response for EKTP OCR",
+                                    value = """
+                                            {
+                                            "documentType": "ektp",
+                                            "success": true,
+                                            "analysis": "PROVINSI DKI JAKARTA\\nJAKARTA BARAT\\n\\nNIK                     : 3171234567890123\\nNama                    : MIRA SETIAWAN\\nTempat/Tgl Lahir        : JAKARTA, 18-02-1986\\nJenis Kelamin           : PEREMPUAN                 Gol. Darah : B\\nAlamat                  : JL. PASTI CEPAT A7/66\\nRT/RW                   : 007/008\\nKel/Desa                : PEGADUNGAN\\nKecamatan                : KALIDERES\\nAgama                   : ISLAM\\nStatus Perkawinan       : KAWIN\\nPekerjaan                : PEGAWAI SWASTA\\nKewarganegaraan         : WNI\\nBerlaku Hingga          : 22-02-2017\\n\\nJAKARTA BARAT\\n02-12-2012"
+                                            }
+                                    """
+                            )}
+                    )
+            ),
+            @ApiResponse(responseCode = "400",
+                    description = "Bad request - No document URL provided",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class),
+                            examples = {@ExampleObject(
+                                    name = "Error Response Example",
+                                    description = "Sample error response for missing document URL",
+                                    value = """
+                                            {
+                                            "error": "No document URL provided for processing."
+                                            }
+                                    """
+                            )}
+                    )
+            ),
+            @ApiResponse(responseCode = "500",
+                    description = "Internal server error",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = Map.class),
+                            examples = {@ExampleObject(
+                                    name = "Error Response Example",
+                                    description = "Sample error response for internal server errors",
+                                    value = """
+                                            {
+                                              "error": "INTERNAL_ERROR",
+                                              "message": "An unexpected error occurred. Please try again later.",
+                                              "status": 500,
+                                              "timestamp": 1755358248806
+                                            }
+                                    """
+                            )}
+                    )
+            )
+    })
     public ResponseEntity<Map<String, Object>> processDocuments(@RequestBody ProcessRequest request) {
         try {
-            // Process the first non-null document URL found
             for (Map.Entry<String, DocumentTypeChecker> entry : DOCUMENT_TYPE_CHECKERS.entrySet()) {
                 String documentType = entry.getKey();
                 String documentUrl = entry.getValue().getUrl(request);
@@ -149,44 +220,17 @@ public class OcrController {
         }
     }
 
-    /**
-     * Health check endpoint to verify the service is running.
-     *
-     * @return ResponseEntity with status message.
-     */
+    // Health check endpoint
     @GetMapping("/health")
+    @Operation(summary = "Health check", description = "Verify that the OCR service is running")
+    @ApiResponse(responseCode = "200", description = "Service is healthy")
     public ResponseEntity<String> healthCheck() {
         return ResponseEntity.ok("OCR API is running");
     }
 
-    /**
-     * Test endpoint for menu parsing functionality.
-     * Uses a predefined test response to verify menu parsing logic.
-     *
-     * @return ResponseEntity containing parsed menu items and original text.
-     */
-    @GetMapping("/test-menu-parsing")
-    public ResponseEntity<Map<String, Object>> testMenuParsing() {
-        String testResponse = "Menu\nMakanan\nKHAS JAWA\n\nRujak cingur     Rp 50.000\nTahu campur      Rp 18.000\nLodho ayam       Rp 10.000\nTahu tek         Rp 13.000\nSoto Betawi      Rp 20.000\nSoto kudus       Rp 30.000\nGudeg            Rp 40.000\nIkan AsapManis   Rp 60.000\n\nMie Jakarta       Rp 15.000\nMie Udang Krispi  Rp 18.000\nNasi Gurih        Rp 10.000\nNasi Goreng Kampung Rp 13.000\nSoto Betawi      Rp 20.000\nBacem            Rp 18.000\nOpor Ayam        Rp 10.000\nIkan AsapManis   Rp 10.000\n\nby dandi rizki";
 
-        List<Map<String, Object>> menuItems = parseMenuResponse(testResponse);
 
-        Map<String, Object> result = new HashMap<>();
-        result.put("documentType", "menu");
-        result.put("success", true);
-        result.put("analysis", menuItems);
-        result.put("originalText", testResponse);
-
-        return ResponseEntity.ok(result);
-    }
-
-    /**
-     * Processes a single document from URL and returns the result.
-     *
-     * @param documentUrl URL of the document to process.
-     * @param documentType Type of document being processed.
-     * @return Map containing processing results with documentType, success status, and analysis.
-     */
+    // Process document from URL
     private Map<String, Object> processDocumentFromUrl(String documentUrl, String documentType) {
         Map<String, Object> result = new HashMap<>();
         result.put("documentType", documentType);
@@ -216,13 +260,7 @@ public class OcrController {
         }
     }
 
-    /**
-     * Downloads file from URL and detects content type.
-     *
-     * @param fileUrl URL of the file to download.
-     * @return Map containing file data and content type.
-     * @throws RuntimeException if download fails.
-     */
+    // Download file from URL
     private Map<String, Object> downloadFileFromUrl(String fileUrl) {
         try {
             logger.info("Downloading file from URL: {}", fileUrl);
@@ -257,15 +295,7 @@ public class OcrController {
         }
     }
 
-    /**
-     * Processes file data and returns processing results.
-     *
-     * @param fileData Raw file data as byte array.
-     * @param documentType Type of document being processed.
-     * @param prompt Processing prompt for AI analysis.
-     * @param contentType MIME type of the file.
-     * @return Map containing processing results with success status and analysis.
-     */
+    // Process file data
     private Map<String, Object> processFile(byte[] fileData, String documentType, String prompt, String contentType) {
         Map<String, Object> result = new HashMap<>();
         result.put("documentType", documentType);
@@ -317,17 +347,10 @@ public class OcrController {
         return result;
     }
 
-    /**
-     * Parses the plan response from Gemini AI and extracts structured data.
-     * Uses regex patterns to extract specific fields from the response text.
-     *
-     * @param geminiResponse Raw response text from Gemini AI.
-     * @return Map containing parsed plan data with default values for missing fields.
-     */
+    // Parse plan response from Gemini AI
     private Map<String, Object> parsePlanResponse(String geminiResponse) {
         Map<String, Object> planData = new HashMap<>();
 
-        // Initialize with default values
         planData.put("bowlsSoldDaily", "");
         planData.put("latitude", "");
         planData.put("longitude", "");
@@ -352,7 +375,6 @@ public class OcrController {
                 logger.info("Line {}: '{}'", i, lines[i]);
             }
 
-            // Pattern definitions for data extraction
             Map<String, String> patterns = Map.of(
                     "bowlsSoldDaily", "(?i).*bowls.*sold.*daily.*?[:\\s]+(\\d+)",
                     "latitude", "(?i).*latitude.*?[:\\s]+(-?\\d+\\.\\d+)",
@@ -363,7 +385,6 @@ public class OcrController {
                     "reinvestProfitsPercentage", "(?i).*reinvest.*business.*?[:\\s]+(\\d+)%"
             );
 
-            // Extract data using patterns
             for (Map.Entry<String, String> entry : patterns.entrySet()) {
                 String field = entry.getKey();
                 String pattern = entry.getValue();
@@ -379,7 +400,6 @@ public class OcrController {
                 }
             }
 
-            // Special handling for boolean competition field
             String competitionPattern = "(?i).*competition.*?[:\\s]*(true|false)";
             java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(competitionPattern);
             java.util.regex.Matcher matcher = pattern.matcher(response);
@@ -401,13 +421,7 @@ public class OcrController {
         return planData;
     }
 
-    /**
-     * Parses the menu response from Gemini AI and extracts dish names and prices.
-     * Looks for lines matching "Name     Rp Price" format and extracts structured data.
-     *
-     * @param geminiResponse Raw response text from Gemini AI.
-     * @return List of maps containing dishName and price for each menu item found.
-     */
+    // Parse menu response from Gemini AI
     private List<Map<String, Object>> parseMenuResponse(String geminiResponse) {
         List<Map<String, Object>> menuItems = new ArrayList<>();
 
@@ -431,7 +445,6 @@ public class OcrController {
                     continue;
                 }
 
-                // Skip header lines and short lines
                 if (line.toLowerCase().contains("menu") ||
                         line.toLowerCase().contains("makanan") ||
                         line.toLowerCase().contains("khas") ||
@@ -449,7 +462,6 @@ public class OcrController {
                         continue;
                     }
 
-                    // Clean price: remove "Rp", dots, and commas
                     String cleanPrice = rawPrice
                             .replaceAll("(?i)rp\\s*", "")
                             .replaceAll("\\.", "")
@@ -477,35 +489,19 @@ public class OcrController {
         return menuItems;
     }
 
-    /**
-     * Creates an error response with the specified message and HTTP status.
-     *
-     * @param message Error message to include in the response.
-     * @param status HTTP status code for the response.
-     * @return ResponseEntity containing the error response.
-     */
+    // Create error response
     private ResponseEntity<Map<String, Object>> createErrorResponse(String message, HttpStatus status) {
         Map<String, Object> errorResponse = new HashMap<>();
         errorResponse.put("error", message);
         return ResponseEntity.status(status).body(errorResponse);
     }
 
-    /**
-     * Helper class implementing MultipartFile for downloaded files.
-     * Wraps downloaded byte data to be compatible with Spring's MultipartFile interface.
-     */
+    // Helper class for downloaded files
     private static class DownloadedFile implements MultipartFile {
         private final byte[] data;
         private final String originalFilename;
         private final String contentType;
 
-        /**
-         * Creates a new DownloadedFile instance.
-         *
-         * @param data File data as byte array.
-         * @param originalFilename Original filename of the file.
-         * @param contentType MIME type of the file.
-         */
         public DownloadedFile(byte[] data, String originalFilename, String contentType) {
             this.data = data;
             this.originalFilename = originalFilename;

@@ -1,35 +1,34 @@
+// CostCalculationResponse.java
 package costpermeal.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 /**
- * Data Transfer Object representing the response from a cost calculation operation.
- *
- * This class encapsulates all information returned after calculating the cost
- * of a meal/recipe, including success status, total cost, detailed ingredient
- * calculations, and any missing ingredients that couldn't be priced.
- *
- * Response Structure:
- * - Success indicator and error handling
- * - Total calculated cost for the entire recipe
- * - Detailed breakdown of each successfully calculated ingredient
- * - List of ingredients that couldn't be found or priced
- * - Timestamp for request tracking
- *
- * Used by REST endpoints to provide comprehensive cost analysis results
- * to clients requesting meal cost calculations.
- *
- * @author Cost Per Meal Application
- * @version 1.0
+ * Response object containing cost calculation results and ingredient breakdown.
  */
+@Schema(description = "Cost calculation response with total cost and ingredient details")
 public class CostCalculationResponse {
+
+    @Schema(description = "Whether the calculation was successful", example = "true")
     private boolean success;
+
+    @Schema(description = "Total calculated cost for the recipe", example = "15.75")
     private double totalCost;
+
+    @Schema(description = "List of ingredients that could not be found or priced")
     private List<String> missingIngredients;
+
+    @Schema(description = "List of successfully calculated ingredients with costs")
     private List<CalculatedIngredient> calculatedIngredients;
+
+    @Schema(description = "Error message if calculation failed")
     private String errorMessage;
+
+    @Schema(description = "Timestamp when calculation was performed", example = "1692000000000")
     private long timestamp;
 
+    // Getters and setters
     public boolean isSuccess() {
         return success;
     }

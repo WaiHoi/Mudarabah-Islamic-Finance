@@ -3,30 +3,27 @@ package locationanalyzer.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-/**
- * Standard error response structure for API exceptions.
- */
+// Standard error response structure for API exceptions
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Error response")
 public class ErrorResponse {
-    /** Error type identifier */
+    @Schema(description = "Error type identifier")
     private String error;
-    /** Human-readable error message */
+
+    @Schema(description = "Human-readable error message")
     private String message;
-    /** HTTP status code */
+
+    @Schema(description = "HTTP status code")
     private Integer status;
-    /** Error timestamp in milliseconds */
+
+    @Schema(description = "Error timestamp in milliseconds")
     private Long timestamp;
 
-    /**
-     * Creates error response with current timestamp.
-     *
-     * @param error error type
-     * @param message error message
-     * @param status HTTP status code
-     */
+    // Creates error response with current timestamp
     public ErrorResponse(String error, String message, Integer status) {
         this.error = error;
         this.message = message;

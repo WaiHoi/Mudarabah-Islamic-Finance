@@ -15,10 +15,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Service for processing files and preparing them for OCR analysis.
- * Handles conversion of PDFs to images and validation of file types.
- */
+// Service for processing files and preparing them for OCR analysis
 @Service
 public class OcrService {
 
@@ -28,16 +25,7 @@ public class OcrService {
     private static final String IMAGE_FORMAT_PNG = "png";
     private static final float PDF_RENDER_DPI = 300.0f;
 
-    /**
-     * Prepares file content for Gemini API processing.
-     * For images, returns a list containing the single image's bytes.
-     * For PDFs, renders each page to a PNG image and returns a list of these image bytes.
-     *
-     * @param file The multipart file to process. Must be an image or PDF.
-     * @return List of byte arrays representing image data ready for API processing.
-     * @throws IOException If there's an error reading the file or converting PDF pages.
-     * @throws IllegalArgumentException If the file is null, empty, or has unsupported content type.
-     */
+    // Prepare file content for Gemini API processing
     public List<byte[]> prepareFileForGemini(MultipartFile file) throws IOException {
         validateFile(file);
 
@@ -54,12 +42,7 @@ public class OcrService {
         }
     }
 
-    /**
-     * Validates the uploaded file for basic requirements.
-     *
-     * @param file The file to validate.
-     * @throws IllegalArgumentException If the file is invalid.
-     */
+    // Validate uploaded file for basic requirements
     private void validateFile(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("File cannot be null or empty");
@@ -71,13 +54,7 @@ public class OcrService {
         }
     }
 
-    /**
-     * Processes an image file by reading its bytes.
-     *
-     * @param file The image file to process.
-     * @return List containing the single image's byte array.
-     * @throws IOException If there's an error reading the image file.
-     */
+    // Process image file by reading its bytes
     private List<byte[]> processImageFile(MultipartFile file) throws IOException {
         try {
             byte[] imageBytes = file.getBytes();
@@ -89,13 +66,7 @@ public class OcrService {
         }
     }
 
-    /**
-     * Processes a PDF file by converting each page to an image.
-     *
-     * @param file The PDF file to process.
-     * @return List of byte arrays, each representing a page rendered as a PNG image.
-     * @throws IOException If there's an error processing the PDF file.
-     */
+    // Process PDF file by converting each page to image
     private List<byte[]> processPdfFile(MultipartFile file) throws IOException {
         try (InputStream pdfInputStream = file.getInputStream()) {
             return convertPdfToImages(pdfInputStream, file.getOriginalFilename());
@@ -105,14 +76,7 @@ public class OcrService {
         }
     }
 
-    /**
-     * Converts PDF pages to PNG images using PDFBox.
-     *
-     * @param pdfInputStream Input stream containing the PDF data.
-     * @param filename Original filename for logging purposes.
-     * @return List of byte arrays, each representing a page rendered as a PNG image.
-     * @throws IOException If there's an error loading the PDF document or rendering pages.
-     */
+    // Convert PDF pages to PNG images using PDFBox
     private List<byte[]> convertPdfToImages(InputStream pdfInputStream, String filename) throws IOException {
         try (PDDocument document = PDDocument.load(pdfInputStream)) {
             int pageCount = document.getNumberOfPages();
@@ -139,15 +103,7 @@ public class OcrService {
         }
     }
 
-    /**
-     * Converts a BufferedImage to a byte array in PNG format.
-     *
-     * @param image The BufferedImage to convert.
-     * @param pageNumber Page number for logging purposes (0-based).
-     * @param filename Original filename for logging purposes.
-     * @return Byte array containing the PNG image data.
-     * @throws IOException If there's an error writing the image to bytes.
-     */
+    // Convert BufferedImage to byte array in PNG format
     private byte[] convertImageToByteArray(BufferedImage image, int pageNumber, String filename) throws IOException {
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
             boolean written = ImageIO.write(image, IMAGE_FORMAT_PNG, baos);

@@ -1,44 +1,33 @@
+// AvailableIngredient.java
 package costpermeal.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 /**
- * Data Transfer Object representing an ingredient with available products for purchase.
- *
- * This class encapsulates the results of searching for a specific ingredient
- * across various shopping platforms. It contains metadata about the search
- * operation and a collection of available products that match the ingredient.
- *
- * Key Information:
- * - Search metadata (success status, product count)
- * - Ingredient identification (original name and search term used)
- * - Collection of available products with pricing and details
- * - Platform-specific information (e.g., Tokopedia search terms)
- *
- * Used by the cost calculation system to:
- * 1. Determine ingredient availability
- * 2. Find the best-priced product options
- * 3. Calculate cost per gram for recipe pricing
- *
- * The searchSuccess flag indicates whether the ingredient search yielded
- * usable results, helping the system identify missing ingredients that
- * cannot be priced.
- *
- * @JsonIgnoreProperties annotation ensures robust parsing of external
- * data sources with varying JSON structures.
- *
- * @author Cost Per Meal Application
- * @version 1.0
+ * Represents an ingredient with available products and search metadata.
  */
+@Schema(description = "Available ingredient with search results and product listings")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class AvailableIngredient {
+
+    @Schema(description = "Search term used on Tokopedia platform")
     private String tokopediaName;
+
+    @Schema(description = "Original ingredient name", example = "tomato")
     private String ingredientName;
+
+    @Schema(description = "Whether the ingredient search was successful", example = "true")
     private boolean searchSuccess;
+
+    @Schema(description = "Number of products found", example = "5")
     private int productCount;
+
+    @Schema(description = "List of available products for this ingredient")
     private List<Product> products;
 
+    // Getters and setters
     public String getTokopediaName() {
         return tokopediaName;
     }

@@ -5,20 +5,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.reactive.function.client.WebClient;
 import java.time.Duration;
 
-/**
- * WebClient configuration for Google Maps API integration.
- * Provides optimized HTTP client with timeouts and compression.
- */
+// WebClient configuration for Google Maps API integration
 @Configuration
 public class LocationAnalyzerWebClientConfig {
 
-    /**
-     * Creates configured WebClient for Google Maps API calls.
-     *
-     * @param webClientBuilder Spring's WebClient builder
-     * @param properties application configuration properties
-     * @return configured WebClient instance
-     */
+    // Creates configured WebClient for Google Maps API calls
     @Bean("googleMapsWebClient")
     public WebClient googleMapsWebClient(WebClient.Builder webClientBuilder,
                                          LocationAnalyzerProperties properties) {
@@ -30,15 +21,11 @@ public class LocationAnalyzerWebClientConfig {
                 .codecs(configurer -> configurer
                         .defaultCodecs()
                         .maxInMemorySize(properties.getWebClientMaxInMemorySize()))
-
-                // Simple timeout configuration
                 .clientConnector(new org.springframework.http.client.reactive.ReactorClientHttpConnector(
                         reactor.netty.http.client.HttpClient.create()
                                 .responseTimeout(Duration.ofSeconds(properties.getGoogleMapsTimeoutSeconds()))
                                 .compress(true)
                 ))
-
-                // Optional logging filter (only if enabled)
                 .filter(org.springframework.web.reactive.function.client.ExchangeFilterFunction
                         .ofRequestProcessor(request -> {
                             if (properties.isGoogleMapsEnableRequestLogging()) {
@@ -46,7 +33,6 @@ public class LocationAnalyzerWebClientConfig {
                             }
                             return reactor.core.publisher.Mono.just(request);
                         }))
-
                 .build();
     }
 }

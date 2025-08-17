@@ -2,6 +2,13 @@ package tokopedia;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -18,53 +25,17 @@ import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.Semaphore;
 
-/**
- * REST controller for Tokopedia product search and information extraction.
- *
- * <p>This controller provides endpoints for searching products on Tokopedia,
- * extracting weight information from product names, and calculating price per gram
- * ratios. It supports both filtered responses with weight extraction and full
- * raw data responses from the Tokopedia API.</p>
- *
- * <p>Key features:</p>
- * <ul>
- *   <li>Rate-limited requests to prevent overwhelming Tokopedia's API</li>
- *   <li>Batch processing of multiple ingredient searches</li>
- *   <li>Weight extraction and price per gram calculations</li>
- *   <li>Error handling and graceful degradation</li>
- *   <li>Health check endpoint for monitoring</li>
- * </ul>
- *
- * @author Generated
- * @version 1.0
- * @since 1.0
- */
+// REST controller for Tokopedia product search and information extraction
 @RestController
+@Tag(name = "Tokopedia Product Search", description = "Search products on Tokopedia with weight extraction and price calculations")
 public class TokopediaController {
 
-    /** WebClient for making HTTP requests to Tokopedia API */
     private final WebClient webClient;
-
-    /** Configuration properties for Tokopedia API */
     private final TokopediaApiProperties apiProperties;
-
-    /** JSON object mapper for serialization/deserialization */
     private final ObjectMapper objectMapper;
-
-    /** Weight extraction utility component */
     private final WeightExtractor weightExtractor;
+    private final Semaphore requestSemaphore = new Semaphore(2); // Limit concurrent requests
 
-    /** Semaphore to limit concurrent requests (max 2 simultaneous) */
-    private final Semaphore requestSemaphore = new Semaphore(2);
-
-    /**
-     * Constructs a new TokopediaController with required dependencies.
-     *
-     * @param webClient configured WebClient for API requests
-     * @param apiProperties Tokopedia API configuration properties
-     * @param objectMapper JSON object mapper
-     * @param weightExtractor component for extracting weight information
-     */
     public TokopediaController(@Qualifier("webClient") WebClient webClient,
                                TokopediaApiProperties apiProperties,
                                ObjectMapper objectMapper,
@@ -75,40 +46,154 @@ public class TokopediaController {
         this.weightExtractor = weightExtractor;
     }
 
-    /**
-     * Search for products with filtered response and weight extraction.
-     *
-     * <p>This endpoint searches for products on Tokopedia and returns filtered
-     * product information including weight extraction and price per gram calculations.
-     * The response includes weight extraction statistics and confidence scores.</p>
-     *
-     * <p>Request body should be a JSON array of ingredient objects:</p>
-     * <pre>
-     * [
-     *   {
-     *     "ingredientName": "Tomato",
-     *     "tokopediaName": "tomat segar"
-     *   }
-     * ]
-     * </pre>
-     *
-     * @param requestBody JSON string containing array of ingredient search requests
-     * @return ResponseEntity containing filtered product data with weight information
-     */
+    // Search for products with filtered response and weight extraction
     @PostMapping(value = "/tokopedia/search",
             consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.TEXT_PLAIN_VALUE},
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<Map<String, Object>>> searchProducts(@RequestBody String requestBody) {
+    @Operation(
+            summary = "Search products with weight extraction",
+            description = "Search for products on Tokopedia and return filtered results with weight extraction and price per gram calculations",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Array of ingredient search requests containing ingredient names and Tokopedia search terms",
+                    required = true,
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(type = "array", implementation = IngredientRequest.class),
+                            examples = {
+                                    @ExampleObject(
+                                            name = "Data Search Example",
+                                            description = "Search for ingredients with full raw data response",
+                                            value = """
+                                            [
+                                              {
+                                                "ingredientName": "Rice",
+                                                "tokopediaName": "beras premium"
+                                              },
+                                              {
+                                                "ingredientName": "Cooking Oil",
+                                                "tokopediaName": "minyak goreng"
+                                              }
+                                            ]
+                                            """
+                                    )
+                            }
+                    )
+            ),
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Search completed successfully",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = IngredientRequest.class),
+                                    examples = {@ExampleObject(
+                                            name = "Successful Tokopedia Search Response",
+                                            description = "Sample successful response for Tokopedia search",
+                                            value = """
+                                            {
+                                                              "failedSearches": 0,
+                                                              "weightExtractionStats": {
+                                                                "highConfidenceExtractions": 2,
+                                                                "extractionRate": 100,
+                                                                "totalProducts": 2,
+                                                                "highConfidenceRate": 100,
+                                                                "productsWithWeight": 2
+                                                              },
+                                                              "totalProductsFound": 2,
+                                                              "success": true,
+                                                              "successfulSearches": 2,
+                                                              "totalIngredients": 2,
+                                                              "ingredients": [
+                                                                {
+                                                                  "tokopediaName": "beras premium",
+                                                                  "ingredientName": "Rice",
+                                                                  "searchSuccess": true,
+                                                                  "productCount": 1,
+                                                                  "products": [
+                                                                    {
+                                                                      "shopName": "AEON Fresh",
+                                                                      "priceNumber": 120000,
+                                                                      "weight": {
+                                                                        "originalText": "5 Kg",
+                                                                        "unit": "kg",
+                                                                        "confidence": 100,
+                                                                        "pricePerGram": 24,
+                                                                        "grams": 5000
+                                                                      },
+                                                                      "productUrl": "https://www.tokopedia.com/aeon-fresh/sumo-beras-premium-merah-5-kg-5-kg-e6480?extParam=ivf%3Dfalse%26keyword%3Dberas+premium%26search_id%3D20250817091522577BCC914F9E552414IV%26src%3Dsearch%26whid%3D17630104",
+                                                                      "shopUrl": "https://www.tokopedia.com/aeon-fresh",
+                                                                      "productName": "Sumo Beras Premium Merah 5 Kg"
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "tokopediaName": "minyak goreng",
+                                                                  "ingredientName": "Cooking Oil",
+                                                                  "searchSuccess": true,
+                                                                  "productCount": 1,
+                                                                  "products": [
+                                                                    {
+                                                                      "shopName": "ROSABEL22",
+                                                                      "priceNumber": 115320,
+                                                                      "weight": {
+                                                                        "originalText": "2 liter",
+                                                                        "unit": "liter",
+                                                                        "confidence": 90,
+                                                                        "pricePerGram": 58,
+                                                                        "grams": 2000
+                                                                      },
+                                                                      "productUrl": "https://www.tokopedia.com/rosabel22/minyak-goreng-sunco-2-liter-isi-6-pcs-1-dus-1732155526152554465?extParam=ivf%3Dfalse%26keyword%3Dminyak+goreng%26search_id%3D20250817091524577BCC914F9E55028FIW%26src%3Dsearch",
+                                                                      "shopUrl": "https://www.tokopedia.com/rosabel22",
+                                                                      "productName": "MINYAK goreng sunco 2 liter isi 6 pcs 1 DUS"
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ],
+                                                              "timestamp": 1755422125100
+                                                            }
+                                    """
+                                    )}
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid request format",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = IngredientRequest.class),
+                                    examples = {@ExampleObject(
+                                            name = "Invalid request format",
+                                            description = "Sample failed response for Tokopedia request",
+                                            value = """
+                                            {
+                                            "success": false,
+                                            "ingredients": [],
+                                            "error": "Invalid request format: Unexpected end-of-input within/between Object entries\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 4, column: 1] (through reference chain: java.util.ArrayList[0])",
+                                            "timestamp": 1755422874646
+                                            }
+                                    """
+                                    )}
+                            )
+                    )
+            }
+    )
+    public Mono<ResponseEntity<Map<String, Object>>> searchProducts(
+            @Parameter(
+                    description = "JSON array of ingredient search requests",
+                    content = @Content(
+                            examples = @ExampleObject(
+                                    value = "[{\"ingredientName\": \"Tomato\", \"tokopediaName\": \"tomat segar\"}]"
+                            )
+                    )
+            )
+            @RequestBody String requestBody) {
 
-        // Parse the request body based on content type
         List<IngredientRequest> ingredientRequests;
         try {
             if (requestBody.trim().startsWith("[")) {
-                // JSON array format
                 ingredientRequests = objectMapper.readValue(requestBody,
                         objectMapper.getTypeFactory().constructCollectionType(List.class, IngredientRequest.class));
             } else {
-                // Assume it's JSON but try to parse it anyway
                 ingredientRequests = objectMapper.readValue(requestBody,
                         objectMapper.getTypeFactory().constructCollectionType(List.class, IngredientRequest.class));
             }
@@ -132,7 +217,7 @@ public class TokopediaController {
                         throw new RuntimeException("Request interrupted", e);
                     }
                 })
-                .flatMap(requests -> performBatchSearch(requests, true)) // true = apply filtering WITH weight extraction
+                .flatMap(requests -> performBatchSearch(requests, true)) // Apply filtering WITH weight extraction
                 .doFinally(signalType -> requestSemaphore.release())
                 .onErrorResume(error -> {
                     Map<String, Object> errorResponse = createErrorResponse(error);
@@ -142,32 +227,298 @@ public class TokopediaController {
                 });
     }
 
-    /**
-     * Search for products returning full raw data from Tokopedia API.
-     *
-     * <p>This endpoint returns the complete unfiltered response from Tokopedia's
-     * GraphQL API without any weight extraction or filtering. Useful for debugging
-     * or when full product data is needed.</p>
-     *
-     * <p>Request format is the same as the filtered search endpoint.</p>
-     *
-     * @param requestBody JSON string containing array of ingredient search requests
-     * @return ResponseEntity containing full raw product data from Tokopedia
-     */
+    // Search for products returning full raw data from Tokopedia API
     @PostMapping(value = "/tokopedia/search/full",
             consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.TEXT_PLAIN_VALUE},
             produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(
+            summary = "Search products with full raw data",
+            description = "Search for products on Tokopedia and return complete unfiltered response from Tokopedia's GraphQL API",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Array of ingredient search requests containing ingredient names and Tokopedia search terms",
+                    required = true,
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(type = "array", implementation = IngredientRequest.class),
+                            examples = {
+                                    @ExampleObject(
+                                            name = "Full Data Search Example",
+                                            description = "Search for ingredients with full raw data response",
+                                            value = """
+                                            [
+                                              {
+                                                "ingredientName": "Rice",
+                                                "tokopediaName": "beras premium"
+                                              },
+                                              {
+                                                "ingredientName": "Cooking Oil",
+                                                "tokopediaName": "minyak goreng"
+                                              }
+                                            ]
+                                            """
+                                    )
+                            }
+                    )
+            ),
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Search completed successfully",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = IngredientRequest.class),
+                                    examples = {@ExampleObject(
+                                            name = "Successful Tokopedia Search Response",
+                                            description = "Sample successful response for Tokopedia search",
+                                            value = """
+                                            {
+                                                              "failedSearches": 0,
+                                                              "totalProductsFound": 2,
+                                                              "success": true,
+                                                              "successfulSearches": 2,
+                                                              "totalIngredients": 2,
+                                                              "ingredients": [
+                                                                {
+                                                                  "tokopediaName": "beras premium",
+                                                                  "ingredientName": "Rice",
+                                                                  "searchSuccess": true,
+                                                                  "productCount": 1,
+                                                                  "products": [
+                                                                    {
+                                                                      "oldID": 14709498546,
+                                                                      "id": "14709498546",
+                                                                      "ttsProductID": "1731550033924818270",
+                                                                      "name": "Sumo Beras Premium Merah 5 Kg",
+                                                                      "url": "https://www.tokopedia.com/aeon-fresh/sumo-beras-premium-merah-5-kg-5-kg-e6480?extParam=ivf%3Dfalse%26keyword%3Dberas+premium%26search_id%3D2025081709294911B9842E0A271F062WA7%26src%3Dsearch%26whid%3D17630104",
+                                                                      "applink": "tokopedia://product/14709498546?extParam=ivf%3Dfalse%26keyword%3Dberas+premium%26search_id%3D2025081709294911B9842E0A271F062WA7%26src%3Dsearch%26whid%3D17630104",
+                                                                      "mediaURL": {
+                                                                        "image": "https://images.tokopedia.net/img/cache/200-square/VqbcmM/2024/7/15/2c921053-b501-412a-80c7-5952f4241cf7.jpg",
+                                                                        "image300": "https://images.tokopedia.net/img/cache/300-square/VqbcmM/2024/7/15/2c921053-b501-412a-80c7-5952f4241cf7.jpg",
+                                                                        "videoCustom": "",
+                                                                        "__typename": "SearchProductV5MediaURL"
+                                                                      },
+                                                                      "shop": {
+                                                                        "oldID": 16096303,
+                                                                        "id": "16096303",
+                                                                        "ttsSellerID": "7496204712222624094",
+                                                                        "name": "AEON Fresh",
+                                                                        "url": "https://www.tokopedia.com/aeon-fresh",
+                                                                        "city": "Jakarta Timur",
+                                                                        "tier": 2,
+                                                                        "__typename": "SearchProductV5Shop"
+                                                                      },
+                                                                      "stock": {
+                                                                        "ttsSKUID": "1731550033924949342",
+                                                                        "__typename": "SearchProductV5Stock"
+                                                                      },
+                                                                      "badge": {
+                                                                        "oldID": 4,
+                                                                        "id": "4",
+                                                                        "title": "Jakarta Timur",
+                                                                        "url": "https://images.tokopedia.net/img/official_store_badge.png",
+                                                                        "__typename": "SearchProductV5Badge"
+                                                                      },
+                                                                      "price": {
+                                                                        "text": "Rp120.000",
+                                                                        "number": 120000,
+                                                                        "range": "",
+                                                                        "original": "Rp130.000",
+                                                                        "discountPercentage": 0,
+                                                                        "__typename": "SearchProductV5Price"
+                                                                      },
+                                                                      "freeShipping": {
+                                                                        "url": "",
+                                                                        "__typename": "SearchProductV5FreeShipping"
+                                                                      },
+                                                                      "labelGroups": [
+                                                                        {
+                                                                          "position": "ri_product_credibility",
+                                                                          "title": "250+ terjual",
+                                                                          "type": "",
+                                                                          "url": "",
+                                                                          "styles": [],
+                                                                          "__typename": "SearchProductV5LabelGroups"
+                                                                        },
+                                                                        {
+                                                                          "position": "ri_ribbon",
+                                                                          "title": "8%",
+                                                                          "type": "red",
+                                                                          "url": "",
+                                                                          "styles": [],
+                                                                          "__typename": "SearchProductV5LabelGroups"
+                                                                        }
+                                                                      ],
+                                                                      "labelGroupsVariant": [],
+                                                                      "category": {
+                                                                        "oldID": 35,
+                                                                        "id": "35",
+                                                                        "name": "Makanan & Minuman",
+                                                                        "breadcrumb": "makanan-minuman/beras-shirataki-dan-porang/beras-putih",
+                                                                        "gaKey": "/searchproduct/makanan-minuman/beras-shirataki-dan-porang/beras-putih/beras+premium/aeon-fresh/sumo-beras-premium-merah-5-kg-5-kg-e6480",
+                                                                        "__typename": "SearchProductV5Category"
+                                                                      },
+                                                                      "rating": "5.0",
+                                                                      "wishlist": false,
+                                                                      "ads": {
+                                                                        "id": "",
+                                                                        "productClickURL": "",
+                                                                        "productViewURL": "",
+                                                                        "productWishlistURL": "",
+                                                                        "tag": 0,
+                                                                        "__typename": "SearchProductV5Ads"
+                                                                      },
+                                                                      "meta": {
+                                                                        "oldParentID": 14392649068,
+                                                                        "parentID": "14392649068",
+                                                                        "oldWarehouseID": 17630104,
+                                                                        "warehouseID": "17630104",
+                                                                        "isImageBlurred": false,
+                                                                        "isPortrait": false,
+                                                                        "__typename": "SearchProductV5ProductMeta"
+                                                                      },
+                                                                      "__typename": "searchProductV5Product"
+                                                                    }
+                                                                  ]
+                                                                },
+                                                                {
+                                                                  "tokopediaName": "minyak goreng",
+                                                                  "ingredientName": "Cooking Oil",
+                                                                  "searchSuccess": true,
+                                                                  "productCount": 1,
+                                                                  "products": [
+                                                                    {
+                                                                      "oldID": 102065217613,
+                                                                      "id": "102065217613",
+                                                                      "ttsProductID": "1732155526152554465",
+                                                                      "name": "MINYAK goreng sunco 2 liter isi 6 pcs 1 DUS",
+                                                                      "url": "https://www.tokopedia.com/rosabel22/minyak-goreng-sunco-2-liter-isi-6-pcs-1-dus-1732155526152554465?extParam=ivf%3Dfalse%26keyword%3Dminyak+goreng%26search_id%3D2025081709295094F6D7E04A4D452728W2%26src%3Dsearch",
+                                                                      "applink": "tokopedia://product/102065217613?extParam=ivf%3Dfalse%26keyword%3Dminyak+goreng%26search_id%3D2025081709295094F6D7E04A4D452728W2%26src%3Dsearch",
+                                                                      "mediaURL": {
+                                                                        "image": "https://images.tokopedia.net/img/cache/200-square/aphluv/1997/1/1/e26a5add8d784320911b4054146c40f4~.jpeg",
+                                                                        "image300": "https://images.tokopedia.net/img/cache/300-square/aphluv/1997/1/1/e26a5add8d784320911b4054146c40f4~.jpeg",
+                                                                        "videoCustom": "",
+                                                                        "__typename": "SearchProductV5MediaURL"
+                                                                      },
+                                                                      "shop": {
+                                                                        "oldID": 7496212388160638000,
+                                                                        "id": "7496212388160637921",
+                                                                        "ttsSellerID": "7496212388160637921",
+                                                                        "name": "ROSABEL22",
+                                                                        "url": "https://www.tokopedia.com/rosabel22",
+                                                                        "city": "Bogor",
+                                                                        "tier": 1,
+                                                                        "__typename": "SearchProductV5Shop"
+                                                                      },
+                                                                      "stock": {
+                                                                        "ttsSKUID": "1732155580942944225",
+                                                                        "__typename": "SearchProductV5Stock"
+                                                                      },
+                                                                      "badge": {
+                                                                        "oldID": 2,
+                                                                        "id": "2",
+                                                                        "title": "Bogor",
+                                                                        "url": "",
+                                                                        "__typename": "SearchProductV5Badge"
+                                                                      },
+                                                                      "price": {
+                                                                        "text": "Rp115.320",
+                                                                        "number": 115320,
+                                                                        "range": "",
+                                                                        "original": "Rp186.000",
+                                                                        "discountPercentage": 0,
+                                                                        "__typename": "SearchProductV5Price"
+                                                                      },
+                                                                      "freeShipping": {
+                                                                        "url": "",
+                                                                        "__typename": "SearchProductV5FreeShipping"
+                                                                      },
+                                                                      "labelGroups": [
+                                                                        {
+                                                                          "position": "ri_product_credibility",
+                                                                          "title": "27 terjual",
+                                                                          "type": "",
+                                                                          "url": "",
+                                                                          "styles": [],
+                                                                          "__typename": "SearchProductV5LabelGroups"
+                                                                        },
+                                                                        {
+                                                                          "position": "ri_ribbon",
+                                                                          "title": "38%",
+                                                                          "type": "red",
+                                                                          "url": "",
+                                                                          "styles": [],
+                                                                          "__typename": "SearchProductV5LabelGroups"
+                                                                        }
+                                                                      ],
+                                                                      "labelGroupsVariant": [],
+                                                                      "category": {
+                                                                        "oldID": 35,
+                                                                        "id": "35",
+                                                                        "name": "Makanan & Minuman",
+                                                                        "breadcrumb": "makanan-minuman/bumbu-bahan-masakan/minyak",
+                                                                        "gaKey": "/searchproduct/makanan-minuman/bumbu-bahan-masakan/minyak/minyak+goreng/rosabel22/minyak-goreng-sunco-2-liter-isi-6-pcs-1-dus-1732155526152554465",
+                                                                        "__typename": "SearchProductV5Category"
+                                                                      },
+                                                                      "rating": "1.0",
+                                                                      "wishlist": false,
+                                                                      "ads": {
+                                                                        "id": "",
+                                                                        "productClickURL": "",
+                                                                        "productViewURL": "",
+                                                                        "productWishlistURL": "",
+                                                                        "tag": 0,
+                                                                        "__typename": "SearchProductV5Ads"
+                                                                      },
+                                                                      "meta": {
+                                                                        "oldParentID": 0,
+                                                                        "parentID": "0",
+                                                                        "oldWarehouseID": 20523051,
+                                                                        "warehouseID": "20523051",
+                                                                        "isImageBlurred": false,
+                                                                        "isPortrait": false,
+                                                                        "__typename": "SearchProductV5ProductMeta"
+                                                                      },
+                                                                      "__typename": "searchProductV5Product"
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ],
+                                                              "timestamp": 1755422991800
+                                                            }
+                                    """
+                                    )}
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid request format",
+                            content = @Content(
+                                    mediaType = "application/json",
+                                    schema = @Schema(implementation = IngredientRequest.class),
+                                    examples = {@ExampleObject(
+                                            name = "Invalid request format",
+                                            description = "Sample failed response for Tokopedia request",
+                                            value = """
+                                            {
+                                            "success": false,
+                                            "ingredients": [],
+                                            "error": "Invalid request format: Unexpected end-of-input within/between Object entries\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 4, column: 1] (through reference chain: java.util.ArrayList[0])",
+                                            "timestamp": 1755422874646
+                                            }
+                                    """
+                                    )}
+                            )
+                    )
+            }
+    )
     public Mono<ResponseEntity<Map<String, Object>>> searchProductsFull(@RequestBody String requestBody) {
 
-        // Parse the request body based on content type
         List<IngredientRequest> ingredientRequests;
         try {
             if (requestBody.trim().startsWith("[")) {
-                // JSON array format
                 ingredientRequests = objectMapper.readValue(requestBody,
                         objectMapper.getTypeFactory().constructCollectionType(List.class, IngredientRequest.class));
             } else {
-                // Assume it's JSON but try to parse it anyway
                 ingredientRequests = objectMapper.readValue(requestBody,
                         objectMapper.getTypeFactory().constructCollectionType(List.class, IngredientRequest.class));
             }
@@ -191,7 +542,7 @@ public class TokopediaController {
                         throw new RuntimeException("Request interrupted", e);
                     }
                 })
-                .flatMap(requests -> performBatchSearch(requests, false)) // false = no filtering, RAW data only
+                .flatMap(requests -> performBatchSearch(requests, false)) // No filtering, RAW data only
                 .doFinally(signalType -> requestSemaphore.release())
                 .onErrorResume(error -> {
                     Map<String, Object> errorResponse = createErrorResponse(error);
@@ -201,19 +552,8 @@ public class TokopediaController {
                 });
     }
 
-    /**
-     * Performs batch search operations for multiple ingredients.
-     *
-     * <p>Processes each ingredient request sequentially with delays between requests
-     * to avoid rate limiting. Each search is performed independently, and failures
-     * for individual ingredients don't affect the overall batch operation.</p>
-     *
-     * @param ingredientRequests list of ingredient search requests to process
-     * @param applyFiltering whether to apply filtering and weight extraction
-     * @return Mono containing the batch search results
-     */
+    // Performs batch search operations for multiple ingredients
     private Mono<ResponseEntity<Map<String, Object>>> performBatchSearch(List<IngredientRequest> ingredientRequests, boolean applyFiltering) {
-        // Process each ingredient request sequentially with delay to avoid rate limiting
         return Flux.fromIterable(ingredientRequests)
                 .concatMap(ingredient ->
                         performSingleSearch(ingredient.getTokopediaName(), applyFiltering)
@@ -231,16 +571,7 @@ public class TokopediaController {
                 });
     }
 
-    /**
-     * Performs a single product search on Tokopedia.
-     *
-     * <p>Makes a GraphQL request to Tokopedia's search API with appropriate headers
-     * and parameters. Handles timeouts, retries, and error conditions gracefully.</p>
-     *
-     * @param productName the product name to search for
-     * @param applyFiltering whether to apply filtering to the results
-     * @return Mono containing list of product data maps
-     */
+    // Performs a single product search on Tokopedia
     private Mono<List<Map<String, Object>>> performSingleSearch(String productName, boolean applyFiltering) {
         String requestBody = buildRequestBody(productName);
 
@@ -275,13 +606,7 @@ public class TokopediaController {
                 .onErrorReturn(Collections.emptyList()); // Return empty list on error instead of failing the whole batch
     }
 
-    /**
-     * Creates an ingredient result object combining the original request with search results.
-     *
-     * @param ingredient the original ingredient request
-     * @param products the list of products found for this ingredient
-     * @return Map containing ingredient information and associated products
-     */
+    // Creates an ingredient result object combining the original request with search results
     private Map<String, Object> createIngredientResult(IngredientRequest ingredient, List<Map<String, Object>> products) {
         Map<String, Object> result = new HashMap<>();
         result.put("ingredientName", ingredient.getIngredientName());
@@ -292,19 +617,13 @@ public class TokopediaController {
         return result;
     }
 
-    /**
-     * Creates a batch success response for raw data searches (without weight extraction).
-     *
-     * @param allResults list of all ingredient search results
-     * @return Map containing the complete batch response with statistics
-     */
+    // Creates a batch success response for raw data searches (without weight extraction)
     private Map<String, Object> createBatchSuccessResponse(List<Map<String, Object>> allResults) {
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
         response.put("totalIngredients", allResults.size());
         response.put("timestamp", System.currentTimeMillis());
 
-        // Calculate summary statistics
         int totalProducts = allResults.stream()
                 .mapToInt(result -> (Integer) result.get("productCount"))
                 .sum();
@@ -321,22 +640,13 @@ public class TokopediaController {
         return response;
     }
 
-    /**
-     * Creates an enhanced batch success response with weight extraction statistics.
-     *
-     * <p>This method is used for filtered endpoint responses and includes detailed
-     * statistics about weight extraction success rates and confidence levels.</p>
-     *
-     * @param allResults list of all ingredient search results
-     * @return Map containing the complete batch response with weight statistics
-     */
+    // Creates an enhanced batch success response with weight extraction statistics
     private Map<String, Object> createBatchSuccessResponseWithWeights(List<Map<String, Object>> allResults) {
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
         response.put("totalIngredients", allResults.size());
         response.put("timestamp", System.currentTimeMillis());
 
-        // Calculate summary statistics
         int totalProducts = allResults.stream()
                 .mapToInt(result -> (Integer) result.get("productCount"))
                 .sum();
@@ -389,15 +699,7 @@ public class TokopediaController {
         return response;
     }
 
-    /**
-     * Builds the GraphQL request body for Tokopedia product search.
-     *
-     * <p>Creates a properly formatted GraphQL query with the specified product name
-     * and all necessary parameters for Tokopedia's SearchProductV5Query operation.</p>
-     *
-     * @param productName the product name to search for
-     * @return JSON string containing the complete GraphQL request
-     */
+    // Builds the GraphQL request body for Tokopedia product search
     private String buildRequestBody(String productName) {
         String query = "query SearchProductV5Query($params: String!) { " +
                 "searchProductV5(params: $params) { " +
@@ -530,16 +832,7 @@ public class TokopediaController {
         );
     }
 
-    /**
-     * Parses the raw GraphQL response from Tokopedia API.
-     *
-     * <p>Extracts product information from Tokopedia's GraphQL response format,
-     * handling various response structures and error conditions. Returns only
-     * the first product from the search results.</p>
-     *
-     * @param responseStr the raw JSON response string from Tokopedia
-     * @return List of product data maps (typically containing 0 or 1 product)
-     */
+    // Parses the raw GraphQL response from Tokopedia API
     private List<Map<String, Object>> parseResponse(String responseStr) {
         List<Map<String, Object>> products = new ArrayList<>();
 
@@ -576,23 +869,13 @@ public class TokopediaController {
         return products;
     }
 
-    /**
-     * Filters and enhances product data with weight extraction.
-     *
-     * <p>Takes the full product data from Tokopedia and extracts only the relevant
-     * fields, while adding weight information and price per gram calculations.
-     * This method is the core of the value-added processing for the filtered endpoint.</p>
-     *
-     * @param fullProducts list of full product data maps from Tokopedia
-     * @return list of filtered and enhanced product data maps
-     */
+    // Filters and enhances product data with weight extraction
     private List<Map<String, Object>> filterProductFields(List<Map<String, Object>> fullProducts) {
         List<Map<String, Object>> filteredProducts = new ArrayList<>();
 
         for (Map<String, Object> fullProduct : fullProducts) {
             Map<String, Object> filteredProduct = new HashMap<>();
 
-            // Extract basic product information
             String productName = (String) fullProduct.get("name");
             filteredProduct.put("productName", productName);
             filteredProduct.put("productUrl", fullProduct.get("url"));
@@ -617,7 +900,7 @@ public class TokopediaController {
                 filteredProduct.put("priceNumber", null);
             }
 
-            // NEW: Extract weight information using WeightExtractor
+            // Extract weight information using WeightExtractor
             WeightExtractor.WeightInfo weightInfo = weightExtractor.extractWeight(productName);
             Map<String, Object> weightData = new HashMap<>();
             weightData.put("grams", weightInfo.getGrams());
@@ -634,19 +917,13 @@ public class TokopediaController {
             }
 
             filteredProduct.put("weight", weightData);
-
             filteredProducts.add(filteredProduct);
         }
 
         return filteredProducts;
     }
 
-    /**
-     * Creates an error response map for failed requests.
-     *
-     * @param error the throwable that caused the error
-     * @return Map containing error information and metadata
-     */
+    // Creates an error response map for failed requests
     private Map<String, Object> createErrorResponse(Throwable error) {
         Map<String, Object> response = new HashMap<>();
         response.put("success", false);
@@ -663,15 +940,20 @@ public class TokopediaController {
         return response;
     }
 
-    /**
-     * Health check endpoint for monitoring application status.
-     *
-     * <p>Returns the current status of the application including the number
-     * of available request slots in the semaphore for rate limiting monitoring.</p>
-     *
-     * @return ResponseEntity containing health status information
-     */
+    // Health check endpoint for monitoring application status
     @GetMapping("/health")
+    @Operation(
+            summary = "Health check",
+            description = "Returns the current health status of the application",
+            responses = @ApiResponse(
+                    responseCode = "200",
+                    description = "Application is healthy",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = HealthResponse.class)
+                    )
+            )
+    )
     public ResponseEntity<Map<String, Object>> healthCheck() {
         Map<String, Object> health = new HashMap<>();
         health.put("status", "UP");
@@ -680,82 +962,133 @@ public class TokopediaController {
         return ResponseEntity.ok(health);
     }
 
-    /**
-     * Request class for ingredient search operations.
-     *
-     * <p>Represents a single ingredient search request containing both the
-     * human-readable ingredient name and the corresponding search term
-     * optimized for Tokopedia's search algorithm.</p>
-     */
+    // Health check response model
+    @Schema(description = "Health check response")
+    public static class HealthResponse {
+        @Schema(description = "Application status", example = "UP")
+        private String status;
+
+        @Schema(description = "Available request slots for rate limiting", example = "2")
+        private Integer availableSlots;
+
+        @Schema(description = "Timestamp of health check", example = "1642608000000")
+        private Long timestamp;
+
+        // Getters and setters omitted for brevity
+    }
+
+    // Request class for ingredient search operations
+    @Schema(description = "Ingredient search request containing ingredient name and Tokopedia search term")
     public static class IngredientRequest {
 
-        /** Human-readable name of the ingredient */
+        @Schema(description = "Human-readable name of the ingredient", example = "Tomato")
         private String ingredientName;
 
-        /** Tokopedia-optimized search term for this ingredient */
+        @Schema(description = "Tokopedia-optimized search term for this ingredient", example = "tomat segar")
         private String tokopediaName;
 
-        /**
-         * Gets the ingredient name.
-         *
-         * @return the human-readable ingredient name
-         */
         public String getIngredientName() {
             return ingredientName;
         }
 
-        /**
-         * Sets the ingredient name.
-         *
-         * @param ingredientName the human-readable ingredient name to set
-         */
         public void setIngredientName(String ingredientName) {
             this.ingredientName = ingredientName;
         }
 
-        /**
-         * Gets the Tokopedia search name.
-         *
-         * @return the Tokopedia-optimized search term
-         */
         public String getTokopediaName() {
             return tokopediaName;
         }
 
-        /**
-         * Sets the Tokopedia search name.
-         *
-         * @param tokopediaName the Tokopedia-optimized search term to set
-         */
         public void setTokopediaName(String tokopediaName) {
             this.tokopediaName = tokopediaName;
         }
     }
 
-    /**
-     * Legacy request class for backward compatibility.
-     *
-     * @deprecated Use {@link IngredientRequest} instead for new implementations
-     */
-    public static class ProductSearchRequest {
+    // Response models for better API documentation
+    @Schema(description = "Weight extraction information")
+    public static class WeightInfo {
+        @Schema(description = "Weight in grams", example = "1000")
+        private Integer grams;
 
-        /** The product name to search for */
+        @Schema(description = "Original text that was matched", example = "1kg")
+        private String originalText;
+
+        @Schema(description = "Unit that was extracted", example = "kg")
+        private String unit;
+
+        @Schema(description = "Confidence score (0-100)", example = "85")
+        private Integer confidence;
+
+        @Schema(description = "Price per gram in rupiah", example = "15")
+        private Integer pricePerGram;
+
+        // Getters and setters omitted for brevity
+    }
+
+    @Schema(description = "Product information")
+    public static class ProductInfo {
+        @Schema(description = "Product name", example = "Tomat Segar Organik 1kg")
         private String productName;
 
-        /**
-         * Gets the product name.
-         *
-         * @return the product name
-         */
+        @Schema(description = "Product URL on Tokopedia")
+        private String productUrl;
+
+        @Schema(description = "Shop name", example = "Toko Sayur Fresh")
+        private String shopName;
+
+        @Schema(description = "Shop URL on Tokopedia")
+        private String shopUrl;
+
+        @Schema(description = "Price in rupiah", example = "15000")
+        private Integer priceNumber;
+
+        @Schema(description = "Weight extraction information")
+        private WeightInfo weight;
+
+        // Getters and setters omitted for brevity
+    }
+
+    @Schema(description = "Search response for ingredients")
+    public static class SearchResponse {
+        @Schema(description = "Whether the search was successful", example = "true")
+        private Boolean success;
+
+        @Schema(description = "Total number of ingredients searched", example = "2")
+        private Integer totalIngredients;
+
+        @Schema(description = "Total products found across all ingredients", example = "5")
+        private Integer totalProductsFound;
+
+        @Schema(description = "Number of successful searches", example = "2")
+        private Long successfulSearches;
+
+        @Schema(description = "Number of failed searches", example = "0")
+        private Long failedSearches;
+
+        @Schema(description = "Timestamp of the search", example = "1642608000000")
+        private Long timestamp;
+
+        @Schema(description = "Weight extraction statistics (only for filtered searches)")
+        private Map<String, Object> weightExtractionStats;
+
+        @Schema(description = "List of ingredient search results")
+        private List<Map<String, Object>> ingredients;
+
+        // Getters and setters omitted for brevity
+    }
+
+    // Legacy request class for backward compatibility
+    @Deprecated
+    @Schema(description = "Legacy product search request - use IngredientRequest instead")
+    public static class ProductSearchRequest {
+
+        @Schema(description = "The product name to search for")
+        private String productName;
+
         public String getProductName() {
             return productName;
         }
 
-        /**
-         * Sets the product name.
-         *
-         * @param productName the product name to set
-         */
         public void setProductName(String productName) {
             this.productName = productName;
         }

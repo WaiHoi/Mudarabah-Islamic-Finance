@@ -3,28 +3,35 @@ package locationanalyzer.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-/**
- * Detailed information about a specific office building.
- */
+// Detailed information about a specific office building
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Office building details")
 public class OfficeDetail {
-    /** Office or building name */
+    @Schema(description = "Office or building name")
     private String name;
-    /** Full address */
+
+    @Schema(description = "Full address")
     private String address;
-    /** Estimated number of employees */
+
+    @Schema(description = "Estimated number of employees")
     private Integer estimatedEmployees;
-    /** Building type classification */
+
+    @Schema(description = "Building type classification")
     private String buildingType;
-    /** Google rating (0.0-5.0) */
+
+    @Schema(description = "Google rating (0.0-5.0)")
     private Double rating;
-    /** Distance from search center in km */
+
+    @Schema(description = "Distance from search center in km")
     private Double distanceKm;
-    /** Office latitude coordinate */
+
+    @Schema(description = "Office latitude coordinate")
     private Double latitude;
-    /** Office longitude coordinate */
+
+    @Schema(description = "Office longitude coordinate")
     private Double longitude;
 }

@@ -1,6 +1,3 @@
-/**
- * WebConfig.java
- */
 package ingredientspermeal;
 
 import org.springframework.context.annotation.Bean;
@@ -12,32 +9,13 @@ import reactor.netty.http.client.HttpClient;
 import java.time.Duration;
 
 /**
- * Web configuration for HTTP clients and reactive web support.
- *
- * <p>This configuration class provides beans and settings for HTTP client
- * operations, particularly for making external API calls. It configures
- * timeouts, buffer sizes, and default headers for optimal performance.</p>
- *
- * @author Generated
- * @version 1.0
- * @since 1.0
+ * Web configuration for HTTP clients and reactive web support
  */
 @Configuration
 public class WebConfig {
 
     /**
-     * Configures WebClient builder for external API calls.
-     *
-     * <p>This method creates a WebClient.Builder with the following configurations:
-     * - Response timeout: 30 seconds
-     * - Connection timeout: 10 seconds
-     * - Maximum in-memory buffer: 1MB
-     * - Default headers for API compatibility</p>
-     *
-     * <p>The WebClient is optimized for making HTTP calls to external services
-     * like the Gemini AI API with proper timeout and buffer management.</p>
-     *
-     * @return configured WebClient.Builder instance for dependency injection
+     * Configure WebClient builder for external API calls with timeouts and headers
      */
     @Bean
     public WebClient.Builder webClientBuilder() {

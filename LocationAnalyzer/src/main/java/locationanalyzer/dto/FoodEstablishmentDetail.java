@@ -3,30 +3,38 @@ package locationanalyzer.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-/**
- * Detailed information about a specific food establishment.
- */
+// Detailed information about a specific food establishment
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Food establishment details")
 public class FoodEstablishmentDetail {
-    /** Restaurant or establishment name */
+    @Schema(description = "Restaurant or establishment name")
     private String name;
-    /** Full address */
+
+    @Schema(description = "Full address")
     private String address;
-    /** Cuisine type classification */
+
+    @Schema(description = "Cuisine type classification")
     private String cuisineType;
-    /** Establishment type (restaurant, cafe, etc.) */
+
+    @Schema(description = "Establishment type")
     private String establishmentType;
-    /** Google rating (0.0-5.0) */
+
+    @Schema(description = "Google rating (0.0-5.0)")
     private Double rating;
-    /** Price level (1-4, where 4 is most expensive) */
+
+    @Schema(description = "Price level (1-4, where 4 is most expensive)")
     private Integer priceLevel;
-    /** Distance from search center in km */
+
+    @Schema(description = "Distance from search center in km")
     private Double distanceKm;
-    /** Establishment latitude coordinate */
+
+    @Schema(description = "Establishment latitude coordinate")
     private Double latitude;
-    /** Establishment longitude coordinate */
+
+    @Schema(description = "Establishment longitude coordinate")
     private Double longitude;
 }

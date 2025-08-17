@@ -11,10 +11,7 @@ import org.springframework.stereotype.Component;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Mapper for converting Google Places data to application-specific DTOs.
- * Handles transformation and enrichment of place data with business logic.
- */
+// Mapper for converting Google Places data to application-specific DTOs
 @Component
 @RequiredArgsConstructor
 public class PlaceMapper {
@@ -23,14 +20,7 @@ public class PlaceMapper {
     private final LocationAnalyzerProperties properties;
     private final PlaceClassifier placeClassifier;
 
-    /**
-     * Converts Google Place to OfficeDetail with calculated distance and employee estimates.
-     *
-     * @param place Google Place object
-     * @param centerLat search center latitude
-     * @param centerLng search center longitude
-     * @return mapped office detail object
-     */
+    // Converts Google Place to OfficeDetail with calculated distance and employee estimates
     public OfficeDetail toOfficeDetail(GooglePlace place, double centerLat, double centerLng) {
         double placeLat = place.getGeometry().getLocation().getLat();
         double placeLng = place.getGeometry().getLocation().getLng();
@@ -51,14 +41,7 @@ public class PlaceMapper {
         );
     }
 
-    /**
-     * Converts Google Place to FoodEstablishmentDetail with classification and distance.
-     *
-     * @param place Google Place object
-     * @param centerLat search center latitude
-     * @param centerLng search center longitude
-     * @return mapped food establishment detail object
-     */
+    // Converts Google Place to FoodEstablishmentDetail with classification and distance
     public FoodEstablishmentDetail toFoodEstablishmentDetail(GooglePlace place, double centerLat, double centerLng) {
         double placeLat = place.getGeometry().getLocation().getLat();
         double placeLng = place.getGeometry().getLocation().getLng();
@@ -80,12 +63,7 @@ public class PlaceMapper {
         );
     }
 
-    /**
-     * Estimates employee count based on building characteristics and name patterns.
-     *
-     * @param place Google Place object
-     * @return estimated number of employees
-     */
+    // Estimates employee count based on building characteristics and name patterns
     private int estimateEmployeesByBuildingSize(GooglePlace place) {
         String name = place.getName() != null ? place.getName().toLowerCase() : "";
         List<String> types = place.getTypes() != null ? place.getTypes() : Collections.emptyList();

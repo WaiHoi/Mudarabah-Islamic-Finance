@@ -14,10 +14,7 @@ import reactor.core.publisher.Mono;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Analyzer for finding and processing food establishments in a specified radius.
- * Provides competition analysis by searching for restaurants, cafes, and other food services.
- */
+// Analyzer for finding and processing food establishments in a specified radius
 @Component
 @Slf4j
 @RequiredArgsConstructor
@@ -29,14 +26,7 @@ public class CompetitionAnalyzer {
     private final PlaceMapper placeMapper;
     private final DuplicateRemover duplicateRemover;
 
-    /**
-     * Finds all food establishments within specified radius from a center point.
-     *
-     * @param lat center latitude
-     * @param lng center longitude
-     * @param radiusKm search radius in kilometers
-     * @return reactive stream with list of food establishment details
-     */
+    // Finds all food establishments within specified radius from a center point
     public Mono<List<FoodEstablishmentDetail>> findFoodEstablishmentsInRadius(double lat, double lng, double radiusKm) {
         return Flux.fromIterable(properties.getFoodKeywordsList())
                 .flatMap(keyword -> googleMapsService.searchNearbyPlaces(lat, lng, radiusKm, keyword, "food"))
