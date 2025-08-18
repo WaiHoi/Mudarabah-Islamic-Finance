@@ -1,22 +1,16 @@
-stages:
-  - build
-  - deploy  # Must be defined for `app100`
 
 before_script:
   - whoami
   - echo 'smu-ahoi-service'
 
-build:
-  stage: build
-  script:
-    - mvn clean package
-  artifacts:
-    paths:
-      - web/target/smu-ahoi-service-web-1.0.war
-
 app100:
-  stage: deploy  # Critical: Add this line
   script:
     - ./deploy.sh
+  artifacts:
+    paths:
+      - "*/target/*.jar"
+      - "*/target/*.war"
+    expire_in: 1 week
+    when: always
   tags:
-    - app100  # Only if runner exists; else remove
+    - app100
