@@ -5,9 +5,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.ServletComponentScan;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
+import org.springframework.context.annotation.ComponentScan;
 
 @SpringBootApplication(scanBasePackages = {
         "net.lab",
+        "net.lab.config",  // Add this to scan your config classes
         "costpermeal",
         "geminianalysis",
         "ingredientspermeal",
@@ -18,6 +20,10 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
         "tokopedia",
 })
 @ServletComponentScan
+@ComponentScan(basePackages = {
+        "net.lab",
+        "net.lab.config"
+})
 public class WebApplication extends SpringBootServletInitializer {
 
     public static void main(String[] args) {
