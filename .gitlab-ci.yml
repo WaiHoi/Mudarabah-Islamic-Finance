@@ -1,3 +1,7 @@
+stages:
+  - build
+  - deploy  # Must be defined for `app100`
+
 before_script:
   - whoami
   - echo 'smu-ahoi-service'
@@ -5,13 +9,14 @@ before_script:
 build:
   stage: build
   script:
-    - mvn clean package  # Generates WAR in ./target/ (not committed)
+    - mvn clean package
   artifacts:
     paths:
-      - web/target/smu-ahoi-service-web-1.0.war  # Pass to next stage (still not in Git)
+      - web/target/smu-ahoi-service-web-1.0.war
 
 app100:
+  stage: deploy  # Critical: Add this line
   script:
     - ./deploy.sh
   tags:
-    - app100
+    - app100  # Only if runner exists; else remove
