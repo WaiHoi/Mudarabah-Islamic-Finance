@@ -8,8 +8,10 @@ app100:
     - ./deploy.sh
   artifacts:
     paths:
-      - "*/target/*.jar"
-      - "*/target/*.war"
+      - "**/*.jar"                 # Catch all JAR files anywhere
+      - "**/*.war"                 # Catch all WAR files anywhere
+      - "**/target/*.jar"
+      - "**/target/*.war"
     expire_in: 1 week
     when: always
   tags:
