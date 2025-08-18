@@ -2,6 +2,14 @@ before_script:
   - whoami
   - echo 'smu-ahoi-service'
 
+build:
+  stage: build
+  script:
+    - mvn clean package  # Generates WAR in ./target/ (not committed)
+  artifacts:
+    paths:
+      - web/target/smu-ahoi-service-web-1.0.war  # Pass to next stage (still not in Git)
+
 app100:
   script:
     - ./deploy.sh
