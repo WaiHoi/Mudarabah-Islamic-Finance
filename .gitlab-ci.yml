@@ -5,18 +5,5 @@ before_script:
 app100:
   script:
     - ./deploy.sh
-    - echo "=== Debugging: Looking for JAR and WAR files ==="
-    - find . -name "*.jar" -type f -print || echo "No JAR files found"
-    - find . -name "*.war" -type f -print || echo "No WAR files found"
-    - echo "=== Directory structure after build ==="
-    - find . -name "target" -type d -exec ls -la {} \; || echo "No target directories found"
-  artifacts:
-    paths:
-      - "**/*.jar"                 # Catch all JAR files anywhere
-      - "**/*.war"                 # Catch all WAR files anywhere
-      - "**/target/*.jar"
-      - "**/target/*.war"
-    expire_in: 1 week
-    when: always
   tags:
     - app100
