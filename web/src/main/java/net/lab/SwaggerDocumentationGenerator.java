@@ -134,117 +134,113 @@ public class SwaggerDocumentationGenerator {
     }
 
     private String getFallbackOpenApiSpec() {
-        return """
-        {
-          "openapi": "3.0.3",
-          "info": {
-            "title": "SMU AHOI Service API",
-            "description": "Generated API documentation",
-            "version": "1.0.0"
-          },
-          "servers": [
-            {
-              "url": "http://localhost:""" + serverPort + """",
-              "description": "Development server"
-            }
-          ],
-          "paths": {
-            "/hello": {
-              "get": {
-                "summary": "Hello World endpoint",
-                "responses": {
-                  "200": {
-                    "description": "Success",
-                    "content": {
-                      "text/plain": {
-                        "schema": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        """;
+        return "{\n" +
+                "  \"openapi\": \"3.0.3\",\n" +
+                "  \"info\": {\n" +
+                "    \"title\": \"SMU AHOI Service API\",\n" +
+                "    \"description\": \"Generated API documentation\",\n" +
+                "    \"version\": \"1.0.0\"\n" +
+                "  },\n" +
+                "  \"servers\": [\n" +
+                "    {\n" +
+                "      \"url\": \"http://localhost:" + serverPort + "\",\n" +
+                "      \"description\": \"Development server\"\n" +
+                "    }\n" +
+                "  ],\n" +
+                "  \"paths\": {\n" +
+                "    \"/hello\": {\n" +
+                "      \"get\": {\n" +
+                "        \"summary\": \"Hello World endpoint\",\n" +
+                "        \"responses\": {\n" +
+                "          \"200\": {\n" +
+                "            \"description\": \"Success\",\n" +
+                "            \"content\": {\n" +
+                "              \"text/plain\": {\n" +
+                "                \"schema\": {\n" +
+                "                  \"type\": \"string\"\n" +
+                "                }\n" +
+                "              }\n" +
+                "            }\n" +
+                "          }\n" +
+                "        }\n" +
+                "      }\n" +
+                "    }\n" +
+                "  }\n" +
+                "}";
     }
 
     private String generateSwaggerHtml() {
-        return """
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-          <meta charset="UTF-8">
-          <title>SMU AHOI Service API Documentation</title>
-          <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui-bundle.css" />
-          <link rel="icon" type="image/png" href="https://unpkg.com/swagger-ui-dist@4.15.5/favicon-32x32.png" sizes="32x32" />
-          <style>
-            html {
-              box-sizing: border-box;
-              overflow: -moz-scrollbars-vertical;
-              overflow-y: scroll;
-            }
-            *, *:before, *:after {
-              box-sizing: inherit;
-            }
-            body {
-              margin:0;
-              background: #fafafa;
-            }
-            .swagger-ui .topbar {
-              display: none;
-            }
-          </style>
-        </head>
-        <body>
-          <div id="swagger-ui"></div>
-          <script src="https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui-bundle.js"></script>
-          <script src="https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui-standalone-preset.js"></script>
-          <script>
-            window.onload = function() {
-              // Load the local swagger.json file
-              fetch('./swagger.json')
-                .then(response => {
-                  if (!response.ok) {
-                    throw new Error('Failed to load swagger.json: ' + response.statusText);
-                  }
-                  return response.json();
-                })
-                .then(spec => {
-                  const ui = SwaggerUIBundle({
-                    spec: spec,
-                    dom_id: '#swagger-ui',
-                    deepLinking: true,
-                    presets: [
-                      SwaggerUIBundle.presets.apis,
-                      SwaggerUIStandalonePreset
-                    ],
-                    plugins: [
-                      SwaggerUIBundle.plugins.DownloadUrl
-                    ],
-                    layout: "StandaloneLayout",
-                    defaultModelsExpandDepth: 1,
-                    defaultModelExpandDepth: 1,
-                    docExpansion: "none"
-                  });
-                  
-                  console.log('✅ Swagger UI loaded successfully');
-                })
-                .catch(error => {
-                  console.error('❌ Error loading API documentation:', error);
-                  document.getElementById('swagger-ui').innerHTML = 
-                    '<div style="padding: 20px; text-align: center;">' +
-                    '<h2 style="color: #f93e3e;">Error Loading API Documentation</h2>' +
-                    '<p>Failed to load swagger.json: ' + error.message + '</p>' +
-                    '<p>Please check that the file exists and is valid JSON.</p>' +
-                    '</div>';
-                });
-            }
-          </script>
-        </body>
-        </html>
-        """;
+        return "<!DOCTYPE html>\n" +
+                "<html lang=\"en\">\n" +
+                "<head>\n" +
+                "  <meta charset=\"UTF-8\">\n" +
+                "  <title>SMU AHOI Service API Documentation</title>\n" +
+                "  <link rel=\"stylesheet\" type=\"text/css\" href=\"https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui-bundle.css\" />\n" +
+                "  <link rel=\"icon\" type=\"image/png\" href=\"https://unpkg.com/swagger-ui-dist@4.15.5/favicon-32x32.png\" sizes=\"32x32\" />\n" +
+                "  <style>\n" +
+                "    html {\n" +
+                "      box-sizing: border-box;\n" +
+                "      overflow: -moz-scrollbars-vertical;\n" +
+                "      overflow-y: scroll;\n" +
+                "    }\n" +
+                "    *, *:before, *:after {\n" +
+                "      box-sizing: inherit;\n" +
+                "    }\n" +
+                "    body {\n" +
+                "      margin:0;\n" +
+                "      background: #fafafa;\n" +
+                "    }\n" +
+                "    .swagger-ui .topbar {\n" +
+                "      display: none;\n" +
+                "    }\n" +
+                "  </style>\n" +
+                "</head>\n" +
+                "<body>\n" +
+                "  <div id=\"swagger-ui\"></div>\n" +
+                "  <script src=\"https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui-bundle.js\"></script>\n" +
+                "  <script src=\"https://unpkg.com/swagger-ui-dist@4.15.5/swagger-ui-standalone-preset.js\"></script>\n" +
+                "  <script>\n" +
+                "    window.onload = function() {\n" +
+                "      // Load the local swagger.json file\n" +
+                "      fetch('./swagger.json')\n" +
+                "        .then(response => {\n" +
+                "          if (!response.ok) {\n" +
+                "            throw new Error('Failed to load swagger.json: ' + response.statusText);\n" +
+                "          }\n" +
+                "          return response.json();\n" +
+                "        })\n" +
+                "        .then(spec => {\n" +
+                "          const ui = SwaggerUIBundle({\n" +
+                "            spec: spec,\n" +
+                "            dom_id: '#swagger-ui',\n" +
+                "            deepLinking: true,\n" +
+                "            presets: [\n" +
+                "              SwaggerUIBundle.presets.apis,\n" +
+                "              SwaggerUIStandalonePreset\n" +
+                "            ],\n" +
+                "            plugins: [\n" +
+                "              SwaggerUIBundle.plugins.DownloadUrl\n" +
+                "            ],\n" +
+                "            layout: \"StandaloneLayout\",\n" +
+                "            defaultModelsExpandDepth: 1,\n" +
+                "            defaultModelExpandDepth: 1,\n" +
+                "            docExpansion: \"none\"\n" +
+                "          });\n" +
+                "          \n" +
+                "          console.log('✅ Swagger UI loaded successfully');\n" +
+                "        })\n" +
+                "        .catch(error => {\n" +
+                "          console.error('❌ Error loading API documentation:', error);\n" +
+                "          document.getElementById('swagger-ui').innerHTML = \n" +
+                "            '<div style=\"padding: 20px; text-align: center;\">' +\n" +
+                "            '<h2 style=\"color: #f93e3e;\">Error Loading API Documentation</h2>' +\n" +
+                "            '<p>Failed to load swagger.json: ' + error.message + '</p>' +\n" +
+                "            '<p>Please check that the file exists and is valid JSON.</p>' +\n" +
+                "            '</div>';\n" +
+                "        });\n" +
+                "    }\n" +
+                "  </script>\n" +
+                "</body>\n" +
+                "</html>";
     }
 }
